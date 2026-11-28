@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>핑쿠냥이's 귀여운 강아지 키우기</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            font-family: 'Jua', 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 55%, #fde68a 100%);
+            color: #451a03;
+        }
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100dvh;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 8px 10px 10px;
+            gap: 8px;
+        }
+        .soft-card {
+            background: rgba(255, 255, 255, 0.92);
+            border: 3px solid #fcd34d;
+            border-radius: 22px;
+            box-shadow: 0 5px 0 rgba(217, 119, 6, 0.16), 0 8px 18px rgba(120, 53, 15, 0.08);
+        }
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: #fffbeb;
+            color: #78350f;
+            border: 2px solid #fbbf24;
+            border-radius: 9999px;
+            min-height: 40px;
+            padding: 6px 11px;
+            font-size: 13px;
+            text-decoration: none;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.1s ease, background-color 0.15s ease;
+        }
+        .pill-btn:active {
+            transform: translateY(2px);
+            background-color: #fef3c7;
+        }
+        .care-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            min-height: 62px;
+            padding: 6px 4px;
+            border-radius: 20px;
+            border: 3px solid #ffffff;
+            color: #ffffff;
+            font-size: 14px;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+        .care-btn:active {
+            transform: translateY(3px) scale(0.98);
+        }
+        .care-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+        .btn-feed {
+            background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+            box-shadow: 0 4px 0 #9a3412;
+        }
+        .btn-play {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            box-shadow: 0 4px 0 #075985;
+        }
+        .btn-bath {
+            background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+            box-shadow: 0 4px 0 #115e59;
+        }
+        .btn-sleep {
+            background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+            box-shadow: 0 4px 0 #5b21b6;
+        }
+        .stage-area {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 190px;
+            border-radius: 24px;
+            border: 3px solid #fde68a;
+            overflow: hidden;
+            background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 58%, #bbf7d0 58%, #86efac 100%);
+            touch-action: none;
+        }
+        .stage-area.night-mode {
+            background: linear-gradient(180deg, #1e1b4b 0%, #312e81 58%, #14532d 58%, #166534 100%);
+        }
+        #puppyCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+            cursor: pointer;
+        }
+        @keyframes popUp {
+            0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+            20% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+            80% { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -16px) scale(0.95); }
+        }
+        .toast-anim {
+            animation: popUp 1.4s ease forwards;
+        }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- 상단 헤더: 로비 링크, 게임 제목, 소리/이름/초기화 버튼 -->
+    <header class="soft-card px-2.5 py-2 flex items-center justify-between gap-1.5 shrink-0">
+        <a href="../" class="pill-btn shrink-0" title="게임 선택 화면으로 돌아가기">
+            <span>🏠</span>
+            <span>로비</span>
+        </a>
+
+        <h1 class="text-sm sm:text-lg font-bold text-amber-900 truncate text-center flex-1">
+            핑쿠냥이's 귀여운 강아지 키우기
+        </h1>
+
+        <div class="flex items-center gap-1 shrink-0">
+            <button id="renameBtn" type="button" class="pill-btn" title="강아지 이름 짓기">
+                ✏️ 이름
+            </button>
+            <button id="soundBtn" type="button" class="pill-btn px-2.5" aria-label="효과음 켜기/끄기" title="효과음 켜기/끄기">
+                🔊
+            </button>
+            <button id="resetBtn" type="button" class="pill-btn px-2.5 text-rose-700 border-rose-300" title="처음부터 다시 키우기">
+                🔄
+            </button>
+        </div>
+    </header>
+
+    <!-- 강아지 프로필(이름, 성장 단계, 레벨/경험치, 코인) + 4대 상태 게이지 -->
+    <section class="soft-card p-2.5 sm:p-3 shrink-0 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span id="puppyNameBadge" class="text-base sm:text-xl font-bold text-amber-950 truncate">몽실이</span>
+                <span id="stageBadge" class="text-xs sm:text-sm bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full shrink-0">
+                    아기 강아지
+                </span>
+                <span id="levelBadge" class="text-xs sm:text-sm bg-orange-500 text-white px-2 py-0.5 rounded-full shrink-0">
+                    Lv.1
+                </span>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="text-xs text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
+                    경험치 <span id="expText" class="font-bold">0/100</span>
+                </div>
+                <div class="text-sm sm:text-base font-bold text-amber-900 bg-yellow-200/90 border border-yellow-400 px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                    <span>🪙</span>
+                    <span id="coinText">50</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 상태 게이지 4종 (배고픔, 기쁨, 청결, 에너지) -->
+        <div class="grid grid-cols-2 gap-x-3 gap-y-1.5">
+            <div>
+                <div class="flex justify-between text-xs text-amber-900 mb-0.5">
+                    <span>🍖 배고픔</span>
+                    <span id="hungerVal">80%</span>
+                </div>
+                <div class="w-full h-3 bg-orange-100 rounded-full overflow-hidden border border-orange-200">
+                    <div id="hungerBar" class="h-full bg-orange-400 transition-all duration-300 rounded-full" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between text-xs text-amber-900 mb-0.5">
+                    <span>💖 기쁨</span>
+                    <span id="happyVal">80%</span>
+                </div>
+                <div class="w-full h-3 bg-pink-100 rounded-full overflow-hidden border border-pink-200">
+                    <div id="happyBar" class="h-full bg-pink-400 transition-all duration-300 rounded-full" style="width: 80%"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between text-xs text-amber-900 mb-0.5">
+                    <span>🫧 청결</span>
+                    <span id="cleanVal">85%</span>
+                </div>
+                <div class="w-full h-3 bg-teal-100 rounded-full overflow-hidden border border-teal-200">
+                    <div id="cleanBar" class="h-full bg-teal-400 transition-all duration-300 rounded-full" style="width: 85%"></div>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex justify-between text-xs text-amber-900 mb-0.5">
+                    <span>⚡ 에너지</span>
+                    <span id="energyVal">85%</span>
+                </div>
+                <div class="w-full h-3 bg-violet-100 rounded-full overflow-hidden border border-violet-200">
+                    <div id="energyBar" class="h-full bg-violet-400 transition-all duration-300 rounded-full" style="width: 85%"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 강아지 캐릭터 스테이지 (터치 쓰다듬기 / 놀이 / 목욕 / 잠자기 연출) -->
+    <main id="stageArea" class="stage-area">
+        <canvas id="puppyCanvas"></canvas>
+
+        <!-- 말풍선/알림 배너 -->
+        <div id="speechBubble" class="absolute top-2.5 left-1/2 -translate-x-1/2 bg-white/95 border-2 border-amber-300 text-amber-950 text-xs sm:text-sm px-3 py-1 rounded-full shadow pointer-events-none whitespace-nowrap">
+            강아지를 톡톡 쓰다듬어 주세요!
+        </div>
+
+        <!-- 상점 열기 버튼 (스테이지 우측 상단) -->
+        <button id="openShopBtn" type="button" class="absolute top-2.5 right-2.5 bg-amber-400 hover:bg-amber-300 text-amber-950 border-2 border-white rounded-full px-3 py-1.5 text-xs sm:text-sm font-bold shadow cursor-pointer touch-action: manipulation flex items-center gap-1">
+            <span>🛍️</span>
+            <span>상점</span>
+        </button>
+
+        <!-- 잠자는 중 깨우기 버튼 -->
+        <button id="wakeUpBtn" type="button" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-amber-300 hover:bg-amber-200 text-amber-950 border-2 border-white rounded-full px-4 py-1.5 text-sm font-bold shadow-lg cursor-pointer touch-action: manipulation">
+            ☀️ 깨우기
+        </button>
+
+        <!-- 동적 피드백 토스트 -->
+        <div id="toastLayer" class="absolute inset-0 pointer-events-none"></div>
+    </main>
+
+    <!-- 하단 돌봄 액션 버튼 4가지 -->
+    <footer class="grid grid-cols-4 gap-2 shrink-0">
+        <button id="feedBtn" type="button" class="care-btn btn-feed">
+            <span class="text-xl sm:text-2xl leading-none">🍖</span>
+            <span>밥 주기</span>
+        </button>
+        <button id="playBtn" type="button" class="care-btn btn-play">
+            <span class="text-xl sm:text-2xl leading-none">🎾</span>
+            <span>놀아주기</span>
+        </button>
+        <button id="bathBtn" type="button" class="care-btn btn-bath">
+            <span class="text-xl sm:text-2xl leading-none">🛁</span>
+            <span>목욕하기</span>
+        </button>
+        <button id="sleepBtn" type="button" class="care-btn btn-sleep">
+            <span class="text-xl sm:text-2xl leading-none">💤</span>
+            <span>재우기</span>
+        </button>
+    </footer>
+</div>
+
+<!-- 이름 짓기 모달 -->
+<div id="renameModal" class="hidden fixed inset-0 bg-amber-950/45 z-40 flex items-center justify-center p-4">
+    <div class="soft-card bg-white p-5 max-w-sm w-full space-y-3">
+        <h2 class="text-xl font-bold text-amber-900 text-center">🐶 강아지 이름 짓기</h2>
+        <p class="text-xs sm:text-sm text-amber-700 text-center">예쁜 이름을 지어 주세요! (최대 10글자)</p>
+        <input id="nameInput" type="text" maxlength="10" placeholder="예: 몽실이"
+               class="w-full px-3.5 py-2.5 text-base rounded-2xl border-2 border-amber-300 focus:outline-none focus:border-amber-500 text-amber-950 bg-amber-50/40">
+        <div class="flex gap-2 pt-1">
+            <button id="cancelRenameBtn" type="button" class="pill-btn flex-1 py-2.5 text-sm">취소</button>
+            <button id="saveRenameBtn" type="button" class="pill-btn flex-1 py-2.5 text-sm bg-amber-400 text-amber-950 font-bold">저장하기</button>
+        </div>
+    </div>
+</div>
+
+<!-- 꾸미기 / 간식 상점 모달 -->
+<div id="shopModal" class="hidden fixed inset-0 bg-amber-950/45 z-40 flex items-center justify-center p-3 sm:p-4">
+    <div class="soft-card bg-white p-4 sm:p-5 max-w-md w-full max-h-[86dvh] flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+            <h2 class="text-xl font-bold text-amber-900">🛍️ 간식 &amp; 꾸미기 상점</h2>
+            <div class="text-sm font-bold bg-yellow-200 border border-yellow-400 px-2.5 py-0.5 rounded-full">
+                🪙 <span id="shopCoinText">50</span>
+            </div>
+        </div>
+
+        <div id="shopItemList" class="overflow-y-auto space-y-2 pr-0.5 flex-1">
+            <!-- JS로 상점 아이템 렌더링 -->
+        </div>
+
+        <button id="closeShopBtn" type="button" class="pill-btn w-full py-2.5 text-base font-bold bg-amber-400 text-amber-950">
+            닫기
+        </button>
+    </div>
+</div>
+
+<!-- 초기화 확인 모달 -->
+<div id="resetModal" class="hidden fixed inset-0 bg-amber-950/45 z-40 flex items-center justify-center p-4">
+    <div class="soft-card bg-white p-5 max-w-sm w-full space-y-3 text-center">
+        <h2 class="text-xl font-bold text-amber-900">🔄 처음부터 다시 키울까요?</h2>
+        <p class="text-sm text-amber-700 leading-relaxed">
+            강아지의 레벨, 코인, 보유 아이템과 상태 게이지가 모두 초기화돼요.
+        </p>
+        <div class="flex gap-2 pt-1">
+            <button id="cancelResetBtn" type="button" class="pill-btn flex-1 py-2.5 text-sm">아니요</button>
+            <button id="confirmResetBtn" type="button" class="pill-btn flex-1 py-2.5 text-sm bg-rose-500 text-white border-rose-600 font-bold">네, 초기화할게요</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * 핑쿠냥이's 귀여운 강아지 키우기
+ * 초등학생 친화형 모바일 웹게임 (단일 파일)
+ */
+
+const STORAGE_KEY = 'pinkunyangi_puppy_care_v1';
+
+const SHOP_ITEMS = [
+    {
+        id: 'treat_cookie',
+        category: 'snack',
+        name: '달콤 뼈다귀 쿠키',
+        price: 20,
+        emoji: '🦴',
+        desc: '배고픔 +30, 기쁨 +15, 경험치 +25'
+    },
+    {
+        id: 'treat_cake',
+        category: 'snack',
+        name: '딸기 요거트 케이크',
+        price: 35,
+        emoji: '🍰',
+        desc: '배고픔 +40, 기쁨 +25, 경험치 +40'
+    },
+    {
+        id: 'acc_ribbon',
+        category: 'accessory',
+        name: '핑쿠 리본',
+        price: 40,
+        emoji: '🎀',
+        desc: '귀 옆에 귀여운 리본을 달아줘요!'
+    },
+    {
+        id: 'acc_crown',
+        category: 'accessory',
+        name: '반짝 왕관',
+        price: 70,
+        emoji: '👑',
+        desc: '슈퍼 강아지 느낌의 금빛 왕관!'
+    },
+    {
+        id: 'acc_sunglasses',
+        category: 'accessory',
+        name: '멋쟁이 선글라스',
+        price: 55,
+        emoji: '🕶️',
+        desc: '시원하고 힙한 선글라스를 착용해요!'
+    }
+];
+
+function createDefaultState() {
+    return {
+        name: '몽실이',
+        level: 1,
+        exp: 0,
+        coins: 50,
+        hunger: 80,
+        happy: 80,
+        clean: 85,
+        energy: 85,
+        isSleeping: false,
+        ownedAccessories: [],
+        equippedAccessory: null,
+        muted: false,
+        lastSaved: Date.now()
+    };
+}
+
+let state = loadState();
+
+function clampStat(val) {
+    return Math.max(0, Math.min(100, Math.round(val)));
+}
+
+function loadState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+        const merged = {
+            ...base,
+            ...parsed,
+            name: (typeof parsed.name === 'string' && parsed.name.trim()) ? parsed.name.trim().slice(0, 10) : base.name,
+            level: Math.max(1, Number(parsed.level) || 1),
+            exp: Math.max(0, Number(parsed.exp) || 0),
+            coins: Math.max(0, Number(parsed.coins) || 0),
+            hunger: clampStat(parsed.hunger ?? base.hunger),
+            happy: clampStat(parsed.happy ?? base.happy),
+            clean: clampStat(parsed.clean ?? base.clean),
+            energy: clampStat(parsed.energy ?? base.energy),
+            isSleeping: Boolean(parsed.isSleeping),
+            ownedAccessories: Array.isArray(parsed.ownedAccessories) ? parsed.ownedAccessories : [],
+            equippedAccessory: typeof parsed.equippedAccessory === 'string' ? parsed.equippedAccessory : null,
+            muted: Boolean(parsed.muted)
+        };
+
+        // 경과 시간 반영 (최대 30분 분량만 완만하게 반영해 초등학생이 접속 시 너무 망가지지 않도록 보호)
+        if (parsed.lastSaved && typeof parsed.lastSaved === 'number') {
+            const elapsedSec = Math.min(1800, Math.max(0, (Date.now() - parsed.lastSaved) / 1000));
+            const mins = elapsedSec / 60;
+            if (merged.isSleeping) {
+                merged.energy = clampStat(merged.energy + mins * 6);
+                merged.hunger = clampStat(merged.hunger - mins * 1.2);
+            } else {
+                merged.hunger = clampStat(merged.hunger - mins * 1.8);
+                merged.happy = clampStat(merged.happy - mins * 1.5);
+                merged.clean = clampStat(merged.clean - mins * 1.2);
+                merged.energy = clampStat(merged.energy - mins * 1.4);
+            }
+        }
+        return merged;
+    } catch (e) {
+        return createDefaultState();
+    }
+}
+
+function saveState() {
+    try {
+        state.lastSaved = Date.now();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+}
+
+// --- Web Audio API 효과음 시스템 ---
+class SoundManager {
+    constructor() {
+        this.ctx = null;
+        this.unlocked = false;
+    }
+
+    unlock() {
+        try {
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioCtx();
+            }
+            if (this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
+            if (!this.unlocked && this.ctx) {
+                const buf = this.ctx.createBuffer(1, 1, 22050);
+                const src = this.ctx.createBufferSource();
+                src.buffer = buf;
+                src.connect(this.ctx.destination);
+                src.start(0);
+                this.unlocked = true;
+            }
+        } catch (e) {}
+    }
+
+    playTone(freqs, duration = 0.14, type = 'sine', gap = 0.06, volume = 0.14) {
+        if (state.muted) return;
+        this.unlock();
+        if (!this.ctx) return;
+        try {
+            const now = this.ctx.currentTime;
+            freqs.forEach((f, idx) => {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                const start = now + idx * (duration + gap);
+                osc.frequency.setValueAtTime(f, start);
+                gain.gain.setValueAtTime(volume, start);
+                gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(start);
+                osc.stop(start + duration + 0.02);
+            });
+        } catch (e) {}
+    }
+
+    pet() { this.playTone([523.25, 659.25], 0.11, 'sine', 0.04, 0.14); }
+    feed() { this.playTone([392.0, 493.88, 587.33], 0.1, 'triangle', 0.05, 0.15); }
+    play() { this.playTone([440, 554.37, 659.25, 880], 0.09, 'sine', 0.04, 0.14); }
+    bath() { this.playTone([587.33, 783.99, 987.77], 0.11, 'sine', 0.05, 0.12); }
+    sleep() { this.playTone([523.25, 392.0, 329.63], 0.18, 'sine', 0.08, 0.12); }
+    levelUp() { this.playTone([523.25, 659.25, 783.99, 1046.5], 0.14, 'triangle', 0.06, 0.18); }
+}
+
+const sound = new SoundManager();
+
+['touchstart', 'pointerdown', 'click'].forEach(evt => {
+    window.addEventListener(evt, () => sound.unlock(), { passive: true });
+});
+
+// --- 성장 단계 및 레벨 계산 ---
+function getGrowthStage(level) {
+    if (level >= 6) return '슈퍼 강아지';
+    if (level >= 3) return '튼튼한 강아지';
+    return '아기 강아지';
+}
+
+function getRequiredExp(level) {
+    return 100 + (level - 1) * 35;
+}
+
+function gainExpAndCoins(expGain, coinGain) {
+    let leveledUp = false;
+    state.exp += Math.max(0, Math.round(expGain));
+    state.coins += Math.max(0, Math.round(coinGain));
+
+    while (state.exp >= getRequiredExp(state.level)) {
+        state.exp -= getRequiredExp(state.level);
+        state.level += 1;
+        state.coins += 20;
+        leveledUp = true;
+    }
+
+    if (leveledUp) {
+        sound.levelUp();
+        spawnEffectParticles(canvasWidth * 0.5, canvasHeight * 0.45, 'star', 14);
+        showToast(`🎉 레벨 ${state.level} 달성! 보너스 +20코인!`, '#f59e0b');
+        setSpeech(`${state.name}(이)가 레벨 ${state.level}이 되었어요! (${getGrowthStage(state.level)})`);
+    }
+    saveState();
+    updateUI();
+}
+
+// --- 시각 이펙트 / 말풍선 / 토스트 ---
+const stageAreaEl = document.getElementById('stageArea');
+const speechBubbleEl = document.getElementById('speechBubble');
+const toastLayerEl = document.getElementById('toastLayer');
+const wakeUpBtn = document.getElementById('wakeUpBtn');
+
+let speechTimer = null;
+let happyReactionTimer = 0;
+let playAnimTimer = 0;
+let bathAnimTimer = 0;
+let ballState = { active: false, x: 0, y: 0, vx: 0, vy: 0, t: 0 };
+let fxParticles = [];
+
+function setSpeech(text, duration = 2600) {
+    speechBubbleEl.textContent = text;
+    if (speechTimer) clearTimeout(speechTimer);
+    speechTimer = setTimeout(() => {
+        if (state.isSleeping) {
+            speechBubbleEl.textContent = `${state.name}이(가) 새근새근 자고 있어요... 💤`;
+        } else if (state.hunger < 30) {
+            speechBubbleEl.textContent = `꼬르륵... ${state.name}이(가) 배고파해요! 🍖`;
+        } else if (state.clean < 30) {
+            speechBubbleEl.textContent = `흙먼지가 묻었어요! 목욕시켜 주세요 🛁`;
+        } else if (state.energy < 25) {
+            speechBubbleEl.textContent = `하품~ 조금 졸려요 💤`;
+        } else {
+            speechBubbleEl.textContent = `${state.name}와 함께 놀아보세요! 💖`;
+        }
+    }, duration);
+}
+
+function showToast(text, bgColor = '#10b981') {
+    const el = document.createElement('div');
+    el.className = 'toast-anim absolute top-14 left-1/2 text-white text-xs sm:text-sm font-bold px-3 py-1 rounded-full shadow whitespace-nowrap';
+    el.style.backgroundColor = bgColor;
+    el.textContent = text;
+    toastLayerEl.appendChild(el);
+    setTimeout(() => {
+        el.remove();
+    }, 1450);
+}
+
+function spawnEffectParticles(x, y, kind = 'heart', count = 6) {
+    const emojis = kind === 'heart'
+        ? ['💖', '💕', '💗']
+        : kind === 'bubble'
+            ? ['🫧', '💧', '✨']
+            : kind === 'star'
+                ? ['⭐', '✨', '🌟']
+                : ['🍖', '✨', '💛'];
+
+    for (let i = 0; i < count; i++) {
+        const angle = (-Math.PI * 0.85) + (Math.random() * Math.PI * 0.7);
+        const speed = 45 + Math.random() * 85;
+        fxParticles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 20,
+            emoji: emojis[i % emojis.length],
+            size: 16 + Math.random() * 10,
+            life: 0.9 + Math.random() * 0.35,
+            maxLife: 1.25
+        });
+    }
+}
+
+// --- 돌봄 액션 4가지 ---
+function handleFeed(customItem = null) {
+    if (state.isSleeping) {
+        showToast('잠자는 중에는 깨운 뒤 밥을 주세요!', '#8b5cf6');
+        return;
+    }
+    const hungerGain = customItem ? (customItem.id === 'treat_cake' ? 40 : 30) : 25;
+    const happyGain = customItem ? (customItem.id === 'treat_cake' ? 25 : 15) : 10;
+    const expGain = customItem ? (customItem.id === 'treat_cake' ? 40 : 25) : 15;
+    const coinGain = customItem ? 5 : 4;
+
+    state.hunger = clampStat(state.hunger + hungerGain);
+    state.happy = clampStat(state.happy + happyGain);
+    happyReactionTimer = 1.2;
+
+    sound.feed();
+    spawnEffectParticles(canvasWidth * 0.5, canvasHeight * 0.55, 'food', 7);
+    const foodLabel = customItem ? customItem.name : '맛있는 밥';
+    showToast(`${foodLabel} 냠냠! 배고픔 +${hungerGain}`, '#ea580c');
+    setSpeech(`냠냠! ${foodLabel} 정말 맛있어요! 🍖`);
+    gainExpAndCoins(expGain, coinGain);
+}
+
+function handlePlay() {
+    if (state.isSleeping) {
+        showToast('잠자는 중이에요! 먼저 깨워 주세요 ☀️', '#8b5cf6');
+        return;
+    }
+    if (state.energy < 15) {
+        showToast('에너지가 부족해요! 재우기로 쉬게 해주세요 💤', '#7c3aed');
+        setSpeech('너무 피곤해서 조금 자고 싶어요... 💤');
+        return;
+    }
+
+    state.happy = clampStat(state.happy + 25);
+    state.energy = clampStat(state.energy - 15);
+    state.hunger = clampStat(state.hunger - 10);
+    state.clean = clampStat(state.clean - 8);
+    happyReactionTimer = 1.4;
+    playAnimTimer = 1.6;
+
+    ballState = {
+        active: true,
+        x: canvasWidth * 0.5,
+        y: canvasHeight * 0.65,
+        vx: (Math.random() > 0.5 ? 1 : -1) * (canvasWidth * 0.28),
+        vy: -(canvasHeight * 0.42),
+        t: 0
+    };
+
+    sound.play();
+    spawnEffectParticles(canvasWidth * 0.5, canvasHeight * 0.5, 'star', 7);
+    showToast('신나게 공놀이! 기쁨 +25, 코인 획득! 🪙', '#0284c7');
+    setSpeech('와아! 공 잡으러 갈래요! 🎾💨');
+    gainExpAndCoins(20, 12);
+}
+
+function handleBath() {
+    if (state.isSleeping) {
+        showToast('자는 중에 목욕하면 감기 걸려요! 먼저 깨워 주세요', '#8b5cf6');
+        return;
+    }
+
+    state.clean = clampStat(state.clean + 35);
+    state.happy = clampStat(state.happy + 12);
+    happyReactionTimer = 1.2;
+    bathAnimTimer = 1.5;
+
+    sound.bath();
+    spawnEffectParticles(canvasWidth * 0.5, canvasHeight * 0.5, 'bubble', 10);
+    showToast('뽀득뽀득 목욕 완료! 청결 +35 🫧', '#0d9488');
+    setSpeech('뽀득뽀득 향기가 나요! 반짝반짝 ✨');
+    gainExpAndCoins(18, 8);
+}
+
+function handleSleep(forceWake = false) {
+    if (forceWake || state.isSleeping) {
+        state.isSleeping = false;
+        sound.pet();
+        showToast(`${state.name}이(가) 기지개를 켰어요! ☀️`, '#f59e0b');
+        setSpeech(`잘 잤어요! 오늘도 재미있게 놀아요! 🐾`);
+        saveState();
+        updateUI();
+        return;
+    }
+
+    state.isSleeping = true;
+    happyReactionTimer = 0;
+    playAnimTimer = 0;
+    ballState.active = false;
+    sound.sleep();
+    spawnEffectParticles(canvasWidth * 0.5, canvasHeight * 0.42, 'star', 5);
+    showToast('쿨쿨~ 자는 동안 에너지가 충전돼요 💤', '#7c3aed');
+    setSpeech(`${state.name}이(가) 새근새근 자고 있어요... 💤`, 5000);
+    saveState();
+    updateUI();
+}
+
+// --- 강아지 직접 터치(쓰다듬기) ---
+const canvas = document.getElementById('puppyCanvas');
+const ctx = canvas.getContext('2d');
+let canvasWidth = 360;
+let canvasHeight = 260;
+let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+function resizeCanvas() {
+    const rect = stageAreaEl.getBoundingClientRect();
+    canvasWidth = Math.max(240, rect.width || 360);
+    canvasHeight = Math.max(170, rect.height || 260);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(canvasWidth * dpr);
+    canvas.height = Math.floor(canvasHeight * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+resizeCanvas();
+
+canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    sound.unlock();
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+
+    if (state.isSleeping) {
+        handleSleep(true);
+        return;
+    }
+
+    state.happy = clampStat(state.happy + 6);
+    happyReactionTimer = 0.9;
+    sound.pet();
+    spawnEffectParticles(px, py, 'heart', 5);
+    showToast('쓰다듬기 💖 기쁨 +6', '#ec4899');
+    setSpeech(`에헤헤~ 간지러워요! 사랑해요 💖`, 1800);
+    gainExpAndCoins(5, 2);
+}, { passive: false });
+
+// --- 캔버스 강아지 캐릭터 렌더링 ---
+let animClock = 0;
+
+function drawAccessory(headX, headY, headRadius, scale) {
+    const acc = state.equippedAccessory;
+    if (!acc) return;
+
+    ctx.save();
+    if (acc === 'acc_ribbon') {
+        ctx.translate(headX + headRadius * 0.62, headY - headRadius * 0.72);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#f472b6';
+        ctx.strokeStyle = '#be185d';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(-14, -10);
+        ctx.lineTo(-12, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(14, -10);
+        ctx.lineTo(12, 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#fbcfe8';
+        ctx.beginPath();
+        ctx.arc(0, 0, 5, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (acc === 'acc_crown') {
+        ctx.translate(headX, headY - headRadius * 1.05);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#ca8a04';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-18, 6);
+        ctx.lineTo(-20, -10);
+        ctx.lineTo(-8, -2);
+        ctx.lineTo(0, -14);
+        ctx.lineTo(8, -2);
+        ctx.lineTo(20, -10);
+        ctx.lineTo(18, 6);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(0, -1, 3, 0, Math.PI * 2);
+        ctx.fill();
+    } else if (acc === 'acc_sunglasses') {
+        ctx.translate(headX, headY - headRadius * 0.06);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-22, -7, 19, 13, 4);
+        ctx.roundRect(3, -7, 19, 13, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(-3, -2);
+        ctx.lineTo(3, -2);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.fillRect(-19, -5, 6, 3);
+        ctx.fillRect(6, -5, 6, 3);
+    }
+    ctx.restore();
+}
+
+function drawPuppy() {
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+
+    const minDim = Math.min(canvasWidth, canvasHeight);
+    const stageScale = Math.max(0.75, Math.min(1.25, minDim / 230));
+    const growthBonus = state.level >= 6 ? 1.12 : state.level >= 3 ? 1.05 : 1.0;
+    const scale = stageScale * growthBonus;
+
+    // 밤 모드일 때 별/달 장식
+    if (state.isSleeping) {
+        ctx.save();
+        ctx.fillStyle = '#fef08a';
+        ctx.beginPath();
+        ctx.arc(canvasWidth * 0.16, canvasHeight * 0.2, 16 * stageScale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#1e1b4b';
+        ctx.beginPath();
+        ctx.arc(canvasWidth * 0.16 + 7 * stageScale, canvasHeight * 0.2 - 4 * stageScale, 14 * stageScale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    const bounce = state.isSleeping
+        ? Math.sin(animClock * 2) * 2
+        : playAnimTimer > 0
+            ? Math.abs(Math.sin(animClock * 11)) * -14 * scale
+            : Math.sin(animClock * 3) * 3 * scale;
+
+    const cx = canvasWidth * 0.5;
+    const groundY = canvasHeight * 0.78;
+    const px = cx;
+    const py = groundY + bounce;
+
+    // 바닥 그림자
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+    ctx.beginPath();
+    ctx.ellipse(cx, groundY + 6 * scale, 48 * scale, 10 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(scale, scale);
+
+    // 꼬리 흔들기
+    const tailWag = state.isSleeping
+        ? 0.15
+        : Math.sin(animClock * (happyReactionTimer > 0 || playAnimTimer > 0 ? 16 : 6)) * 0.45;
+    ctx.save();
+    ctx.translate(28, -22);
+    ctx.rotate(tailWag);
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.ellipse(12, -8, 15, 7, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 몸통
+    ctx.fillStyle = '#fbbf24';
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, -18, 32, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 배 부분 밝은 털
+    ctx.fillStyle = '#fef3c7';
+    ctx.beginPath();
+    ctx.ellipse(0, -14, 19, 17, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 앞발/뒷발
+    ctx.fillStyle = '#f59e0b';
+    ctx.beginPath();
+    ctx.ellipse(-16, 4, 10, 7, 0, 0, Math.PI * 2);
+    ctx.ellipse(16, 4, 10, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 머리
+    const headX = 0;
+    const headY = -52;
+    const headR = 30;
+
+    // 귀 (좌/우)
+    const earFlop = state.isSleeping ? 0.25 : Math.sin(animClock * 4) * 0.08;
+    ctx.fillStyle = '#d97706';
+    ctx.beginPath();
+    ctx.ellipse(-28, headY - 4 + earFlop * 10, 11, 21, 0.35 + earFlop, 0, Math.PI * 2);
+    ctx.ellipse(28, headY - 4 - earFlop * 10, 11, 21, -0.35 - earFlop, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 머리 본체
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(headX, headY, headR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 표정 (눈, 코, 입, 볼터치)
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.45)';
+    ctx.beginPath();
+    ctx.ellipse(-16, headY + 6, 5.5, 3.5, 0, 0, Math.PI * 2);
+    ctx.ellipse(16, headY + 6, 5.5, 3.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (state.isSleeping) {
+        // 자는 눈 (감은 선)
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-11, headY - 2, 5, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(11, headY - 2, 5, 0.15, Math.PI - 0.15);
+        ctx.stroke();
+    } else if (happyReactionTimer > 0 || state.happy >= 75) {
+        // 기쁜 눈 (^ ^)
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(-11, headY, 5.5, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(11, headY, 5.5, Math.PI * 1.15, Math.PI * 1.85);
+        ctx.stroke();
+    } else if (state.hunger < 25 || state.energy < 20) {
+        // 시무룩한 눈
+        ctx.fillStyle = '#451a03';
+        ctx.beginPath();
+        ctx.arc(-11, headY - 1, 4, 0, Math.PI * 2);
+        ctx.arc(11, headY - 1, 4, 0, Math.PI * 2);
+        ctx.fill();
+    } else {
+        // 기본 반짝이는 눈
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.arc(-11, headY - 2, 4.5, 0, Math.PI * 2);
+        ctx.arc(11, headY - 2, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-9.5, headY - 3.5, 1.7, 0, Math.PI * 2);
+        ctx.arc(12.5, headY - 3.5, 1.7, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // 코
+    ctx.fillStyle = '#451a03';
+    ctx.beginPath();
+    ctx.ellipse(0, headY + 5, 4.5, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 입
+    ctx.strokeStyle = '#451a03';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    if (state.isSleeping) {
+        ctx.arc(0, headY + 9, 2.5, 0, Math.PI * 2);
+    } else {
+        ctx.arc(-4, headY + 8, 4, 0.1, Math.PI * 0.9);
+        ctx.moveTo(0, headY + 8);
+        ctx.arc(4, headY + 8, 4, 0.1, Math.PI * 0.9);
+    }
+    ctx.stroke();
+
+    // 청결도가 낮을 때 흙먼지 얼룩 표시
+    if (state.clean < 35) {
+        ctx.fillStyle = 'rgba(120, 53, 15, 0.35)';
+        ctx.beginPath();
+        ctx.arc(-14, -16, 5, 0, Math.PI * 2);
+        ctx.arc(18, -10, 4, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
+    // 목욕 거품 연출
+    if (bathAnimTimer > 0) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 1.5;
+        const bubbles = [
+            [-20, -68, 9], [14, -74, 11], [0, -84, 8], [-26, -24, 8], [22, -20, 9]
+        ];
+        bubbles.forEach(([bx, by, br]) => {
+            const jitter = Math.sin(animClock * 12 + bx) * 2;
+            ctx.beginPath();
+            ctx.arc(bx, by + jitter, br, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+        });
+    }
+
+    // 착용 중인 액세서리 그리기
+    drawAccessory(headX, headY, headR, 1);
+
+    ctx.restore();
+
+    // 놀아주기 공 애니메이션
+    if (ballState.active) {
+        ctx.save();
+        ctx.fillStyle = '#ef4444';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(ballState.x, ballState.y, 11 * stageScale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    // 이모지 파티클 렌더링
+    fxParticles.forEach(p => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.font = `${Math.round(p.size)}px 'Jua', sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.emoji, p.x, p.y);
+        ctx.restore();
+    });
+}
+
+// --- UI 동기화 및 상점 렌더링 ---
+const puppyNameBadge = document.getElementById('puppyNameBadge');
+const stageBadge = document.getElementById('stageBadge');
+const levelBadge = document.getElementById('levelBadge');
+const expText = document.getElementById('expText');
+const coinText = document.getElementById('coinText');
+const shopCoinText = document.getElementById('shopCoinText');
+const soundBtn = document.getElementById('soundBtn');
+const shopItemListEl = document.getElementById('shopItemList');
+
+function updateUI() {
+    puppyNameBadge.textContent = state.name;
+    stageBadge.textContent = getGrowthStage(state.level);
+    levelBadge.textContent = `Lv.${state.level}`;
+    expText.textContent = `${state.exp}/${getRequiredExp(state.level)}`;
+    coinText.textContent = state.coins.toLocaleString();
+    if (shopCoinText) shopCoinText.textContent = state.coins.toLocaleString();
+
+    const setBar = (val, valEl, barEl) => {
+        const v = clampStat(val);
+        valEl.textContent = `${v}%`;
+        barEl.style.width = `${v}%`;
+    };
+
+    setBar(state.hunger, document.getElementById('hungerVal'), document.getElementById('hungerBar'));
+    setBar(state.happy, document.getElementById('happyVal'), document.getElementById('happyBar'));
+    setBar(state.clean, document.getElementById('cleanVal'), document.getElementById('cleanBar'));
+    setBar(state.energy, document.getElementById('energyVal'), document.getElementById('energyBar'));
+
+    soundBtn.textContent = state.muted ? '🔇' : '🔊';
+    stageAreaEl.classList.toggle('night-mode', state.isSleeping);
+    wakeUpBtn.classList.toggle('hidden', !state.isSleeping);
+
+    if (state.isSleeping && !speechTimer) {
+        speechBubbleEl.textContent = `${state.name}이(가) 새근새근 자고 있어요... 💤`;
+    }
+}
+
+function renderShop() {
+    shopCoinText.textContent = state.coins.toLocaleString();
+    shopItemListEl.innerHTML = SHOP_ITEMS.map(item => {
+        const isAcc = item.category === 'accessory';
+        const owned = isAcc && state.ownedAccessories.includes(item.id);
+        const equipped = isAcc && state.equippedAccessory === item.id;
+        const canAfford = state.coins >= item.price;
+
+        let actionHtml = '';
+        if (equipped) {
+            actionHtml = `<button type="button" data-unequip="${item.id}" class="pill-btn bg-emerald-100 border-emerald-400 text-emerald-900 font-bold shrink-0">착용 중 (해제)</button>`;
+        } else if (owned) {
+            actionHtml = `<button type="button" data-equip="${item.id}" class="pill-btn bg-amber-300 border-amber-500 text-amber-950 font-bold shrink-0">착용하기</button>`;
+        } else {
+            actionHtml = `<button type="button" data-buy="${item.id}" ${canAfford ? '' : 'disabled'} class="pill-btn bg-amber-400 text-amber-950 font-bold shrink-0 ${canAfford ? '' : 'opacity-45 cursor-not-allowed'}">🪙 ${item.price} 구매</button>`;
+        }
+
+        return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border-2 border-amber-100 bg-amber-50/60">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="text-2xl shrink-0">${item.emoji}</span>
+                    <div class="min-w-0">
+                        <div class="text-sm sm:text-base font-bold text-amber-950 truncate">${item.name}</div>
+                        <div class="text-xs text-amber-700">${item.desc}</div>
+                    </div>
+                </div>
+                ${actionHtml}
+            </div>
+        `;
+    }).join('');
+}
+
+shopItemListEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    sound.unlock();
+
+    if (btn.dataset.buy) {
+        const item = SHOP_ITEMS.find(i => i.id === btn.dataset.buy);
+        if (!item || state.coins < item.price) return;
+        state.coins -= item.price;
+        if (item.category === 'snack') {
+            saveState();
+            updateUI();
+            renderShop();
+            handleFeed(item);
+        } else {
+            if (!state.ownedAccessories.includes(item.id)) {
+                state.ownedAccessories.push(item.id);
+            }
+            state.equippedAccessory = item.id;
+            happyReactionTimer = 1.2;
+            sound.play();
+            spawnEffectParticles(canvasWidth * 0.5, canvasHeight * 0.45, 'star', 7);
+            showToast(`${item.name} 구매 및 착용 완료! ✨`, '#f59e0b');
+            setSpeech(`${item.name} 어때요? 잘 어울리나요? 😊`);
+            saveState();
+            updateUI();
+            renderShop();
+        }
+    } else if (btn.dataset.equip) {
+        state.equippedAccessory = btn.dataset.equip;
+        sound.pet();
+        showToast('아이템을 착용했어요!', '#10b981');
+        saveState();
+        updateUI();
+        renderShop();
+    } else if (btn.dataset.unequip) {
+        if (state.equippedAccessory === btn.dataset.unequip) {
+            state.equippedAccessory = null;
+        }
+        sound.pet();
+        showToast('아이템 착용을 해제했어요.', '#64748b');
+        saveState();
+        updateUI();
+        renderShop();
+    }
+});
+
+// --- 모달 및 버튼 이벤트 연결 ---
+const renameModal = document.getElementById('renameModal');
+const nameInput = document.getElementById('nameInput');
+const shopModal = document.getElementById('shopModal');
+const resetModal = document.getElementById('resetModal');
+
+document.getElementById('feedBtn').addEventListener('click', () => handleFeed(null));
+document.getElementById('playBtn').addEventListener('click', handlePlay);
+document.getElementById('bathBtn').addEventListener('click', handleBath);
+document.getElementById('sleepBtn').addEventListener('click', () => handleSleep(false));
+wakeUpBtn.addEventListener('click', () => handleSleep(true));
+
+soundBtn.addEventListener('click', () => {
+    sound.unlock();
+    state.muted = !state.muted;
+    saveState();
+    updateUI();
+});
+
+document.getElementById('renameBtn').addEventListener('click', () => {
+    nameInput.value = state.name;
+    renameModal.classList.remove('hidden');
+    setTimeout(() => nameInput.focus(), 50);
+});
+
+document.getElementById('cancelRenameBtn').addEventListener('click', () => {
+    renameModal.classList.add('hidden');
+});
+
+function savePuppyName() {
+    const cleaned = (nameInput.value || '').trim().slice(0, 10);
+    if (!cleaned) {
+        showToast('이름을 한 글자 이상 입력해 주세요!', '#ef4444');
+        return;
+    }
+    state.name = cleaned;
+    renameModal.classList.add('hidden');
+    sound.pet();
+    showToast(`이름이 '${state.name}'(으)로 바뀌었어요! 🐶`, '#f59e0b');
+    setSpeech(`안녕! 내 이름은 ${state.name}이야! 🐾`);
+    saveState();
+    updateUI();
+}
+
+document.getElementById('saveRenameBtn').addEventListener('click', savePuppyName);
+nameInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        savePuppyName();
+    }
+});
+
+document.getElementById('openShopBtn').addEventListener('click', () => {
+    sound.unlock();
+    renderShop();
+    shopModal.classList.remove('hidden');
+});
+
+document.getElementById('closeShopBtn').addEventListener('click', () => {
+    shopModal.classList.add('hidden');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+    resetModal.classList.remove('hidden');
+});
+
+document.getElementById('cancelResetBtn').addEventListener('click', () => {
+    resetModal.classList.add('hidden');
+});
+
+document.getElementById('confirmResetBtn').addEventListener('click', () => {
+    state = createDefaultState();
+    saveState();
+    resetModal.classList.add('hidden');
+    sound.pet();
+    showToast('새로운 강아지 친구와 다시 시작해요! 🐶', '#10b981');
+    setSpeech(`안녕! 난 ${state.name}이야! 잘 부탁해 💖`);
+    updateUI();
+});
+
+// --- 정기 상태 변화 & 메인 애니메이션 루프 ---
+let lastTimestamp = 0;
+let statTickAccum = 0;
+let autoSaveAccum = 0;
+
+function tick(timestamp) {
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+    lastTimestamp = timestamp;
+    animClock += dt;
+
+    if (happyReactionTimer > 0) happyReactionTimer = Math.max(0, happyReactionTimer - dt);
+    if (playAnimTimer > 0) playAnimTimer = Math.max(0, playAnimTimer - dt);
+    if (bathAnimTimer > 0) bathAnimTimer = Math.max(0, bathAnimTimer - dt);
+
+    // 공놀이 포물선 업데이트
+    if (ballState.active) {
+        ballState.t += dt;
+        ballState.x += ballState.vx * dt;
+        ballState.vy += 420 * dt;
+        ballState.y += ballState.vy * dt;
+
+        const floorY = canvasHeight * 0.78;
+        if (ballState.y >= floorY) {
+            ballState.y = floorY;
+            ballState.vy = -Math.abs(ballState.vy) * 0.55;
+            ballState.vx *= 0.8;
+        }
+        if (ballState.x < 18 || ballState.x > canvasWidth - 18) {
+            ballState.vx *= -0.85;
+            ballState.x = Math.max(18, Math.min(canvasWidth - 18, ballState.x));
+        }
+        if (playAnimTimer <= 0 && Math.abs(ballState.vy) < 40) {
+            ballState.active = false;
+        }
+    }
+
+    // 파티클 업데이트
+    for (let i = fxParticles.length - 1; i >= 0; i--) {
+        const p = fxParticles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 90 * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+            fxParticles.splice(i, 1);
+        }
+    }
+
+    // 4초마다 완만한 상태 변화 (자는 중에는 에너지 회복)
+    statTickAccum += dt;
+    if (statTickAccum >= 4) {
+        statTickAccum -= 4;
+        if (state.isSleeping) {
+            state.energy = clampStat(state.energy + 3);
+            state.hunger = clampStat(state.hunger - 0.5);
+            if (state.energy >= 100) {
+                state.isSleeping = false;
+                showToast(`${state.name}이(가) 에너지를 100% 채우고 일어났어요! ⚡`, '#10b981');
+                setSpeech(`에너지가 가득 찼어요! 푹 잤다~ 🐾`);
+            }
+        } else {
+            state.hunger = clampStat(state.hunger - 1.2);
+            state.happy = clampStat(state.happy - 1.0);
+            state.clean = clampStat(state.clean - 0.8);
+            state.energy = clampStat(state.energy - 0.9);
+        }
+        updateUI();
+    }
+
+    autoSaveAccum += dt;
+    if (autoSaveAccum >= 10) {
+        autoSaveAccum -= 10;
+        saveState();
+    }
+
+    drawPuppy();
+    requestAnimationFrame(tick);
+}
+
+updateUI();
+saveState();
+window.onload = () => {
+    requestAnimationFrame(tick);
+};
+</script>
+</body>
+</html>
