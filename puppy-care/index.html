@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>핑쿠냥이's 골든 리트리버 키우기</title>
+    <title>몽울이 키우기 | 골든 리트리버 가상 반려견</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;900&display=swap" rel="stylesheet">
     <style>
@@ -230,11 +230,11 @@
         <div class="flex items-center justify-between gap-1.5">
             <a href="../" class="pill-btn shrink-0 font-bold" title="게임 선택 로비로 돌아가기">
                 <span>←</span>
-                <span>로비로</span>
+                <span>메뉴로</span>
             </a>
 
             <div class="flex items-center gap-1 min-w-0">
-                <span id="puppyNameDisplay" class="text-base sm:text-lg font-bold text-amber-950 truncate">망고</span>
+                <span id="puppyNameDisplay" class="text-base sm:text-lg font-bold text-amber-950 truncate">몽울이</span>
                 <button id="editNameBtn" type="button" class="pill-btn px-2 min-h-[30px] text-xs" title="이름 바꾸기">✏️</button>
             </div>
 
@@ -311,7 +311,7 @@
 
         <!-- 말풍선 -->
         <div id="speechBubble" class="absolute top-2.5 left-1/2 -translate-x-1/2 bg-white/95 border-2 border-amber-300 text-amber-950 text-xs sm:text-sm px-3.5 py-1 rounded-full shadow z-10 whitespace-nowrap max-w-[92%] truncate">
-            망고를 톡톡 쓰다듬어 주세요! 🐾
+            몽울이를 톡톡 쓰다듬어 주세요! 🐾
         </div>
 
         <!-- 잠자는 중 깨우기 버튼 -->
@@ -627,7 +627,7 @@
     <div class="soft-card bg-white p-5 max-w-sm w-full space-y-3">
         <h2 class="text-xl font-bold text-amber-950 text-center">🐶 리트리버 이름 짓기</h2>
         <p class="text-xs sm:text-sm text-amber-700 text-center">귀여운 이름을 지어 주세요! (최대 10글자)</p>
-        <input id="nameInput" type="text" maxlength="10" placeholder="예: 망고, 인절미, 콩이"
+        <input id="nameInput" type="text" maxlength="10" placeholder="예: 몽울이, 인절미, 콩이"
                class="w-full px-3.5 py-2.5 text-base rounded-2xl border-2 border-amber-300 focus:outline-none focus:border-amber-500 bg-amber-50/40">
         <div class="flex gap-2">
             <button id="cancelNameBtn" type="button" class="pill-btn flex-1 py-2.5">취소</button>
@@ -735,7 +735,7 @@ const WALK_EVENTS = [
 
 function createDefaultState() {
     return {
-        name: '망고',
+        name: '몽울이',
         level: 1,
         exp: 0,
         coins: 60,
@@ -769,7 +769,7 @@ function loadState() {
         const merged = {
             ...base,
             ...p,
-            name: (typeof p.name === 'string' && p.name.trim()) ? p.name.trim().slice(0, 10) : base.name,
+            name: (typeof p.name === 'string' && p.name.trim()) ? (p.name.trim() === '망고' ? base.name : p.name.trim().slice(0, 10)) : base.name,
             level: Math.max(1, Number(p.level) || 1),
             exp: Math.max(0, Number(p.exp) || 0),
             coins: Math.max(0, Number(p.coins) || 0),
