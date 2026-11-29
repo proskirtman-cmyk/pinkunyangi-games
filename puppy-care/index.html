@@ -324,169 +324,183 @@
 
         <!-- 커스텀 치비 골든 리트리버 벡터 일러스트 -->
         <div id="retrieverWrap" class="retriever-wrap relative z-10 w-44 h-44 sm:w-52 sm:h-52 flex items-center justify-center">
-            <svg id="retrieverSvg" viewBox="0 0 200 200" class="w-full h-full overflow-visible">
-                <!-- 슈퍼 골든 리트리버(Lv.6+) 후광 반짝이 -->
+            <svg id="retrieverSvg" viewBox="0 0 200 200" class="w-full h-full overflow-visible" role="img" aria-label="꿀빛 황금색 아기 골든 리트리버 몽울이">
+                <defs>
+                    <linearGradient id="mwFur" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#FFE3A0"/>
+                        <stop offset="0.52" stop-color="#F4BE62"/>
+                        <stop offset="1" stop-color="#D99137"/>
+                    </linearGradient>
+                    <linearGradient id="mwLightFur" x1="0" y1="0" x2="0.8" y2="1">
+                        <stop offset="0" stop-color="#FFF4D8"/>
+                        <stop offset="1" stop-color="#F8DDAA"/>
+                    </linearGradient>
+                    <linearGradient id="mwEar" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0" stop-color="#E9AE55"/>
+                        <stop offset="1" stop-color="#B96E2E"/>
+                    </linearGradient>
+                    <radialGradient id="mwIris">
+                        <stop offset="0" stop-color="#75401D"/>
+                        <stop offset="0.72" stop-color="#3B1D10"/>
+                        <stop offset="1" stop-color="#211008"/>
+                    </radialGradient>
+                    <filter id="mwSoftShadow" x="-30%" y="-30%" width="160%" height="170%">
+                        <feGaussianBlur stdDeviation="2.2"/>
+                    </filter>
+                </defs>
+
+                <!-- 성장 레벨 반짝이 효과 -->
                 <g id="superSparkleGroup" class="hidden">
-                    <circle cx="100" cy="102" r="78" fill="none" stroke="#fef08a" stroke-width="3" stroke-dasharray="8 8" opacity="0.85"/>
-                    <text x="26" y="46" font-size="16">✨</text>
-                    <text x="162" y="48" font-size="16">✨</text>
+                    <circle cx="100" cy="104" r="83" fill="none" stroke="#FDE68A" stroke-width="3" stroke-dasharray="5 8" opacity=".9"/>
+                    <text x="20" y="48" font-size="16">✨</text><text x="164" y="48" font-size="16">✨</text>
                 </g>
 
-                <!-- 흔들리는 복슬복슬 꼬리 -->
+                <!-- 바닥에 닿는 부드러운 그림자 -->
+                <ellipse cx="101" cy="184" rx="49" ry="8" fill="#8B5A2B" opacity=".13" filter="url(#mwSoftShadow)"/>
+
+                <!-- 길고 풍성한 리트리버 꼬리: 흔들림 그룹 유지 -->
                 <g class="tail-group">
-                    <path d="M128 148 Q162 128 168 106 Q173 94 160 94 Q146 95 138 118 Q131 134 124 142 Z"
-                          fill="#F5C77E" stroke="#B45309" stroke-width="3.5" stroke-linejoin="round"/>
-                    <path d="M158 98 Q165 98 163 107 Q156 116 150 112 Z" fill="#FFE3A9"/>
+                    <path d="M126 146 C145 139 153 119 161 101 C166 88 178 91 178 103 C177 126 160 151 139 161 C132 163 126 157 126 146Z"
+                          fill="url(#mwFur)" stroke="#B87532" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M148 145 C160 134 166 119 171 106" fill="none" stroke="#FFE8B7" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+                    <path d="M160 99 Q172 91 177 103 Q174 113 166 117 Q171 106 160 99Z" fill="#FFE8B7" opacity=".9"/>
                 </g>
 
-                <!-- 통통한 몸통 -->
-                <ellipse cx="100" cy="144" rx="38" ry="33" fill="#F5C77E" stroke="#B45309" stroke-width="3.5"/>
+                <!-- 뒷다리와 아기 강아지의 탄탄한 몸통 -->
+                <ellipse cx="78" cy="158" rx="19" ry="23" fill="#DFA04B"/>
+                <ellipse cx="124" cy="158" rx="19" ry="23" fill="#DFA04B"/>
+                <ellipse cx="101" cy="143" rx="43" ry="36" fill="url(#mwFur)" stroke="#B87532" stroke-width="2.5"/>
+                <path d="M76 129 Q84 137 88 151 Q101 164 114 151 Q119 137 127 129 Q123 158 101 164 Q79 158 76 129Z" fill="url(#mwLightFur)" opacity=".96"/>
+                <path d="M83 132 Q89 140 91 150 M101 139 Q100 151 101 159 M119 132 Q113 141 111 150" fill="none" stroke="#FFF1D2" stroke-width="2" stroke-linecap="round" opacity=".8"/>
 
-                <!-- 가슴 복슬털 -->
-                <path d="M78 126 Q86 142 100 144 Q114 142 122 126 Q112 132 100 130 Q88 132 78 126 Z"
-                      fill="#FFF8E7" stroke="#D97706" stroke-width="2" stroke-linejoin="round"/>
-                <path id="extraFluffChest" class="hidden"
-                      d="M72 130 Q84 152 100 155 Q116 152 128 130 Q114 139 100 137 Q86 139 72 130 Z"
-                      fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+                <!-- 발: 짧고 통통한 아기 체형 -->
+                <ellipse cx="73" cy="171" rx="14" ry="11" fill="#D9943D"/>
+                <ellipse cx="128" cy="171" rx="14" ry="11" fill="#D9943D"/>
+                <ellipse cx="88" cy="176" rx="14" ry="10" fill="#F5D69D" stroke="#C1843C" stroke-width="1.8"/>
+                <ellipse cx="113" cy="176" rx="14" ry="10" fill="#F5D69D" stroke="#C1843C" stroke-width="1.8"/>
+                <path d="M82 173v5 M89 173v5 M108 173v5 M115 173v5" stroke="#C1843C" stroke-width="1.4" stroke-linecap="round"/>
+
+                <!-- 가슴의 짧고 보송한 털 -->
+                <path d="M78 125 Q84 119 89 126 Q94 119 100 127 Q106 119 112 126 Q118 120 124 127 Q120 147 101 151 Q82 147 78 125Z" fill="url(#mwLightFur)"/>
+                <path id="extraFluffChest" class="hidden" d="M73 132 Q82 128 87 140 Q95 134 100 147 Q108 134 115 140 Q121 128 130 132 Q124 159 101 164 Q78 159 73 132Z" fill="#FFF0D0"/>
 
                 <!-- 목 스카프 액세서리 -->
                 <g id="accScarf" class="hidden">
-                    <path d="M68 116 Q100 130 132 116 L128 127 Q100 140 72 127 Z" fill="#EF4444" stroke="#991B1B" stroke-width="2.5"/>
-                    <path d="M95 128 L87 148 L99 144 L103 151 L110 128 Z" fill="#DC2626" stroke="#991B1B" stroke-width="2"/>
-                    <circle cx="100" cy="128" r="5" fill="#FACC15" stroke="#B45309" stroke-width="1.5"/>
+                    <path d="M67 117 Q100 132 133 117 L129 129 Q100 143 71 129Z" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+                    <path d="M94 130 L88 151 L100 145 L108 151 L106 130Z" fill="#DC2626" stroke="#991B1B" stroke-width="1.5"/>
+                    <circle cx="100" cy="131" r="4.5" fill="#FACC15"/>
                 </g>
 
-                <!-- 뒷발 & 앞발 -->
-                <ellipse cx="70" cy="168" rx="13" ry="9" fill="#EAB354" stroke="#B45309" stroke-width="3"/>
-                <ellipse cx="130" cy="168" rx="13" ry="9" fill="#EAB354" stroke="#B45309" stroke-width="3"/>
-                <ellipse cx="83" cy="173" rx="13" ry="9" fill="#FFE3A9" stroke="#B45309" stroke-width="3"/>
-                <ellipse cx="117" cy="173" rx="13" ry="9" fill="#FFE3A9" stroke="#B45309" stroke-width="3"/>
-                <!-- 발가락 선 -->
-                <path d="M79 170 V176 M86 170 V176 M114 170 V176 M121 170 V176" stroke="#B45309" stroke-width="2" stroke-linecap="round"/>
-
-                <!-- 접힌 둥근 리트리버 귀 (왼쪽 & 오른쪽) -->
+                <!-- 귀 뒤쪽: 아래로 부드럽게 처지는 골든 리트리버 귀 -->
                 <g class="ear-left">
-                    <path d="M66 56 C42 54, 34 86, 44 106 C50 116, 64 110, 68 92 Z"
-                          fill="#D99B43" stroke="#B45309" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M69 55 C49 43 35 61 39 88 C41 107 53 119 65 111 C75 104 75 75 69 55Z" fill="url(#mwEar)" stroke="#B87532" stroke-width="2.4"/>
+                    <path d="M60 63 C48 62 45 79 49 96 Q53 108 61 104 Q68 91 60 63Z" fill="#C77D37" opacity=".42"/>
+                    <path d="M48 70 Q43 89 53 101" fill="none" stroke="#F6CC82" stroke-width="2" stroke-linecap="round" opacity=".65"/>
                 </g>
                 <g class="ear-right">
-                    <path d="M134 56 C158 54, 166 86, 156 106 C150 116, 136 110, 132 92 Z"
-                          fill="#D99B43" stroke="#B45309" stroke-width="3.5" stroke-linejoin="round"/>
+                    <path d="M131 55 C151 43 165 61 161 88 C159 107 147 119 135 111 C125 104 125 75 131 55Z" fill="url(#mwEar)" stroke="#B87532" stroke-width="2.4"/>
+                    <path d="M140 63 C152 62 155 79 151 96 Q147 108 139 104 Q132 91 140 63Z" fill="#C77D37" opacity=".42"/>
+                    <path d="M152 70 Q157 89 147 101" fill="none" stroke="#F6CC82" stroke-width="2" stroke-linecap="round" opacity=".65"/>
                 </g>
 
-                <!-- 크고 귀여운 치비 머리 -->
-                <circle cx="100" cy="78" r="46" fill="#F5C77E" stroke="#B45309" stroke-width="3.5"/>
-                <!-- 이마/볼 부드러운 크림 하이라이트 -->
-                <ellipse cx="100" cy="86" rx="36" ry="31" fill="#FFE3A9"/>
-                <!-- 정수리 솜털 한 가닥 -->
-                <path d="M94 33 Q98 22 103 32 Q108 24 109 34" fill="none" stroke="#B45309" stroke-width="3" stroke-linecap="round"/>
+                <!-- 둥근 아기 얼굴과 부드러운 털 외곽 -->
+                <path d="M55 82 C53 51 72 31 100 31 C128 31 147 51 145 82 C144 112 126 130 100 130 C74 130 56 112 55 82Z" fill="url(#mwFur)" stroke="#B87532" stroke-width="2.6"/>
+                <path d="M61 82 C61 57 77 39 100 39 C123 39 139 57 139 82 C139 105 124 121 100 121 C76 121 61 105 61 82Z" fill="url(#mwLightFur)" opacity=".35"/>
+                <!-- 이마의 짧은 솜털 -->
+                <path d="M91 34 Q94 27 98 34 Q102 26 106 34" fill="none" stroke="#D99A45" stroke-width="2.8" stroke-linecap="round"/>
 
-                <!-- 발그레 볼터치 -->
-                <ellipse cx="69" cy="88" rx="8" ry="5" fill="#FB7185" opacity="0.45"/>
-                <ellipse cx="131" cy="88" rx="8" ry="5" fill="#FB7185" opacity="0.45"/>
+                <!-- 볼살 -->
+                <ellipse cx="69" cy="96" rx="17" ry="13" fill="#F8D99F" opacity=".9"/>
+                <ellipse cx="131" cy="96" rx="17" ry="13" fill="#F8D99F" opacity=".9"/>
+                <ellipse cx="68" cy="99" rx="7" ry="4" fill="#F7A1A1" opacity=".35"/>
+                <ellipse cx="132" cy="99" rx="7" ry="4" fill="#F7A1A1" opacity=".35"/>
 
-                <!-- 표정 1: 기본 반짝이는 큰 눈 -->
+                <!-- 기본 표정: 크고 동그란 초콜릿색 눈 -->
                 <g id="eyesNormal">
-                    <circle cx="80" cy="76" r="7.5" fill="#291509"/>
-                    <circle cx="82.5" cy="73.5" r="2.8" fill="#FFFFFF"/>
-                    <circle cx="77.5" cy="78.5" r="1.3" fill="#FFFFFF"/>
-
-                    <circle cx="120" cy="76" r="7.5" fill="#291509"/>
-                    <circle cx="122.5" cy="73.5" r="2.8" fill="#FFFFFF"/>
-                    <circle cx="117.5" cy="78.5" r="1.3" fill="#FFFFFF"/>
+                    <ellipse cx="80" cy="79" rx="9.2" ry="11" fill="#FFF9EC" opacity=".85"/>
+                    <ellipse cx="80" cy="80" rx="7.2" ry="9" fill="url(#mwIris)"/>
+                    <ellipse cx="82.8" cy="76.5" rx="3.1" ry="3.7" fill="#FFFFFF"/>
+                    <circle cx="77.2" cy="83.5" r="1.5" fill="#FFFFFF"/>
+                    <ellipse cx="120" cy="79" rx="9.2" ry="11" fill="#FFF9EC" opacity=".85"/>
+                    <ellipse cx="120" cy="80" rx="7.2" ry="9" fill="url(#mwIris)"/>
+                    <ellipse cx="122.8" cy="76.5" rx="3.1" ry="3.7" fill="#FFFFFF"/>
+                    <circle cx="117.2" cy="83.5" r="1.5" fill="#FFFFFF"/>
                 </g>
 
-                <!-- 표정 2: 행복한 웃음 눈 (^ ^) -->
+                <!-- 행복한 눈 -->
                 <g id="eyesHappy" class="hidden">
-                    <path d="M71 78 Q80 67 89 78" fill="none" stroke="#291509" stroke-width="4" stroke-linecap="round"/>
-                    <path d="M111 78 Q120 67 129 78" fill="none" stroke="#291509" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M70 82 Q80 69 90 82" fill="none" stroke="#3A1B0D" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M110 82 Q120 69 130 82" fill="none" stroke="#3A1B0D" stroke-width="4" stroke-linecap="round"/>
                 </g>
-
-                <!-- 표정 3: 잠자는 감은 눈 -->
+                <!-- 잠자는 눈 -->
                 <g id="eyesSleep" class="hidden">
-                    <path d="M72 76 Q80 84 88 76" fill="none" stroke="#291509" stroke-width="3.5" stroke-linecap="round"/>
-                    <path d="M112 76 Q120 84 128 76" fill="none" stroke="#291509" stroke-width="3.5" stroke-linecap="round"/>
-                    <text x="142" y="42" font-size="18" fill="#E0E7FF" class="zzz-bubble">💤</text>
+                    <path d="M71 79 Q80 88 89 79 M111 79 Q120 88 129 79" fill="none" stroke="#3A1B0D" stroke-width="3.5" stroke-linecap="round"/>
+                    <text x="143" y="43" font-size="17" fill="#A5B4FC" class="zzz-bubble">💤</text>
                 </g>
-
-                <!-- 표정 4: 배고픔/피곤 시무룩 눈 -->
+                <!-- 시무룩한 눈 -->
                 <g id="eyesSad" class="hidden">
-                    <circle cx="80" cy="78" r="6.5" fill="#291509"/>
-                    <circle cx="81.5" cy="76.5" r="2" fill="#FFFFFF"/>
-                    <path d="M72 69 L87 72" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
-
-                    <circle cx="120" cy="78" r="6.5" fill="#291509"/>
-                    <circle cx="121.5" cy="76.5" r="2" fill="#FFFFFF"/>
-                    <path d="M128 69 L113 72" stroke="#78350F" stroke-width="2.5" stroke-linecap="round"/>
+                    <ellipse cx="80" cy="82" rx="6.5" ry="7.5" fill="#3B1D10"/>
+                    <circle cx="82" cy="79" r="2.2" fill="#FFFFFF"/>
+                    <path d="M71 71 Q80 75 88 74" stroke="#8A5529" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+                    <ellipse cx="120" cy="82" rx="6.5" ry="7.5" fill="#3B1D10"/>
+                    <circle cx="122" cy="79" r="2.2" fill="#FFFFFF"/>
+                    <path d="M129 71 Q120 75 112 74" stroke="#8A5529" stroke-width="2.4" fill="none" stroke-linecap="round"/>
                 </g>
 
-                <!-- 주둥이 & 까만 코 -->
-                <ellipse cx="100" cy="91" rx="16" ry="12" fill="#FFFBEB"/>
-                <ellipse cx="100" cy="85" rx="6.5" ry="4.5" fill="#3E1F0D"/>
-                <ellipse cx="98.5" cy="83.8" rx="2" ry="1.1" fill="#FFFFFF" opacity="0.65"/>
+                <!-- 둥근 주둥이와 작은 검은 코 -->
+                <ellipse cx="100" cy="99" rx="20" ry="15" fill="#FFF8E8"/>
+                <ellipse cx="100" cy="92" rx="7.5" ry="5.7" fill="#302019"/>
+                <ellipse cx="97.8" cy="90.5" rx="2.4" ry="1.5" fill="#FFFFFF" opacity=".8"/>
+                <path d="M100 97v5 M100 102 Q94 108 89 103 M100 102 Q106 108 111 103" fill="none" stroke="#57301D" stroke-width="2" stroke-linecap="round"/>
 
-                <!-- 입 & 분홍 혀 -->
+                <!-- 웃는 입과 작은 혀 -->
                 <g id="mouthHappy">
-                    <path d="M89 92 Q95 98 100 92 Q105 98 111 92" fill="none" stroke="#3E1F0D" stroke-width="3" stroke-linecap="round"/>
-                    <path d="M94 95 Q100 107 106 95 Z" fill="#FB7185" stroke="#BE123C" stroke-width="1.8"/>
+                    <path d="M89 104 Q95 112 100 104 Q105 112 111 104" fill="none" stroke="#57301D" stroke-width="2.6" stroke-linecap="round"/>
+                    <path d="M95 108 Q100 119 105 108 Q104 117 100 117 Q96 117 95 108Z" fill="#F58A9B"/>
                 </g>
                 <g id="mouthClosed" class="hidden">
-                    <path d="M93 95 Q100 91 107 95" fill="none" stroke="#3E1F0D" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M92 106 Q100 111 108 106" fill="none" stroke="#57301D" stroke-width="2.5" stroke-linecap="round"/>
                 </g>
 
-                <!-- 얼굴 액세서리: 멋쟁이 선글라스 -->
+                <!-- 얼굴 액세서리 -->
                 <g id="accSunglasses" class="hidden">
-                    <rect x="64" y="67" width="31" height="19" rx="6" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
-                    <rect x="105" y="67" width="31" height="19" rx="6" fill="#1E293B" stroke="#0F172A" stroke-width="2.5"/>
-                    <path d="M95 74 H105" stroke="#0F172A" stroke-width="3"/>
-                    <path d="M69 71 L79 71 L73 79 Z" fill="#FFFFFF" opacity="0.35"/>
-                    <path d="M110 71 L120 71 L114 79 Z" fill="#FFFFFF" opacity="0.35"/>
+                    <rect x="65" y="70" width="30" height="20" rx="7" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                    <rect x="105" y="70" width="30" height="20" rx="7" fill="#1E293B" stroke="#0F172A" stroke-width="2"/>
+                    <path d="M95 77 H105" stroke="#0F172A" stroke-width="3"/>
+                    <path d="M69 73 L79 73 L73 81Z M109 73 L119 73 L113 81Z" fill="#FFFFFF" opacity=".35"/>
                 </g>
-
-                <!-- 머리 액세서리 1: 핑쿠 리본 -->
-                <g id="accRibbon" class="hidden" transform="translate(132, 42) rotate(18)">
-                    <path d="M0 0 L-16 -11 L-13 10 Z" fill="#F472B6" stroke="#BE185D" stroke-width="2.2" stroke-linejoin="round"/>
-                    <path d="M0 0 L16 -11 L13 10 Z" fill="#F472B6" stroke="#BE185D" stroke-width="2.2" stroke-linejoin="round"/>
+                <g id="accRibbon" class="hidden" transform="translate(137, 45) rotate(18)">
+                    <path d="M0 0 L-16 -11 L-13 10Z M0 0 L16 -11 L13 10Z" fill="#F472B6" stroke="#BE185D" stroke-width="2"/>
                     <circle cx="0" cy="0" r="5.5" fill="#FBCFE8" stroke="#BE185D" stroke-width="2"/>
                 </g>
-
-                <!-- 머리 액세서리 2: 밀짚모자 -->
                 <g id="accStrawHat" class="hidden" transform="translate(100, 34)">
-                    <ellipse cx="0" cy="5" rx="44" ry="10" fill="#FDE047" stroke="#CA8A04" stroke-width="2.5"/>
-                    <path d="M-24 4 C-22 -16, 22 -16, 24 4 Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="2.5"/>
+                    <ellipse cx="0" cy="5" rx="44" ry="10" fill="#FDE047" stroke="#CA8A04" stroke-width="2"/>
+                    <path d="M-24 4 C-22 -16 22 -16 24 4Z" fill="#FEF08A" stroke="#CA8A04" stroke-width="2"/>
                     <path d="M-23 -1 Q0 4 23 -1" fill="none" stroke="#EF4444" stroke-width="4"/>
                 </g>
-
-                <!-- 머리 액세서리 3: 반짝 왕관 -->
                 <g id="accCrown" class="hidden" transform="translate(100, 26)">
-                    <path d="M-22 10 L-25 -10 L-10 0 L0 -15 L10 0 L25 -10 L22 10 Z"
-                          fill="#FACC15" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
-                    <circle cx="0" cy="1" r="3.5" fill="#EF4444"/>
-                    <circle cx="-13" cy="3" r="2.5" fill="#38BDF8"/>
-                    <circle cx="13" cy="3" r="2.5" fill="#38BDF8"/>
+                    <path d="M-22 10 L-25 -10 L-10 0 L0 -15 L10 0 L25 -10 L22 10Z" fill="#FACC15" stroke="#B45309" stroke-width="2.5"/>
+                    <circle cx="0" cy="1" r="3.5" fill="#EF4444"/><circle cx="-13" cy="3" r="2.5" fill="#38BDF8"/><circle cx="13" cy="3" r="2.5" fill="#38BDF8"/>
                 </g>
-
-                <!-- 머리 액세서리 4: 천사 링 -->
                 <g id="accHalo" class="hidden" transform="translate(100, 18)">
                     <ellipse cx="0" cy="0" rx="24" ry="6.5" fill="none" stroke="#FDE047" stroke-width="4.5"/>
                     <ellipse cx="0" cy="0" rx="24" ry="6.5" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="6 4"/>
                 </g>
 
-                <!-- 목욕 거품 오버레이 -->
+                <!-- 목욕 거품 -->
                 <g id="bathBubblesGroup" class="hidden">
-                    <circle cx="62" cy="52" r="12" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity="0.92"/>
-                    <circle cx="78" cy="42" r="15" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity="0.92"/>
-                    <circle cx="100" cy="36" r="13" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity="0.92"/>
-                    <circle cx="124" cy="44" r="14" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity="0.92"/>
-                    <circle cx="66" cy="136" r="11" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity="0.9"/>
-                    <circle cx="134" cy="138" r="12" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity="0.9"/>
+                    <circle cx="62" cy="52" r="12" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity=".92"/>
+                    <circle cx="78" cy="42" r="15" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity=".92"/>
+                    <circle cx="100" cy="36" r="13" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity=".92"/>
+                    <circle cx="124" cy="44" r="14" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity=".92"/>
+                    <circle cx="66" cy="136" r="11" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity=".9"/>
+                    <circle cx="134" cy="138" r="12" fill="#FFFFFF" stroke="#38BDF8" stroke-width="2" opacity=".9"/>
                 </g>
-
-                <!-- 청결도 낮을 때 흙먼지 표시 -->
+                <!-- 청결도 낮을 때 흙먼지 -->
                 <g id="dirtSpotsGroup" class="hidden">
-                    <circle cx="76" cy="148" r="5" fill="#92400E" opacity="0.38"/>
-                    <circle cx="122" cy="136" r="4.5" fill="#92400E" opacity="0.38"/>
-                    <circle cx="64" cy="96" r="3.5" fill="#92400E" opacity="0.32"/>
+                    <circle cx="76" cy="148" r="5" fill="#92400E" opacity=".38"/>
+                    <circle cx="122" cy="136" r="4.5" fill="#92400E" opacity=".38"/>
+                    <circle cx="64" cy="96" r="3.5" fill="#92400E" opacity=".32"/>
                 </g>
             </svg>
         </div>
