@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>✨ 로미의 매지컬 드레스 룰렛 ✨</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* 커스텀 폰트 및 로미 매지컬 부티크 스타일 */
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #ffe4f1 0%, #f3e5ff 48%, #e6f3ff 100%);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-jua {
+      font-family: 'Jua', sans-serif;
+    }
+
+    /* 무대 조명 및 카드 효과 */
+    .boutique-stage {
+      background: radial-gradient(circle at 50% 34%, #ffffff 0%, #fff0f7 58%, #f6e3ff 100%);
+      box-shadow: 0 14px 36px rgba(219, 39, 119, 0.18), inset 0 0 28px rgba(255, 255, 255, 0.95);
+    }
+
+    .font-jua {
+      font-family: 'Jua', sans-serif;
+    }
+
+    /* 무대 조명 및 카드 효과 */
+    .boutique-stage {
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #fff5f9 62%, #f8e8ff 100%);
+      box-shadow: 0 12px 32px rgba(219, 112, 147, 0.16), inset 0 0 24px rgba(255, 255, 255, 0.9);
+    }
+
+    /* 룰렛 릴 애니메이션 및 글로우 */
+    .roulette-window {
+      background: linear-gradient(180deg, #fce7f3 0%, #ffffff 22%, #ffffff 78%, #fce7f3 100%);
+      box-shadow: inset 0 4px 12px rgba(190, 24, 93, 0.12), 0 6px 18px rgba(236, 72, 153, 0.15);
+    }
+
+    @keyframes popBounce {
+      0% { transform: scale(0.92); }
+      55% { transform: scale(1.06); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popBounce 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes floatSparkle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(6deg); }
+    }
+    .animate-float {
+      animation: floatSparkle 2.8s ease-in-out infinite;
+    }
+
+    /* 정지 버튼 입체감 */
+    .btn-stop {
+      background: linear-gradient(180deg, #ff5e9c 0%, #e11d48 100%);
+      box-shadow: 0 6px 0 #9f1239, 0 12px 20px rgba(225, 29, 72, 0.35);
+      transition: all 0.1s ease;
+    }
+    .btn-stop:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #9f1239, 0 6px 12px rgba(225, 29, 72, 0.3);
+    }
+
+    .btn-spin {
+      background: linear-gradient(180deg, #a855f7 0%, #7e22ce 100%);
+      box-shadow: 0 6px 0 #581c87, 0 12px 20px rgba(126, 34, 206, 0.3);
+      transition: all 0.1s ease;
+    }
+    .btn-spin:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #581c87, 0 6px 12px rgba(126, 34, 206, 0.25);
+    }
+
+    /* 스크롤바 숨김 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between p-2 sm:p-4">
+
+  <!-- 상단 헤더 -->
+  <header class="w-full max-w-5xl flex items-center justify-between bg-white/85 backdrop-blur-md rounded-2xl px-4 py-2.5 shadow-sm border border-pink-100 mb-3">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl animate-float">👑</span>
+      <div>
+        <h1 class="font-jua text-lg sm:text-2xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 leading-tight">
+          로미의 매지컬 드레스 룰렛
+        </h1>
+        <p class="text-[11px] sm:text-xs text-slate-500 font-medium">9가지 부위 × 10가지 디테일 스타일 = 90종 매지컬 코디!</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <button id="soundToggleBtn" onclick="toggleSound()" class="p-2 rounded-xl bg-pink-50 hover:bg-pink-100 text-pink-600 transition text-sm font-bold flex items-center gap-1 border border-pink-200" title="효과음 켜기/끄기">
+        <span id="soundIcon">🔊</span>
+        <span class="hidden sm:inline text-xs">효과음</span>
+      </button>
+      <button onclick="resetGame()" class="p-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition text-xs sm:text-sm font-bold flex items-center gap-1 border border-slate-200">
+        🔄 <span>처음부터</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 메인 게임 영역 (좌측: 캐릭터 무대 / 우측: 룰렛 컨트롤러) -->
+  <main class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 flex-1 items-stretch">
+
+    <!-- 좌측: 캐릭터 무대 & 현재 착용 요약 -->
+    <section class="lg:col-span-6 boutique-stage rounded-3xl border-2 border-white p-3 sm:p-4 flex flex-col items-center justify-between relative overflow-hidden">
+      <!-- 상단 진행 뱃지 & 자동완성/결과보기 -->
+      <div class="w-full flex items-center justify-between z-10 mb-1">
+        <span id="progressBadge" class="px-3 py-1 rounded-full bg-pink-100 text-pink-700 text-xs font-bold border border-pink-200">
+          진행률 0 / 9
+        </span>
+        <div class="flex gap-1.5">
+          <button onclick="saveCharacterPNG()" class="px-2.5 py-1 rounded-full bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-xs font-bold border border-indigo-200 transition flex items-center gap-1">
+            📸 <span>이미지 저장</span>
+          </button>
+          <button id="openResultBtn" onclick="showResultModal()" class="px-2.5 py-1 rounded-full bg-gradient-to-r from-amber-400 to-pink-500 text-white text-xs font-bold shadow-sm hover:opacity-95 transition">
+            👑 코디 평가
+          </button>
+        </div>
+      </div>
+
+      <!-- 캐릭터 SVG 캔버스 컨테이너 -->
+      <div class="relative w-full max-w-[320px] sm:max-w-[356px] aspect-[3/4] flex items-center justify-center my-auto">
+        <!-- 마법진 무대 스포트라이트 바닥 원판 -->
+        <div class="absolute bottom-2.5 w-60 h-12 rounded-[100%] bg-gradient-to-r from-pink-200/70 via-fuchsia-200/85 to-purple-200/70 blur-[1px] border border-white"></div>
+
+        <!-- 레이어드 SVG 인형 (머리뒷단 -> 몸통 -> 신발 -> 하의 -> 상의 -> 목걸이 -> 얼굴/눈/코/입 -> 귀걸이 -> 앞머리) -->
+        <svg id="dollSvg" viewBox="0 0 360 480" class="w-full h-full drop-shadow-md z-10 overflow-visible" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <!-- 로미 스타일 섬세한 피부 그라데이션 & 쉐이딩 -->
+            <linearGradient id="romiSkinGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff0e8" />
+              <stop offset="55%" stop-color="#ffe0d1" />
+              <stop offset="100%" stop-color="#ffcdb8" />
+            </linearGradient>
+            <linearGradient id="romiNeckShadow" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f2b299" />
+              <stop offset="100%" stop-color="#ffd9c8" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="romiPinkGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ff85c0" />
+              <stop offset="55%" stop-color="#f43f8e" />
+              <stop offset="100%" stop-color="#c01863" />
+            </linearGradient>
+            <linearGradient id="romiGoldGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff3a8" />
+              <stop offset="50%" stop-color="#facc15" />
+              <stop offset="100%" stop-color="#ca8a04" />
+            </linearGradient>
+            <linearGradient id="romiPearlGrad" x1="0.2" y1="0.1" x2="0.8" y2="0.9">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="65%" stop-color="#fce7f3" />
+              <stop offset="100%" stop-color="#e9d5ff" />
+            </linearGradient>
+            <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.62" />
+              <stop offset="70%" stop-color="#ff8fb3" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="#ff8fb3" stop-opacity="0" />
+            </radialGradient>
+            <filter id="magicGlow" x="-25%" y="-25%" width="150%" height="150%">
+              <feGaussianBlur stdDeviation="2.4" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+
+          <!-- 1. 뒷머리 레이어 -->
+          <g id="layer-hair-back"></g>
+
+          <!-- 2. 로미 스타일 애니메이션 바디 (목, 팔, 몸통, 다리, 얼굴, 볼터치) -->
+          <g id="layer-body">
+            <!-- 왼팔/오른팔 (자연스러운 마법소녀 포즈) -->
+            <path d="M148 176 C131 196, 121 228, 115 262 C113 271, 122 274, 126 266 C133 240, 142 212, 155 192 Z" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.4"/>
+            <path d="M212 176 C229 196, 239 228, 245 262 C247 271, 238 274, 234 266 C227 240, 218 212, 205 192 Z" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.4"/>
+            <!-- 손가락 디테일 -->
+            <path d="M115 262 C112 270, 117 277, 123 274 C126 272, 126 267, 125 264" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.2"/>
+            <path d="M245 262 C248 270, 243 277, 237 274 C234 272, 234 267, 235 264" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.2"/>
+
+            <!-- 다리 (슬림하고 균형 잡힌 애니메이션 프로포션) -->
+            <path d="M158 266 C155 305, 154 342, 155 378 L157 436 L171 436 L173 378 C174 342, 175 305, 177 276 Z" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.4"/>
+            <path d="M202 266 C205 305, 206 342, 205 378 L203 436 L189 436 L187 378 C186 342, 185 305, 183 276 Z" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.4"/>
+            <!-- 무릎 하이라이트 -->
+            <ellipse cx="164" cy="356" rx="3.5" ry="5.5" fill="#f7c2ac" opacity="0.65"/>
+            <ellipse cx="196" cy="356" rx="3.5" ry="5.5" fill="#f7c2ac" opacity="0.65"/>
+
+            <!-- 상체 토르소 -->
+            <path d="M152 172 Q180 166 208 172 L212 208 Q202 228 204 242 L208 272 Q180 280 152 272 L156 242 Q158 228 148 208 Z" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.4"/>
+            <!-- 기본 파스텔 이너웨어 (의상 착용 전 깔끔한 세팅) -->
+            <path d="M154 192 Q180 201 206 192 L204 214 Q180 220 156 214 Z" fill="#fff8fc" stroke="#f9a8d4" stroke-width="1.1"/>
+            <path d="M155 250 Q180 258 205 250 L207 271 Q180 279 153 271 Z" fill="#fff8fc" stroke="#f9a8d4" stroke-width="1.1"/>
+
+            <!-- 목 & 턱 아래 그림자 -->
+            <rect x="172" y="143" width="16" height="33" rx="7" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.4"/>
+            <path d="M172 146 Q180 156 188 146 L188 160 Q180 166 172 160 Z" fill="url(#romiNeckShadow)"/>
+
+            <!-- 귀 -->
+            <path d="M130 107 C123 107, 122 123, 131 126" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.4"/>
+            <path d="M230 107 C237 107, 238 123, 229 126" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.4"/>
+
+            <!-- 로미 스타일 얼굴 윤곽 (통통한 볼 & 날렵한 턱선) -->
+            <path d="M130 94 C130 58, 230 58, 230 94 C230 124, 212 148, 180 151 C148 148, 130 124, 130 94 Z" fill="url(#romiSkinGrad)" stroke="#d99780" stroke-width="1.6"/>
+
+            <!-- 로미 특유의 핑크빛 블러셔 & 하이라이트 -->
+            <ellipse cx="147" cy="122" rx="12" ry="7" fill="url(#blushGrad)"/>
+            <ellipse cx="213" cy="122" rx="12" ry="7" fill="url(#blushGrad)"/>
+            <path d="M142 121 L145 123 L148 120 L151 123" stroke="#ff5c8a" stroke-width="1.1" fill="none" opacity="0.65"/>
+            <path d="M209 123 L212 120 L215 123 L218 121" stroke="#ff5c8a" stroke-width="1.1" fill="none" opacity="0.65"/>
+          </g>
+
+          <!-- 3. 신발 레이어 -->
+          <g id="layer-shoes"></g>
+
+          <!-- 4. 하의 레이어 -->
+          <g id="layer-bottom"></g>
+
+          <!-- 5. 상의 레이어 -->
+          <g id="layer-top"></g>
+
+          <!-- 6. 목걸이 레이어 -->
+          <g id="layer-necklace"></g>
+
+          <!-- 7. 얼굴 표정 레이어 (눈, 코, 입) -->
+          <g id="layer-eyes"></g>
+          <g id="layer-nose"></g>
+          <g id="layer-lips"></g>
+
+          <!-- 8. 귀걸이 레이어 -->
+          <g id="layer-earrings"></g>
+
+          <!-- 9. 앞머리 & 로미 헤어 액세서리 레이어 -->
+          <g id="layer-hair-front"></g>
+        </svg>
+
+        <!-- 아이템 확정 시 반짝이 이펙트 오버레이 -->
+        <div id="sparkleOverlay" class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 transition-opacity duration-300 z-20">
+          <div class="text-4xl">✨💖✨</div>
+        </div>
+      </div>
+
+      <!-- 하단 현재 코디 태그 바 -->
+      <div id="equippedSummaryBar" class="w-full bg-white/80 rounded-2xl p-2 border border-pink-100 flex flex-wrap gap-1 justify-center text-[11px] max-h-20 overflow-y-auto no-scrollbar">
+        <span class="text-slate-400">아직 착용한 아이템이 없어요. 룰렛을 멈춰 코디해보세요!</span>
+      </div>
+    </section>
+
+    <!-- 우측: 9단계 부위 탭 + 슬롯 룰렛 + 정지 컨트롤 -->
+    <section class="lg:col-span-6 bg-white/90 backdrop-blur-md rounded-3xl border-2 border-white p-3.5 sm:p-5 shadow-lg flex flex-col justify-between gap-3">
+
+      <!-- 1. 9개 카테고리 스텝 네비게이션 -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-bold text-pink-600 flex items-center gap-1">
+            <span>🎯</span> 9가지 부위 룰렛 (순서대로 또는 원하는 부위 클릭)
+          </span>
+          <span id="stepNumberText" class="text-xs font-extrabold text-purple-600 bg-purple-50 px-2.5 py-0.5 rounded-full border border-purple-200">
+            STEP 1 / 9
+          </span>
+        </div>
+
+        <!-- 9개 부위 버튼 그리드 -->
+        <div id="categoryTabs" class="grid grid-cols-5 sm:grid-cols-9 gap-1.5">
+          <!-- JS로 동적 생성 -->
+        </div>
+      </div>
+
+      <!-- 2. 메인 룰렛 머신 디스플레이 -->
+      <div class="my-auto flex flex-col items-center">
+        <div class="w-full flex items-center justify-between px-2 mb-1.5">
+          <div class="flex items-center gap-1.5">
+            <span id="activeCategoryIcon" class="text-xl">👑</span>
+            <h2 id="activeCategoryTitle" class="font-jua text-xl sm:text-2xl text-slate-800">로미 헤어 스타일</h2>
+          </div>
+          <span id="rouletteStatusPill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 animate-pulse">
+            🎰 룰렛 회전 중...
+          </span>
+        </div>
+
+        <!-- 슬롯 릴 카드 -->
+        <div class="w-full roulette-window rounded-3xl border-2 border-pink-200 p-4 sm:p-5 relative overflow-hidden flex flex-col items-center justify-center min-h-[168px] sm:min-h-[190px]">
+          <!-- 좌우 포인터 화살표 -->
+          <div class="absolute left-2.5 top-1/2 -translate-y-1/2 text-pink-500 text-xl font-black">▶</div>
+          <div class="absolute right-2.5 top-1/2 -translate-y-1/2 text-pink-500 text-xl font-black">◀</div>
+
+          <!-- 이전 항목 희미하게 -->
+          <div id="reelPrevItem" class="text-xs sm:text-sm text-slate-400 font-medium opacity-50 mb-1.5 truncate max-w-[80%]">
+            이전 디자인
+          </div>
+
+          <!-- 현재 중앙 포커스 항목 -->
+          <div id="reelCurrentBox" class="w-[86%] bg-gradient-to-r from-pink-50 via-white to-purple-50 border-2 border-pink-400 rounded-2xl py-3 px-4 shadow-md flex items-center justify-center gap-3">
+            <span id="reelCurrentEmoji" class="text-3xl sm:text-4xl">✨</span>
+            <div class="text-left">
+              <div class="flex items-center gap-1.5">
+                <span id="reelCurrentNum" class="text-[11px] font-black px-1.5 py-0.5 rounded bg-pink-500 text-white">#01</span>
+                <span id="reelCurrentTag" class="text-[11px] font-bold text-purple-600">러블리</span>
+              </div>
+              <div id="reelCurrentName" class="font-jua text-lg sm:text-2xl text-slate-800 leading-snug">
+                긴 생머리
+              </div>
+            </div>
+          </div>
+
+          <!-- 다음 항목 희미하게 -->
+          <div id="reelNextItem" class="text-xs sm:text-sm text-slate-400 font-medium opacity-50 mt-1.5 truncate max-w-[80%]">
+            다음 디자인
+          </div>
+        </div>
+
+        <!-- 현재 부위의 10가지 후보 미니 도트/리스트 -->
+        <div id="candidateList" class="w-full grid grid-cols-5 gap-1 mt-2.5">
+          <!-- JS로 10개 후보 뱃지 표시 -->
+        </div>
+      </div>
+
+      <!-- 3. 하단 대형 액션 버튼 영역 -->
+      <div class="flex flex-col gap-2 pt-1">
+        <div class="grid grid-cols-12 gap-2">
+          <!-- 메인 정지 / 다시 돌리기 버튼 -->
+          <button id="mainActionBtn" onclick="handleMainAction()" class="col-span-8 btn-stop text-white font-jua text-xl sm:text-2xl py-3.5 sm:py-4 rounded-2xl flex items-center justify-center gap-2 tracking-wide cursor-pointer">
+            <span id="mainActionIcon">🛑</span>
+            <span id="mainActionLabel">정지! 결정하기</span>
+          </button>
+
+          <!-- 다음 단계 이동 버튼 -->
+          <button id="nextStepBtn" onclick="goToNextUnfinishedStep()" class="col-span-4 bg-gradient-to-b from-sky-400 to-blue-500 hover:from-sky-500 hover:to-blue-600 text-white font-jua text-base sm:text-lg py-3.5 rounded-2xl shadow-md flex flex-col items-center justify-center leading-tight transition cursor-pointer">
+            <span>다음 부위</span>
+            <span class="text-xs font-sans font-bold opacity-90">⏭️ 이동</span>
+          </button>
+        </div>
+
+        <p id="helperTipText" class="text-center text-xs text-slate-500">
+          💡 <strong>정지!</strong> 버튼을 누르면 로미 캐릭터에 즉시 입혀지고 다음 부위로 이어집니다!
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 코디 완성 결과 모달 -->
+  <div id="resultModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border-4 border-pink-200 relative animate-pop max-h-[92vh] overflow-y-auto">
+      <button onclick="closeResultModal()" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">
+        ✕
+      </button>
+
+      <div class="text-center mb-3">
+        <span class="inline-block px-3 py-1 rounded-full bg-pink-100 text-pink-600 text-xs font-extrabold mb-1">
+          ✨ FASHION COORDINATE REPORT ✨
+        </span>
+        <h3 id="resultStyleTitle" class="font-jua text-2xl sm:text-3xl text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-purple-600">
+          사랑스러운 로맨틱 프린세스
+        </h3>
+        <div class="mt-1 flex items-center justify-center gap-2">
+          <span class="text-sm font-bold text-slate-600">오늘의 패션 점수:</span>
+          <span id="resultScoreBadge" class="font-jua text-xl text-amber-500">98점 ★★★★★</span>
+        </div>
+      </div>
+
+      <!-- 결과 코디 리스트 -->
+      <div id="resultItemList" class="bg-pink-50/70 rounded-2xl p-3 border border-pink-100 grid grid-cols-2 gap-1.5 text-xs mb-4">
+        <!-- JS로 9개 착용 아이템 채움 -->
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="saveCharacterPNG()" class="py-3 px-3 rounded-2xl bg-gradient-to-r from-indigo-500 to-purple-600 text-white font-jua text-base shadow-md hover:opacity-95 transition flex items-center justify-center gap-1.5">
+          📸 <span>코디 사진 저장</span>
+        </button>
+        <button onclick="closeResultModal(); resetGame();" class="py-3 px-3 rounded-2xl bg-pink-500 text-white font-jua text-base shadow-md hover:bg-pink-600 transition flex items-center justify-center gap-1.5">
+          🎲 <span>새로 코디하기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 메시지 -->
+  <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900/90 text-white px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold shadow-lg opacity-0 pointer-events-none transition-opacity duration-300 z-50">
+    메시지
+  </div>
+
+  <script>
+    /* ============================================================================
+       1. 웹 오디오 효과음 엔진 (외부 파일 없이 부드러운 슬롯/결정/팬파레 사운드)
+       ============================================================================ */
+    const soundState = {
+      enabled: true,
+      ctx: null
+    };
+
+    function initAudio() {
+      if (!soundState.enabled) return;
+      try {
+        if (!soundState.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            soundState.ctx = new AudioCtx();
+          }
+        }
+        if (soundState.ctx && soundState.ctx.state === 'suspended') {
+          soundState.ctx.resume();
+        }
+      } catch (err) {
+        // 오디오 초기화 실패 시에도 게임 진행에 영향 없도록 처리
+      }
+    }
+
+    function toggleSound() {
+      soundState.enabled = !soundState.enabled;
+      if (soundState.enabled) {
+        initAudio();
+      }
+      const icon = document.getElementById('soundIcon');
+      if (icon) {
+        icon.textContent = soundState.enabled ? '🔊' : '🔇';
+      }
+      showToast(soundState.enabled ? '🔊 효과음이 켜졌어요!' : '🔇 효과음이 꺼졌어요.');
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.05, delay = 0) {
+      if (!soundState.enabled || !soundState.ctx) return;
+      try {
+        const now = soundState.ctx.currentTime + delay;
+        const osc = soundState.ctx.createOscillator();
+        const gain = soundState.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(soundState.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      } catch (err) {
+        // 무시
+      }
+    }
+
+    function playTickSound() {
+      playTone(680, 0.035, 'triangle', 0.025, 0);
+    }
+
+    function playStopSound() {
+      playTone(523.25, 0.12, 'triangle', 0.06, 0);
+      playTone(783.99, 0.18, 'sine', 0.07, 0.08);
+    }
+
+    function playFanfareSound() {
+      playTone(523.25, 0.14, 'triangle', 0.07, 0);
+      playTone(659.25, 0.14, 'triangle', 0.07, 0.12);
+      playTone(783.99, 0.14, 'triangle', 0.07, 0.24);
+      playTone(1046.5, 0.35, 'sine', 0.08, 0.36);
+    }
+
+    /* ============================================================================
+       2. 9개 카테고리 × 10가지 로미 스타일 디자인 데이터 (총 90종)
+       ============================================================================ */
+    const CATEGORIES = [
+      {
+        key: 'hair',
+        label: '머리',
+        title: '로미 헤어 스타일',
+        icon: '👑',
+        items: [
+          { name: '리본 번 로맨틱 트윈테일', tag: '로미시그니처', emoji: '🎀', color: '#ff69b4', hi: '#ffc2e2', shade: '#c21868' },
+          { name: '웨이브 프린세스 반묶음', tag: '우아함', emoji: '🌸', color: '#ff85c0', hi: '#ffe4f2', shade: '#db2777' },
+          { name: '로열 브레이드 크라운', tag: '프린세스', emoji: '👑', color: '#f9a8d4', hi: '#fdf2f8', shade: '#be185d' },
+          { name: '스타클립 사이드 포니테일', tag: '상큼발랄', emoji: '⭐', color: '#ff70b8', hi: '#ffd6eb', shade: '#c026d3' },
+          { name: '플러피 앞머리 단발 보브', tag: '러블리', emoji: '🍓', color: '#ff8fab', hi: '#ffe5ec', shade: '#e11d48' },
+          { name: '레이어드 로열 히메컷', tag: '고귀함', emoji: '💎', color: '#e879f9', hi: '#fae8ff', shade: '#9333ea' },
+          { name: '하이 크리스탈 포니테일', tag: '매지컬', emoji: '✨', color: '#f472b6', hi: '#fbcfe8', shade: '#be123c' },
+          { name: '소프트 컬리 웨이브', tag: '몽환적', emoji: '🌷', color: '#fb7185', hi: '#ffe4e6', shade: '#be123c' },
+          { name: '리본 트윈 브레이드 땋기', tag: '큐티', emoji: '🍬', color: '#f9a8d4', hi: '#fdf4ff', shade: '#db2777' },
+          { name: '셀레스티얼 롱 헤어', tag: '여신', emoji: '🌙', color: '#ff7eb6', hi: '#ffe3f0', shade: '#b5179e' }
+        ]
+      },
+      {
+        key: 'earrings',
+        label: '귀걸이',
+        title: '귀걸이 액세서리',
+        icon: '💎',
+        items: [
+          { name: '스타 크리스탈 드롭', tag: '반짝임', emoji: '⭐' },
+          { name: '하트 젬 스터드', tag: '러블리', emoji: '💖' },
+          { name: '리본 진주 댕글', tag: '로맨틱', emoji: '🎀' },
+          { name: '크레센트 문 후프', tag: '달빛', emoji: '🌙' },
+          { name: '티니핑 윙 참 귀걸이', tag: '매지컬', emoji: '🧚‍♀️' },
+          { name: '캔디 스타 드롭', tag: '달콤함', emoji: '🍬' },
+          { name: '플로럴 젬 스터드', tag: '화사함', emoji: '🌸' },
+          { name: '티아라 미니 후프', tag: '프린세스', emoji: '👑' },
+          { name: '벨 참 드롭 귀걸이', tag: '경쾌함', emoji: '🔔' },
+          { name: '오로라 프리즘 드롭', tag: '영롱함', emoji: '🌈' }
+        ]
+      },
+      {
+        key: 'necklace',
+        label: '목걸이',
+        title: '목걸이 & 초커',
+        icon: '📿',
+        items: [
+          { name: '하트 로켓 초커', tag: '로미필수', emoji: '💗' },
+          { name: '스타 펜던트 리본', tag: '별빛', emoji: '🌟' },
+          { name: '진주 프린세스 칼라', tag: '우아함', emoji: '🤍' },
+          { name: '크리스탈 티어드롭', tag: '청순함', emoji: '💧' },
+          { name: '티니핑 윙 메달리온', tag: '매지컬', emoji: '🦋' },
+          { name: '리본 참 체인', tag: '러블리', emoji: '🎀' },
+          { name: '파스텔 젬 클러스터', tag: '보석함', emoji: '💎' },
+          { name: '로열 카메오 목걸이', tag: '클래식', emoji: '👑' },
+          { name: '셀레스티얼 문 펜던트', tag: '신비함', emoji: '🌙' },
+          { name: '캔디 하트 참 목걸이', tag: '스위트', emoji: '🍭' }
+        ]
+      },
+      {
+        key: 'eyes',
+        label: '눈모양',
+        title: '로미 애니메이션 눈',
+        icon: '👀',
+        items: [
+          { name: '별빛 하이라이트 큰눈', tag: '초롱초롱', emoji: '✨' },
+          { name: '파스텔 핑크 홍채 눈', tag: '로미아이', emoji: '🩷' },
+          { name: '별이 빛나는 밤 그라데이션', tag: '몽환적', emoji: '🌌' },
+          { name: '상큼 반짝 윙크 눈', tag: '애교만점', emoji: '😉' },
+          { name: '로열 바이올렛-핑크 눈', tag: '매지컬', emoji: '💜' },
+          { name: '나른한 드리미 눈매', tag: '여유로움', emoji: '🫧' },
+          { name: '트윈스타 쉬머 눈', tag: '아이돌', emoji: '🌟' },
+          { name: '스위트 앰버-로즈 눈', tag: '따뜻함', emoji: '🌹' },
+          { name: '매지컬 크리스탈 눈', tag: '영롱함', emoji: '💎' },
+          { name: '래디언트 에메랄드-핑크 눈', tag: '신비로움', emoji: '💚' }
+        ]
+      },
+      {
+        key: 'lips',
+        label: '입술모양',
+        title: '입술 표정 & 글로스',
+        icon: '👄',
+        items: [
+          { name: '소프트 코랄 글로스 미소', tag: '자연스러움', emoji: '🌸' },
+          { name: '스위트 체리 앙다문 입술', tag: '새침함', emoji: '🍒' },
+          { name: '젠틀 캣 스마일', tag: '고양이입', emoji: '🐱' },
+          { name: '로지 하트 립', tag: '러블리', emoji: '💖' },
+          { name: '장난꾸러기 사이드 스마일', tag: '활발함', emoji: '😏' },
+          { name: '파스텔 피치 글로스', tag: '복숭아빛', emoji: '🍑' },
+          { name: '델리킷 로즈버드 입술', tag: '우아함', emoji: '🌹' },
+          { name: '해피 오픈 스마일', tag: '밝은미소', emoji: '😄' },
+          { name: '베리 틴트 입술', tag: '상큼함', emoji: '🍓' },
+          { name: '엔젤릭 소프트 스마일', tag: '천사미소', emoji: '😇' }
+        ]
+      },
+      {
+        key: 'nose',
+        label: '코모양',
+        title: '애니메이션 코 모양',
+        icon: '👃',
+        items: [
+          { name: '델리킷 애니메이션 버튼 코', tag: '정석미인', emoji: '✨' },
+          { name: '타이니 로지 팁 코', tag: '발그레', emoji: '🌸' },
+          { name: '소프트 V-쉐도우 코', tag: '입체감', emoji: '💫' },
+          { name: '큐트 업턴드 코', tag: '귀여움', emoji: '🎀' },
+          { name: '젠틀 하이라이트 코', tag: '광채', emoji: '🌟' },
+          { name: '페어리테일 마이크로 코', tag: '동화풍', emoji: '🧚‍♀️' },
+          { name: '스위트 블러시 코', tag: '사랑스러움', emoji: '🩷' },
+          { name: '니트 애니메이션 코', tag: '깔끔함', emoji: '💎' },
+          { name: '스타라이트 릿 코', tag: '별빛', emoji: '⭐' },
+          { name: '소프트 파스텔 코', tag: '부드러움', emoji: '☁️' }
+        ]
+      },
+      {
+        key: 'top',
+        label: '상의',
+        title: '매지컬 상의 디자인',
+        icon: '👚',
+        items: [
+          { name: '리본 프릴 퍼프소매 블라우스', tag: '로미스타일', emoji: '🎀' },
+          { name: '로열 코르셋 베스트 & 셔츠', tag: '프린세스', emoji: '👑' },
+          { name: '세일러 리본 크롭 탑', tag: '마린걸', emoji: '⚓' },
+          { name: '레이스 볼레로 & 캐미솔', tag: '로맨틱', emoji: '🤍' },
+          { name: '별자수 오프숄더 탑', tag: '페어리', emoji: '✨' },
+          { name: '티어드 프릴 블라우스', tag: '사랑스러움', emoji: '🌸' },
+          { name: '브로치 포인트 퍼프 가디건', tag: '포근함', emoji: '🩷' },
+          { name: '스위트 프린세스 페플럼 탑', tag: '화사함', emoji: '🌷' },
+          { name: '리본 타이 볼레로 탑', tag: '발레코어', emoji: '🩰' },
+          { name: '매지컬 프릴 캐미솔', tag: '반짝임', emoji: '💎' }
+        ]
+      },
+      {
+        key: 'bottom',
+        label: '하의',
+        title: '매지컬 하의 & 스커트',
+        icon: '👗',
+        items: [
+          { name: '멀티 티어드 프릴 미니 스커트', tag: '로미시그니처', emoji: '🎀' },
+          { name: '플리츠 리본 스커트', tag: '상큼함', emoji: '🌸' },
+          { name: '비대칭 러플 언발란스 스커트', tag: '트렌디', emoji: '✨' },
+          { name: '스캘럽 프린세스 스커트', tag: '우아함', emoji: '👑' },
+          { name: '플레어 파스텔 큐롯 스커트', tag: '활발함', emoji: '🩷' },
+          { name: '레이스 헴 티어드 스커트', tag: '로맨틱', emoji: '🤍' },
+          { name: '스타 패널 플리츠 스커트', tag: '별빛', emoji: '⭐' },
+          { name: '리본 웨이스트 개더 스커트', tag: '러블리', emoji: '🍬' },
+          { name: '러플 블루머 큐롯', tag: '큐티', emoji: '🍓' },
+          { name: '로맨틱 레이어드 미디 스커트', tag: '클래식', emoji: '🌷' }
+        ]
+      },
+      {
+        key: 'shoes',
+        label: '신발',
+        title: '매지컬 슈즈 & 부츠',
+        icon: '👠',
+        items: [
+          { name: '리본 스트랩 메리제인', tag: '로미슈즈', emoji: '🎀' },
+          { name: '윙 앵클 스트랩 힐', tag: '천사날개', emoji: '🪽' },
+          { name: '프릴 양말 & 파스텔 로퍼', tag: '스쿨룩', emoji: '🩰' },
+          { name: '스타 버클 플랫폼 슈즈', tag: '키치', emoji: '⭐' },
+          { name: '레이스업 프린세스 부츠', tag: '로열', emoji: '👑' },
+          { name: '리본 장식 발레 플랫', tag: '우아함', emoji: '🩷' },
+          { name: '젬 스트랩 메리제인', tag: '보석함', emoji: '💎' },
+          { name: '러플 앵클 부츠', tag: '러블리', emoji: '🌸' },
+          { name: '진주 스트랩 힐', tag: '파티', emoji: '🤍' },
+          { name: '캔디 리본 메리제인', tag: '스위트', emoji: '🍬' }
+        ]
+      }
+    ];
+
+    /* ============================================================================
+       3. 게임 상태 관리 (9개 부위 전용)
+       ============================================================================ */
+    const state = {
+      currentStepIdx: 0,
+      isSpinning: true,
+      spinningIndex: 0,
+      spinTimer: null,
+      selected: {
+        hair: null,
+        earrings: null,
+        necklace: null,
+        eyes: null,
+        lips: null,
+        nose: null,
+        top: null,
+        bottom: null,
+        shoes: null
+      }
+    };
+
+    /* ============================================================================
+       4. 로미 스타일 애니메이션 벡터 SVG 렌더링 (9개 부위 × 10종 디테일 그래픽)
+       ============================================================================ */
+    function renderDoll() {
+      const s = state.selected;
+
+      renderHair(s.hair);
+      renderEarrings(s.earrings);
+      renderNecklace(s.necklace);
+      renderEyes(s.eyes);
+      renderLips(s.lips);
+      renderNose(s.nose);
+      renderTop(s.top);
+      renderBottom(s.bottom);
+      renderShoes(s.shoes);
+
+      updateEquippedSummary();
+    }
+
+    function renderHair(idx) {
+      const backEl = document.getElementById('layer-hair-back');
+      const frontEl = document.getElementById('layer-hair-front');
+
+      if (idx === null) {
+        backEl.innerHTML = `<path d="M124 94 C117 148, 122 188, 134 198 L226 198 C238 188, 243 148, 236 94 Z" fill="#e2e8f0" opacity="0.5"/>`;
+        frontEl.innerHTML = `<path d="M126 102 C126 50, 234 50, 234 102 C218 84, 200 90, 180 88 C160 90, 142 84, 126 102 Z" fill="#cbd5e1" opacity="0.65"/>`;
+        return;
+      }
+
+      const item = CATEGORIES[0].items[idx];
+      const c = item.color;
+      const hi = item.hi;
+      const sh = item.shade;
+      let backSvg = '';
+      let frontSvg = '';
+
+      // 로미 스타일 앞머리 공통 베이스 (가운데 살짝 갈라진 공기앞머리 + 사이드 웨이브)
+      const romiBangsBase = `
+        <path d="M125 104 C124 46, 236 46, 235 104 C228 134, 222 162, 214 176 C218 142, 216 112, 204 94 C194 108, 186 116, 180 100 C174 116, 166 108, 156 94 C144 112, 142 142, 146 176 C138 162, 132 134, 125 104 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+        <path d="M148 72 Q180 62 212 72" stroke="${hi}" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.8"/>
+      `;
+
+      switch (idx) {
+        case 0: // 리본 번 로맨틱 트윈테일 (로미 시그니처)
+          backSvg = `
+            <path d="M124 92 C86 108, 76 190, 95 262 C110 245, 118 195, 128 140 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+            <path d="M236 92 C274 108, 284 190, 265 262 C250 245, 242 195, 232 140 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+            <circle cx="116" cy="76" r="20" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+            <circle cx="244" cy="76" r="20" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+            <circle cx="112" cy="71" r="6" fill="${hi}" opacity="0.55"/>
+            <circle cx="240" cy="71" r="6" fill="${hi}" opacity="0.55"/>
+          `;
+          frontSvg = `
+            ${romiBangsBase}
+            <!-- 큰 핑크 리본 & 하트 젬 -->
+            <polygon points="116,84 100,74 102,94" fill="#ff4d94" stroke="#9d174d" stroke-width="1.3"/>
+            <polygon points="116,84 132,74 130,94" fill="#ff4d94" stroke="#9d174d" stroke-width="1.3"/>
+            <circle cx="116" cy="84" r="5" fill="#fff0f6" stroke="#9d174d" stroke-width="1.3"/>
+            <polygon points="244,84 228,74 230,94" fill="#ff4d94" stroke="#9d174d" stroke-width="1.3"/>
+            <polygon points="244,84 260,74 258,94" fill="#ff4d94" stroke="#9d174d" stroke-width="1.3"/>
+            <circle cx="244" cy="84" r="5" fill="#fff0f6" stroke="#9d174d" stroke-width="1.3"/>
+          `;
+          break;
+        case 1: // 웨이브 프린세스 반묶음
+          backSvg = `
+            <path d="M122 96 C106 155, 118 205, 108 255 C102 285, 118 316, 126 326 Q180 342 234 326 C242 316, 258 285, 252 255 C242 205, 254 155, 238 96 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+          `;
+          frontSvg = `
+            ${romiBangsBase}
+            <path d="M164 62 L171 50 L180 59 L189 50 L196 62 Z" fill="url(#romiGoldGrad)" stroke="#a16207" stroke-width="1.2"/>
+            <circle cx="180" cy="59" r="2.5" fill="#ec4899"/>
+          `;
+          break;
+        case 2: // 로열 브레이드 크라운
+          backSvg = `
+            <path d="M126 92 C118 145, 122 195, 130 230 L230 230 C238 195, 242 145, 234 92 Z" fill="${c}" stroke="${sh}" stroke-width="1.5"/>
+          `;
+          frontSvg = `
+            ${romiBangsBase}
+            <g fill="${c}" stroke="${sh}" stroke-width="1.3">
+              <circle cx="140" cy="70" r="6"/><circle cx="153" cy="63" r="6.5"/><circle cx="167" cy="59" r="7"/>
+              <circle cx="180" cy="58" r="7"/><circle cx="193" cy="59" r="7"/><circle cx="207" cy="63" r="6.5"/><circle cx="220" cy="70" r="6"/>
+            </g>
+            <path d="M162 56 L170 43 L180 54 L190 43 L198 56 Z" fill="url(#romiGoldGrad)" stroke="#92400e" stroke-width="1.2"/>
+          `;
+          break;
+        case 3: // 스타클립 사이드 포니테일
+          backSvg = `
+            <path d="M180 46 C234 48, 268 102, 254 198 C242 174, 232 128, 206 90 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+          `;
+          frontSvg = `
+            ${romiBangsBase}
+            <polygon points="216,74 220,82 229,82 222,87 225,95 216,90 207,95 210,87 203,82 212,82" fill="url(#romiGoldGrad)" stroke="#b45309" stroke-width="1.2"/>
+          `;
+          break;
+        case 4: // 플러피 앞머리 단발 보브
+          backSvg = `
+            <path d="M122 96 C114 134, 118 164, 136 172 L224 172 C242 164, 246 134, 238 96 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+          `;
+          frontSvg = `
+            <path d="M124 104 C122 48, 238 48, 236 104 C242 136, 236 164, 214 172 C222 146, 220 114, 208 96 C194 110, 186 114, 180 100 C174 114, 166 110, 152 96 C140 114, 138 146, 146 172 C124 164, 118 136, 124 104 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+            <path d="M150 72 Q180 63 210 72" stroke="${hi}" stroke-width="4" stroke-linecap="round" fill="none"/>
+          `;
+          break;
+        case 5: // 레이어드 로열 히메컷
+          backSvg = `
+            <path d="M122 96 L116 312 Q180 326 244 312 L238 96 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+          `;
+          frontSvg = `
+            <path d="M124 104 C124 48, 236 48, 236 104 L235 162 L218 162 L215 98 L145 98 L142 162 L125 162 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+            <path d="M150 72 Q180 64 210 72" stroke="${hi}" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+          `;
+          break;
+        case 6: // 하이 크리스탈 포니테일
+          backSvg = `
+            <path d="M180 40 C238 42, 274 110, 256 218 C242 188, 230 132, 202 86 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+            <circle cx="196" cy="54" r="9" fill="#fbcfe8" stroke="${sh}" stroke-width="1.4"/>
+          `;
+          frontSvg = `
+            ${romiBangsBase}
+            <polygon points="196,45 201,54 196,63 191,54" fill="#bae6fd" stroke="#0284c7" stroke-width="1.2"/>
+          `;
+          break;
+        case 7: // 소프트 컬리 웨이브
+          backSvg = `
+            <g fill="${c}" stroke="${sh}" stroke-width="1.5">
+              <circle cx="120" cy="125" r="17"/><circle cx="114" cy="154" r="18"/><circle cx="116" cy="184" r="18"/><circle cx="122" cy="214" r="17"/>
+              <circle cx="240" cy="125" r="17"/><circle cx="246" cy="154" r="18"/><circle cx="244" cy="184" r="18"/><circle cx="238" cy="214" r="17"/>
+              <path d="M124 115 L236 115 L236 225 L124 225 Z" stroke="none"/>
+            </g>
+          `;
+          frontSvg = romiBangsBase;
+          break;
+        case 8: // 리본 트윈 브레이드 땋기
+          backSvg = `
+            <g fill="${c}" stroke="${sh}" stroke-width="1.4">
+              <ellipse cx="120" cy="146" rx="9.5" ry="12"/><ellipse cx="116" cy="168" rx="9.5" ry="12"/>
+              <ellipse cx="114" cy="190" rx="8.5" ry="12"/><ellipse cx="113" cy="212" rx="7.5" ry="11"/>
+              <ellipse cx="240" cy="146" rx="9.5" ry="12"/><ellipse cx="244" cy="168" rx="9.5" ry="12"/>
+              <ellipse cx="246" cy="190" rx="8.5" ry="12"/><ellipse cx="247" cy="212" rx="7.5" ry="11"/>
+            </g>
+            <polygon points="113,222 104,236 122,236" fill="#ff4d94" stroke="#9d174d" stroke-width="1.2"/>
+            <polygon points="247,222 238,236 256,236" fill="#ff4d94" stroke="#9d174d" stroke-width="1.2"/>
+          `;
+          frontSvg = romiBangsBase;
+          break;
+        case 9: // 셀레스티얼 롱 헤어
+          backSvg = `
+            <path d="M120 94 C104 168, 108 272, 120 338 Q180 356 240 338 C252 272, 256 168, 240 94 Z" fill="${c}" stroke="${sh}" stroke-width="1.6"/>
+            <path d="M132 180 Q180 194 228 180" stroke="${hi}" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.55"/>
+          `;
+          frontSvg = `
+            ${romiBangsBase}
+            <path d="M180 50 A10 10 0 1 0 189 63 A7.5 7.5 0 1 1 180 50 Z" fill="url(#romiGoldGrad)" stroke="#a16207" stroke-width="1.2"/>
+          `;
+          break;
+      }
+
+      backEl.innerHTML = backSvg;
+      frontEl.innerHTML = frontSvg;
+    }
+
+    function renderEyes(idx) {
+      const el = document.getElementById('layer-eyes');
+      if (idx === null) {
+        el.innerHTML = `
+          <ellipse cx="158" cy="112" rx="7.5" ry="8.5" fill="#94a3b8" opacity="0.75"/>
+          <ellipse cx="202" cy="112" rx="7.5" ry="8.5" fill="#94a3b8" opacity="0.75"/>
+          <path d="M149 103 Q158 98 167 103" stroke="#64748b" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M193 103 Q202 98 211 103" stroke="#64748b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        `;
+        return;
+      }
+
+      const makeRomiEye = (cx, mainColor, subColor, rimColor, isWink = false, isHalf = false, hasStar = true) => {
+        const dir = cx < 180 ? 1 : -1;
+        if (isWink) {
+          return `
+            <g>
+              <path d="M${cx - 9} 111 Q${cx} 104 ${cx + 9} 112" stroke="#3b0764" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M${cx + 6 * dir} 110 L${cx + 12 * dir} 107" stroke="#3b0764" stroke-width="2" stroke-linecap="round"/>
+              <path d="M${cx - 8} 99 Q${cx} 94 ${cx + 8} 99" stroke="#9d174d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </g>
+          `;
+        }
+        const ry = isHalf ? 5.5 : 10.5;
+        const cy = isHalf ? 114 : 112;
+        return `
+          <g>
+            <!-- 흰자 & 홍채 그라데이션 -->
+            <ellipse cx="${cx}" cy="112" rx="9.5" ry="11" fill="#ffffff" stroke="${rimColor}" stroke-width="1.4"/>
+            <ellipse cx="${cx}" cy="${cy}" rx="7.6" ry="${ry}" fill="${mainColor}"/>
+            <ellipse cx="${cx}" cy="${cy + 2.5}" rx="5.5" ry="${Math.max(2, ry * 0.52)}" fill="${subColor}"/>
+            <circle cx="${cx}" cy="${cy}" r="3.2" fill="#2a0845"/>
+            <!-- 로미 애니메이션 별빛 & 물방울 하이라이트 -->
+            ${hasStar ? `<polygon points="${cx - 3.5},105 ${cx - 2.3},108 ${cx + 0.5},108 ${cx - 1.8},110 ${cx - 1},113 ${cx - 3.5},111.2 ${cx - 6},113 ${cx - 5.2},110 ${cx - 7.5},108 ${cx - 4.7},108" fill="#ffffff"/>` : `<circle cx="${cx - 3.5}" cy="108" r="3.2" fill="#ffffff"/>`}
+            <circle cx="${cx + 3.8}" cy="116" r="1.8" fill="#ffffff"/>
+            <!-- 윗속눈썹 & 아이라인 날개 -->
+            <path d="M${cx - 10} 108 C${cx - 6} 100, ${cx + 6} 100, ${cx + 10} 108" stroke="#3b0764" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+            <path d="M${cx + 8 * dir} 107 L${cx + 13 * dir} 103" stroke="#3b0764" stroke-width="2.2" stroke-linecap="round"/>
+            <!-- 눈썹 -->
+            <path d="M${cx - 8} 98 Q${cx} 93 ${cx + 8} 98" stroke="#be185d" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>
+        `;
+      };
+
+      const presets = [
+        // 0: 별빛 하이라이트 큰눈
+        makeRomiEye(158, '#ec4899', '#f9a8d4', '#831843', false, false, true) + makeRomiEye(202, '#ec4899', '#f9a8d4', '#831843', false, false, true),
+        // 1: 파스텔 핑크 홍채 눈
+        makeRomiEye(158, '#f472b6', '#fbcfe8', '#9d174d', false, false, false) + makeRomiEye(202, '#f472b6', '#fbcfe8', '#9d174d', false, false, false),
+        // 2: 별이 빛나는 밤 그라데이션
+        makeRomiEye(158, '#4f46e5', '#c084fc', '#1e1b4b', false, false, true) + makeRomiEye(202, '#4f46e5', '#c084fc', '#1e1b4b', false, false, true),
+        // 3: 상큼 반짝 윙크 눈
+        makeRomiEye(158, '#ec4899', '#fbcfe8', '#831843', false, false, true) + makeRomiEye(202, '#ec4899', '#fbcfe8', '#831843', true, false, false),
+        // 4: 로열 바이올렛-핑크 눈
+        makeRomiEye(158, '#9333ea', '#f472b6', '#4c1d95', false, false, true) + makeRomiEye(202, '#9333ea', '#f472b6', '#4c1d95', false, false, true),
+        // 5: 나른한 드리미 눈매
+        makeRomiEye(158, '#c084fc', '#fae8ff', '#581c87', false, true, false) + makeRomiEye(202, '#c084fc', '#fae8ff', '#581c87', false, true, false),
+        // 6: 트윈스타 쉬머 눈
+        makeRomiEye(158, '#db2777', '#fde047', '#831843', false, false, true) + makeRomiEye(202, '#db2777', '#fde047', '#831843', false, false, true),
+        // 7: 스위트 앰버-로즈 눈
+        makeRomiEye(158, '#e11d48', '#fbbf24', '#881337', false, false, false) + makeRomiEye(202, '#e11d48', '#fbbf24', '#881337', false, false, false),
+        // 8: 매지컬 크리스탈 눈
+        makeRomiEye(158, '#06b6d4', '#f472b6', '#164e63', false, false, true) + makeRomiEye(202, '#06b6d4', '#f472b6', '#164e63', false, false, true),
+        // 9: 래디언트 에메랄드-핑크 눈
+        makeRomiEye(158, '#10b981', '#f9a8d4', '#064e3b', false, false, true) + makeRomiEye(202, '#10b981', '#f9a8d4', '#064e3b', false, false, true)
+      ];
+
+      el.innerHTML = presets[idx];
+    }
+
+    function renderNose(idx) {
+      const el = document.getElementById('layer-nose');
+      if (idx === null) {
+        el.innerHTML = `<path d="M180 119 L178.5 125 L181 125.5" stroke="#d99780" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+        return;
+      }
+      const noses = [
+        `<g><path d="M180 119 L178.5 125 L181.2 125.5" stroke="#c77d63" stroke-width="1.5" fill="none" stroke-linecap="round"/><circle cx="180.5" cy="124.5" r="1.1" fill="#fff" opacity="0.8"/></g>`,
+        `<g><circle cx="180" cy="124.5" r="2.2" fill="#ff8fab" opacity="0.75"/><path d="M178.5 124.5 L181.5 125" stroke="#be185d" stroke-width="1.2" stroke-linecap="round"/></g>`,
+        `<g><path d="M178 125 L180 126.5 L182 125" stroke="#c77d63" stroke-width="1.4" fill="none" stroke-linecap="round"/><line x1="180" y1="118" x2="180" y2="122" stroke="#e2a38b" stroke-width="1.1" opacity="0.7"/></g>`,
+        `<path d="M177.5 125.5 Q180 122 182.5 125.5" stroke="#c77d63" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+        `<g><path d="M180 119 L178.5 125 L181 125.5" stroke="#c77d63" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="180" cy="123" r="1.4" fill="#ffffff"/></g>`,
+        `<circle cx="180" cy="124.5" r="1.5" fill="#c77d63"/>`,
+        `<g><ellipse cx="180" cy="124.5" rx="2.6" ry="1.8" fill="#ff758f" opacity="0.55"/><path d="M178.8 124.5 L181.2 125" stroke="#be123c" stroke-width="1.2" stroke-linecap="round"/></g>`,
+        `<path d="M180 118 L178.5 125 L181 125.5" stroke="#b87056" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+        `<g><path d="M178.5 125 L181 125.5" stroke="#c77d63" stroke-width="1.4" stroke-linecap="round"/><polygon points="180,121 180.7,122.5 182.3,122.7 181.1,123.8 181.4,125.4 180,124.6 178.6,125.4 178.9,123.8 177.7,122.7 179.3,122.5" fill="#fef08a"/></g>`,
+        `<g><path d="M178.5 125 L181 125.5" stroke="#c77d63" stroke-width="1.4" stroke-linecap="round"/><circle cx="179.5" cy="123.5" r="1.5" fill="#f9a8d4" opacity="0.7"/></g>`
+      ];
+      el.innerHTML = noses[idx];
+    }
+
+    function renderLips(idx) {
+      const el = document.getElementById('layer-lips');
+      if (idx === null) {
+        el.innerHTML = `<path d="M174 136 Q180 139.5 186 136" stroke="#e11d48" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+        return;
+      }
+      const lips = [
+        // 0: 소프트 코랄 글로스 미소
+        `<g><path d="M173 135.5 Q180 140.5 187 135.5" stroke="#f43f5e" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="180" cy="138" rx="4.2" ry="1.6" fill="#fda4af" opacity="0.6"/><ellipse cx="178" cy="137.5" rx="1.6" ry="0.7" fill="#fff"/></g>`,
+        // 1: 스위트 체리 앙다문 입술
+        `<g><ellipse cx="180" cy="136.5" rx="6.2" ry="3.2" fill="#f43f5e"/><path d="M174.5 136.5 Q180 135.2 185.5 136.5" stroke="#9f1239" stroke-width="1.1" fill="none"/></g>`,
+        // 2: 젠틀 캣 스마일
+        `<path d="M171.5 135.5 Q175.8 139.8 180 135.5 Q184.2 139.8 188.5 135.5" stroke="#be123c" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+        // 3: 로지 하트 립
+        `<path d="M180 140.5 C173.5 136.5, 173.5 132.5, 177.2 132.5 C179 132.5, 180 134, 180 134 C180 134, 181 132.5, 182.8 132.5 C186.5 132.5, 186.5 136.5, 180 140.5 Z" fill="#fb7185" stroke="#e11d48" stroke-width="0.8"/>`,
+        // 4: 장난꾸러기 사이드 스마일
+        `<path d="M173 136.5 Q181 139.5 188 133.5" stroke="#be123c" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+        // 5: 파스텔 피치 글로스
+        `<g><ellipse cx="180" cy="136.5" rx="6.5" ry="3.2" fill="#fda4af"/><ellipse cx="178.5" cy="135.5" rx="2.2" ry="0.9" fill="#ffffff" opacity="0.85"/></g>`,
+        // 6: 델리킷 로즈버드 입술
+        `<g><path d="M174 136 Q177 134 180 135.2 Q183 134 186 136 Q180 141 174 136 Z" fill="#fb7185"/></g>`,
+        // 7: 해피 오픈 스마일
+        `<g><path d="M171.5 134.5 Q180 145.5 188.5 134.5 Z" fill="#f43f5e" stroke="#9f1239" stroke-width="1.3"/><path d="M174 139.5 Q180 143.5 186 139.5 Z" fill="#fda4af"/></g>`,
+        // 8: 베리 틴트 입술
+        `<g><ellipse cx="180" cy="136.5" rx="6" ry="3.1" fill="#e11d48"/><ellipse cx="180" cy="136.8" rx="3.4" ry="1.8" fill="#be123c"/></g>`,
+        // 9: 엔젤릭 소프트 스마일
+        `<path d="M173.5 136 Q180 140 186.5 136" stroke="#ec4899" stroke-width="1.8" fill="none" stroke-linecap="round"/>`
+      ];
+      el.innerHTML = lips[idx];
+    }
+
+    function renderEarrings(idx) {
+      const el = document.getElementById('layer-earrings');
+      if (idx === null) {
+        el.innerHTML = '';
+        return;
+      }
+      const pair = (l, r) => `<g filter="url(#magicGlow)">${l}${r}</g>`;
+      const designs = [
+        // 0: 스타 크리스탈 드롭
+        pair(
+          `<line x1="128" y1="124" x2="128" y2="131" stroke="#eab308" stroke-width="1.2"/><polygon points="128,131 130,135 134,135 131,137.5 132,141.5 128,139 124,141.5 125,137.5 122,135 126,135" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>`,
+          `<line x1="232" y1="124" x2="232" y2="131" stroke="#eab308" stroke-width="1.2"/><polygon points="232,131 234,135 238,135 235,137.5 236,141.5 232,139 228,141.5 229,137.5 226,135 230,135" fill="#fef08a" stroke="#ca8a04" stroke-width="1"/>`
+        ),
+        // 1: 하트 젬 스터드
+        pair(
+          `<path d="M128 128 C123.5 125, 123.5 121, 126.2 121 C127.5 121, 128 122.2, 128 122.2 C128 122.2, 128.5 121, 129.8 121 C132.5 121, 132.5 125, 128 128 Z" fill="#ff4d94" stroke="#9d174d" stroke-width="1"/>`,
+          `<path d="M232 128 C227.5 125, 227.5 121, 230.2 121 C231.5 121, 232 122.2, 232 122.2 C232 122.2, 232.5 121, 233.8 121 C236.5 121, 236.5 125, 232 128 Z" fill="#ff4d94" stroke="#9d174d" stroke-width="1"/>`
+        ),
+        // 2: 리본 진주 댕글
+        pair(
+          `<polygon points="128,124 123,121 123,127" fill="#f472b6"/><polygon points="128,124 133,121 133,127" fill="#f472b6"/><circle cx="128" cy="133" r="4" fill="url(#romiPearlGrad)" stroke="#cbd5e1" stroke-width="1"/>`,
+          `<polygon points="232,124 227,121 227,127" fill="#f472b6"/><polygon points="232,124 237,121 237,127" fill="#f472b6"/><circle cx="232" cy="133" r="4" fill="url(#romiPearlGrad)" stroke="#cbd5e1" stroke-width="1"/>`
+        ),
+        // 3: 크레센트 문 후프
+        pair(
+          `<circle cx="128" cy="129" r="6" fill="none" stroke="url(#romiGoldGrad)" stroke-width="1.6"/><path d="M129 126 A4 4 0 1 0 129 133 A3 3 0 1 1 129 126 Z" fill="#fef08a"/>`,
+          `<circle cx="232" cy="129" r="6" fill="none" stroke="url(#romiGoldGrad)" stroke-width="1.6"/><path d="M231 126 A4 4 0 1 1 231 133 A3 3 0 1 0 231 126 Z" fill="#fef08a"/>`
+        ),
+        // 4: 티니핑 윙 참 귀걸이
+        pair(
+          `<path d="M128 124 C120 120, 118 129, 126 130 C121 133, 123 139, 128 134 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.1"/>`,
+          `<path d="M232 124 C240 120, 242 129, 234 130 C239 133, 237 139, 232 134 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.1"/>`
+        ),
+        // 5: 캔디 스타 드롭
+        pair(
+          `<circle cx="128" cy="124" r="2.5" fill="#f472b6"/><polygon points="128,128 130,132 134,132 131,134.5 132,138.5 128,136 124,138.5 125,134.5 122,132 126,132" fill="#38bdf8" stroke="#0284c7" stroke-width="0.9"/>`,
+          `<circle cx="232" cy="124" r="2.5" fill="#f472b6"/><polygon points="232,128 234,132 238,132 235,134.5 236,138.5 232,136 228,138.5 229,134.5 226,132 230,132" fill="#38bdf8" stroke="#0284c7" stroke-width="0.9"/>`
+        ),
+        // 6: 플로럴 젬 스터드
+        pair(
+          `<circle cx="128" cy="124" r="5" fill="#fbcfe8" stroke="#ec4899" stroke-width="1.1"/><circle cx="128" cy="124" r="2" fill="#facc15"/>`,
+          `<circle cx="232" cy="124" r="5" fill="#fbcfe8" stroke="#ec4899" stroke-width="1.1"/><circle cx="232" cy="124" r="2" fill="#facc15"/>`
+        ),
+        // 7: 티아라 미니 후프
+        pair(
+          `<circle cx="128" cy="128" r="5.5" fill="none" stroke="#facc15" stroke-width="1.5"/><polygon points="125,134 128,130 131,134" fill="#f472b6"/>`,
+          `<circle cx="232" cy="128" r="5.5" fill="none" stroke="#facc15" stroke-width="1.5"/><polygon points="229,134 232,130 235,134" fill="#f472b6"/>`
+        ),
+        // 8: 벨 참 드롭 귀걸이
+        pair(
+          `<path d="M124 134 C124 128, 132 128, 132 134 L133 136 L123 136 Z" fill="#facc15" stroke="#b45309" stroke-width="1"/><circle cx="128" cy="137.5" r="1.5" fill="#ec4899"/>`,
+          `<path d="M228 134 C228 128, 236 128, 236 134 L237 136 L227 136 Z" fill="#facc15" stroke="#b45309" stroke-width="1"/><circle cx="232" cy="137.5" r="1.5" fill="#ec4899"/>`
+        ),
+        // 9: 오로라 프리즘 드롭
+        pair(
+          `<polygon points="128,125 132,132 128,139 124,132" fill="#c084fc" stroke="#7e22ce" stroke-width="1"/>`,
+          `<polygon points="232,125 236,132 232,139 228,132" fill="#c084fc" stroke="#7e22ce" stroke-width="1"/>`
+        )
+      ];
+      el.innerHTML = designs[idx];
+    }
+
+    function renderNecklace(idx) {
+      const el = document.getElementById('layer-necklace');
+      if (idx === null) {
+        el.innerHTML = '';
+        return;
+      }
+      const necklaces = [
+        // 0: 하트 로켓 초커
+        `<g><rect x="170" y="160" width="20" height="5.5" rx="2.5" fill="#ff85c0" stroke="#be185d" stroke-width="1.1"/><path d="M180 175 C174.5 171, 174.5 166.5, 178 166.5 C179.4 166.5, 180 167.8, 180 167.8 C180 167.8, 180.6 166.5, 182 166.5 C185.5 166.5, 185.5 171, 180 175 Z" fill="#ff4d94" stroke="#9d174d" stroke-width="1"/></g>`,
+        // 1: 스타 펜던트 리본
+        `<g><path d="M167 163 Q180 176 193 163" stroke="#f472b6" stroke-width="2" fill="none"/><polygon points="180,168 182,172 186.5,172 183,174.8 184.2,179 180,176.5 175.8,179 177,174.8 173.5,172 178,172" fill="url(#romiGoldGrad)" stroke="#b45309" stroke-width="1"/></g>`,
+        // 2: 진주 프린세스 칼라
+        `<g fill="url(#romiPearlGrad)" stroke="#cbd5e1" stroke-width="0.9"><circle cx="170" cy="163" r="2.6"/><circle cx="175" cy="166" r="2.6"/><circle cx="180" cy="167" r="2.8"/><circle cx="185" cy="166" r="2.6"/><circle cx="190" cy="163" r="2.6"/></g>`,
+        // 3: 크리스탈 티어드롭
+        `<g><path d="M168 163 Q180 175 192 163" stroke="#e2e8f0" stroke-width="1.6" fill="none"/><path d="M180 168 C176.5 173, 176.5 178, 180 178 C183.5 178, 183.5 173, 180 168 Z" fill="#7dd3fc" stroke="#0284c7" stroke-width="1.1"/></g>`,
+        // 4: 티니핑 윙 메달리온
+        `<g><path d="M168 163 Q180 175 192 163" stroke="#facc15" stroke-width="1.5" fill="none"/><path d="M177 172 C172 169, 171 175, 176 176 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/><path d="M183 172 C188 169, 189 175, 184 176 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="0.9"/><circle cx="180" cy="173" r="3" fill="#ff4d94"/></g>`,
+        // 5: 리본 참 체인
+        `<g><path d="M168 163 Q180 175 192 163" stroke="#eab308" stroke-width="1.5" fill="none"/><polygon points="180,173 175,170 175,176" fill="#ff4d94"/><polygon points="180,173 185,170 185,176" fill="#ff4d94"/></g>`,
+        // 6: 파스텔 젬 클러스터
+        `<g><path d="M168 163 Q180 175 192 163" stroke="#cbd5e1" stroke-width="1.5" fill="none"/><circle cx="176" cy="172" r="2.5" fill="#f472b6"/><circle cx="180" cy="174" r="2.8" fill="#c084fc"/><circle cx="184" cy="172" r="2.5" fill="#38bdf8"/></g>`,
+        // 7: 로열 카메오 목걸이
+        `<g><path d="M168 163 Q180 175 192 163" stroke="#eab308" stroke-width="1.6" fill="none"/><ellipse cx="180" cy="173" rx="4.2" ry="5.2" fill="#fbcfe8" stroke="#b45309" stroke-width="1.3"/></g>`,
+        // 8: 셀레스티얼 문 펜던트
+        `<g><path d="M168 163 Q180 175 192 163" stroke="#eab308" stroke-width="1.5" fill="none"/><path d="M180 169 A4.5 4.5 0 1 0 183 176 A3.3 3.3 0 1 1 180 169 Z" fill="#facc15"/></g>`,
+        // 9: 캔디 하트 참 목걸이
+        `<g><path d="M168 163 Q180 175 192 163" stroke="#f9a8d4" stroke-width="1.8" fill="none"/><circle cx="180" cy="173" r="4" fill="#ff85c0" stroke="#be185d" stroke-width="1"/></g>`
+      ];
+      el.innerHTML = necklaces[idx];
+    }
+
+    function renderTop(idx) {
+      const el = document.getElementById('layer-top');
+      if (idx === null) {
+        el.innerHTML = '';
+        return;
+      }
+      const tops = [
+        // 0: 리본 프릴 퍼프소매 블라우스 (로미 스타일)
+        `<g>
+          <path d="M150 172 Q180 182 210 172 L212 235 Q180 242 148 235 Z" fill="#ffffff" stroke="#f472b6" stroke-width="1.5"/>
+          <ellipse cx="139" cy="188" rx="12" ry="14" fill="#ffffff" stroke="#f472b6" stroke-width="1.5"/>
+          <ellipse cx="221" cy="188" rx="12" ry="14" fill="#ffffff" stroke="#f472b6" stroke-width="1.5"/>
+          <polygon points="180,185 168,179 170,191" fill="#ff4d94" stroke="#9d174d" stroke-width="1"/>
+          <polygon points="180,185 192,179 190,191" fill="#ff4d94" stroke="#9d174d" stroke-width="1"/>
+          <circle cx="180" cy="185" r="3" fill="#fef08a"/>
+          <path d="M150 230 Q180 237 210 230" stroke="#f472b6" stroke-width="2" stroke-dasharray="3 2" fill="none"/>
+        </g>`,
+        // 1: 로열 코르셋 베스트 & 셔츠
+        `<g>
+          <path d="M148 172 L212 172 L213 236 L147 236 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+          <path d="M155 174 L166 174 L164 236 L153 236 Z" fill="url(#romiPinkGrad)" stroke="#9d174d" stroke-width="1.3"/>
+          <path d="M205 174 L194 174 L196 236 L207 236 Z" fill="url(#romiPinkGrad)" stroke="#9d174d" stroke-width="1.3"/>
+          <path d="M165 186 L195 186 M165 198 L195 198 M165 210 L195 210" stroke="#f472b6" stroke-width="1.5"/>
+          <path d="M148 172 L132 198 L145 204 L152 186 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+          <path d="M212 172 L228 198 L215 204 L208 186 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.4"/>
+        </g>`,
+        // 2: 세일러 리본 크롭 탑
+        `<g>
+          <path d="M148 172 L212 172 L211 224 L149 224 Z" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/>
+          <polygon points="154,172 180,200 206,172 195,172 180,190 165,172" fill="#2563eb"/>
+          <polygon points="180,194 172,213 180,209 188,213" fill="#ff4d94"/>
+          <path d="M148 172 L134 195 L146 201 L152 184 Z" fill="#2563eb"/>
+          <path d="M212 172 L226 195 L214 201 L208 184 Z" fill="#2563eb"/>
+        </g>`,
+        // 3: 레이스 볼레로 & 캐미솔
+        `<g>
+          <path d="M154 174 L206 174 L208 234 L152 234 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.4"/>
+          <path d="M148 172 L164 174 L158 216 L146 210 Z" fill="#ffffff" stroke="#f472b6" stroke-width="1.4"/>
+          <path d="M212 172 L196 174 L202 216 L214 210 Z" fill="#ffffff" stroke="#f472b6" stroke-width="1.4"/>
+          <path d="M148 172 L127 222 L137 227 L152 188 Z" fill="#ffffff" stroke="#f472b6" stroke-width="1.4"/>
+          <path d="M212 172 L233 222 L223 227 L208 188 Z" fill="#ffffff" stroke="#f472b6" stroke-width="1.4"/>
+        </g>`,
+        // 4: 별자수 오프숄더 탑
+        `<g>
+          <path d="M146 186 Q180 194 214 186 L212 234 Q180 240 148 234 Z" fill="#e9d5ff" stroke="#9333ea" stroke-width="1.5"/>
+          <ellipse cx="140" cy="194" rx="11" ry="13" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+          <ellipse cx="220" cy="194" rx="11" ry="13" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+          <circle cx="166" cy="212" r="2.2" fill="#facc15"/><circle cx="194" cy="216" r="2.2" fill="#facc15"/><circle cx="180" cy="206" r="2.5" fill="#fff"/>
+        </g>`,
+        // 5: 티어드 프릴 블라우스
+        `<g>
+          <path d="M148 172 Q180 180 212 172 L216 238 Q180 246 144 238 Z" fill="#ffe4f2" stroke="#ec4899" stroke-width="1.5"/>
+          <path d="M146 206 Q180 214 214 206" stroke="#ec4899" stroke-width="1.6" fill="none"/>
+          <path d="M145 224 Q180 232 215 224" stroke="#ec4899" stroke-width="1.6" fill="none"/>
+          <path d="M148 172 L133 196 L146 202 L152 184 Z" fill="#ffe4f2" stroke="#ec4899" stroke-width="1.5"/>
+          <path d="M212 172 L227 196 L214 202 L208 184 Z" fill="#ffe4f2" stroke="#ec4899" stroke-width="1.5"/>
+        </g>`,
+        // 6: 브로치 포인트 퍼프 가디건
+        `<g>
+          <path d="M148 172 L166 174 L180 192 L194 174 L212 172 L212 228 L148 228 Z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.5"/>
+          <circle cx="180" cy="196" r="5" fill="url(#romiGoldGrad)" stroke="#b45309" stroke-width="1.2"/>
+          <ellipse cx="137" cy="192" rx="11" ry="15" fill="#f9a8d4" stroke="#be185d" stroke-width="1.5"/>
+          <ellipse cx="223" cy="192" rx="11" ry="15" fill="#f9a8d4" stroke="#be185d" stroke-width="1.5"/>
+        </g>`,
+        // 7: 스위트 프린세스 페플럼 탑
+        `<g>
+          <path d="M150 172 L210 172 L208 214 L224 242 Q180 250 136 242 L152 214 Z" fill="#ff85c0" stroke="#be185d" stroke-width="1.5"/>
+          <path d="M150 172 L135 196 L147 202 L153 185 Z" fill="#ff85c0" stroke="#be185d" stroke-width="1.5"/>
+          <path d="M210 172 L225 196 L213 202 L207 185 Z" fill="#ff85c0" stroke="#be185d" stroke-width="1.5"/>
+        </g>`,
+        // 8: 리본 타이 볼레로 탑
+        `<g>
+          <path d="M152 172 L208 172 L209 216 L151 216 Z" fill="#ffffff" stroke="#f472b6" stroke-width="1.4"/>
+          <path d="M148 172 L126 220 L136 225 L152 186 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.4"/>
+          <path d="M212 172 L234 220 L224 225 L208 186 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.4"/>
+          <polygon points="180,214 170,208 170,220" fill="#ff4d94"/><polygon points="180,214 190,208 190,220" fill="#ff4d94"/>
+        </g>`,
+        // 9: 매지컬 프릴 캐미솔
+        `<g>
+          <path d="M154 190 Q180 198 206 190 L208 236 Q180 242 152 236 Z" fill="#a5f3fc" stroke="#0891b2" stroke-width="1.5"/>
+          <line x1="160" y1="172" x2="158" y2="191" stroke="#0891b2" stroke-width="2.2"/>
+          <line x1="200" y1="172" x2="202" y2="191" stroke="#0891b2" stroke-width="2.2"/>
+          <path d="M152 232 Q180 239 208 232" stroke="#ffffff" stroke-width="2.5" fill="none"/>
+        </g>`
+      ];
+      el.innerHTML = tops[idx];
+    }
+
+    function renderBottom(idx) {
+      const el = document.getElementById('layer-bottom');
+      if (idx === null) {
+        el.innerHTML = '';
+        return;
+      }
+      const bottoms = [
+        // 0: 멀티 티어드 프릴 미니 스커트 (로미 시그니처)
+        `<g>
+          <path d="M152 234 L208 234 L224 268 L136 268 Z" fill="#ff85c0" stroke="#be185d" stroke-width="1.5"/>
+          <path d="M140 268 L220 268 L232 302 Q180 314 128 302 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+          <path d="M130 298 Q180 310 230 298" stroke="#ffffff" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>
+        </g>`,
+        // 1: 플리츠 리본 스커트
+        `<g>
+          <path d="M152 234 L208 234 L225 294 Q180 302 135 294 Z" fill="#f9a8d4" stroke="#db2777" stroke-width="1.5"/>
+          <line x1="165" y1="234" x2="156" y2="296" stroke="#db2777" stroke-width="1.3" opacity="0.6"/>
+          <line x1="180" y1="234" x2="180" y2="298" stroke="#db2777" stroke-width="1.3" opacity="0.6"/>
+          <line x1="195" y1="234" x2="204" y2="296" stroke="#db2777" stroke-width="1.3" opacity="0.6"/>
+          <polygon points="180,236 171,230 171,242" fill="#ff4d94"/><polygon points="180,236 189,230 189,242" fill="#ff4d94"/>
+        </g>`,
+        // 2: 비대칭 러플 언발란스 스커트
+        `<g>
+          <path d="M152 234 L208 234 L228 286 Q180 316 132 280 Z" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.5"/>
+          <path d="M142 264 Q180 288 220 266" stroke="#c084fc" stroke-width="2.5" fill="none"/>
+        </g>`,
+        // 3: 스캘럽 프린세스 스커트
+        `<g>
+          <path d="M152 234 L208 234 L226 302 Q208 310 194 302 Q180 310 166 302 Q152 310 134 302 Z" fill="#ffffff" stroke="#f472b6" stroke-width="1.6"/>
+        </g>`,
+        // 4: 플레어 파스텔 큐롯 스커트
+        `<g>
+          <path d="M152 234 L208 234 L224 294 L183 294 L180 272 L177 294 L136 294 Z" fill="#bae6fd" stroke="#0284c7" stroke-width="1.5"/>
+        </g>`,
+        // 5: 레이스 헴 티어드 스커트
+        `<g>
+          <path d="M152 234 L208 234 L222 272 L138 272 Z" fill="#fef08a" stroke="#ca8a04" stroke-width="1.5"/>
+          <path d="M138 272 L222 272 L230 306 Q180 316 130 306 Z" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.5"/>
+        </g>`,
+        // 6: 스타 패널 플리츠 스커트
+        `<g>
+          <path d="M152 234 L208 234 L224 294 Q180 302 136 294 Z" fill="#c7d2fe" stroke="#4338ca" stroke-width="1.5"/>
+          <polygon points="180,256 182,261 187,261 183,264 184,269 180,266 176,269 177,264 173,261 178,261" fill="#facc15"/>
+        </g>`,
+        // 7: 리본 웨이스트 개더 스커트
+        `<g>
+          <path d="M152 234 L208 234 C232 256, 236 286, 224 298 Q180 308 136 298 C124 286, 128 256, 152 234 Z" fill="#fda4af" stroke="#e11d48" stroke-width="1.5"/>
+          <circle cx="180" cy="235" r="4" fill="#ff4d94" stroke="#9d174d" stroke-width="1"/>
+        </g>`,
+        // 8: 러플 블루머 큐롯
+        `<g>
+          <path d="M152 234 L208 234 L218 286 L183 286 L180 268 L177 286 L142 286 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.5"/>
+          <path d="M142 282 Q160 290 177 282 M183 282 Q200 290 218 282" stroke="#db2777" stroke-width="2" fill="none"/>
+        </g>`,
+        // 9: 로맨틱 레이어드 미디 스커트
+        `<g>
+          <path d="M152 234 L208 234 L232 362 Q180 376 128 362 Z" fill="#f3e8ff" stroke="#9333ea" stroke-width="1.5"/>
+          <path d="M134 334 Q180 348 226 334" stroke="#c084fc" stroke-width="2.5" fill="none"/>
+        </g>`
+      ];
+      el.innerHTML = bottoms[idx];
+    }
+
+    function renderShoes(idx) {
+      const el = document.getElementById('layer-shoes');
+      if (idx === null) {
+        el.innerHTML = '';
+        return;
+      }
+      const shoesList = [
+        // 0: 리본 스트랩 메리제인 (로미 슈즈)
+        `<g>
+          <path d="M152 422 L173 422 L174 441 L148 441 Q146 430 152 422 Z" fill="#ff85c0" stroke="#be185d" stroke-width="1.4"/>
+          <path d="M187 422 L208 422 Q214 430 212 441 L186 441 Z" fill="#ff85c0" stroke="#be185d" stroke-width="1.4"/>
+          <line x1="151" y1="426" x2="173" y2="426" stroke="#fff" stroke-width="2"/>
+          <line x1="187" y1="426" x2="209" y2="426" stroke="#fff" stroke-width="2"/>
+          <circle cx="161" cy="426" r="2.8" fill="#ff4d94"/><circle cx="199" cy="426" r="2.8" fill="#ff4d94"/>
+        </g>`,
+        // 1: 윙 앵클 스트랩 힐
+        `<g>
+          <path d="M152 424 L173 424 L174 442 L149 442 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.3"/>
+          <path d="M187 424 L208 424 L211 442 L186 442 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.3"/>
+          <path d="M151 420 C143 415, 143 424, 150 424 Z" fill="#fff" stroke="#f472b6" stroke-width="1"/>
+          <path d="M209 420 C217 415, 217 424, 210 424 Z" fill="#fff" stroke="#f472b6" stroke-width="1"/>
+        </g>`,
+        // 2: 프릴 양말 & 파스텔 로퍼
+        `<g>
+          <rect x="152" y="406" width="21" height="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <rect x="187" y="406" width="21" height="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <path d="M151 424 L174 424 L175 441 L148 441 Z" fill="#c4b5fd" stroke="#6d28d9" stroke-width="1.3"/>
+          <path d="M186 424 L209 424 L212 441 L185 441 Z" fill="#c4b5fd" stroke="#6d28d9" stroke-width="1.3"/>
+        </g>`,
+        // 3: 스타 버클 플랫폼 슈즈
+        `<g>
+          <path d="M152 418 L173 418 L174 434 L149 434 Z" fill="#f472b6" stroke="#be185d" stroke-width="1.3"/>
+          <path d="M187 418 L208 418 L211 434 L186 434 Z" fill="#f472b6" stroke="#be185d" stroke-width="1.3"/>
+          <rect x="148" y="434" width="26" height="8" rx="2" fill="#fff" stroke="#db2777" stroke-width="1.2"/>
+          <rect x="186" y="434" width="26" height="8" rx="2" fill="#fff" stroke="#db2777" stroke-width="1.2"/>
+          <circle cx="161" cy="426" r="2.5" fill="#facc15"/><circle cx="199" cy="426" r="2.5" fill="#facc15"/>
+        </g>`,
+        // 4: 레이스업 프린세스 부츠
+        `<g>
+          <path d="M152 368 L174 368 L174 441 L148 441 Z" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+          <path d="M186 368 L208 368 L212 441 L186 441 Z" fill="#fff1f2" stroke="#e11d48" stroke-width="1.5"/>
+          <path d="M155 378 L171 384 M171 378 L155 384 M155 392 L171 398 M171 392 L155 398" stroke="#f472b6" stroke-width="1.3"/>
+          <path d="M189 378 L205 384 M205 378 L189 384 M189 392 L205 398 M205 392 L189 398" stroke="#f472b6" stroke-width="1.3"/>
+        </g>`,
+        // 5: 리본 장식 발레 플랫
+        `<g>
+          <path d="M152 425 L173 425 L174 440 L149 440 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.3"/>
+          <path d="M187 425 L208 425 L211 440 L186 440 Z" fill="#fbcfe8" stroke="#db2777" stroke-width="1.3"/>
+          <polygon points="161,426 157,423 157,429" fill="#ff4d94"/><polygon points="161,426 165,423 165,429" fill="#ff4d94"/>
+          <polygon points="199,426 195,423 195,429" fill="#ff4d94"/><polygon points="199,426 203,423 203,429" fill="#ff4d94"/>
+        </g>`,
+        // 6: 젬 스트랩 메리제인
+        `<g>
+          <path d="M152 422 L173 422 L174 441 L148 441 Z" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.4"/>
+          <path d="M187 422 L208 422 L212 441 L186 441 Z" fill="#e9d5ff" stroke="#7e22ce" stroke-width="1.4"/>
+          <circle cx="161" cy="426" r="2.8" fill="#38bdf8"/><circle cx="199" cy="426" r="2.8" fill="#38bdf8"/>
+        </g>`,
+        // 7: 러플 앵클 부츠
+        `<g>
+          <path d="M152 400 L174 400 L174 441 L148 441 Z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.4"/>
+          <path d="M186 400 L208 400 L212 441 L186 441 Z" fill="#f9a8d4" stroke="#be185d" stroke-width="1.4"/>
+          <path d="M150 402 Q163 408 175 402" stroke="#fff" stroke-width="2.5" fill="none"/>
+          <path d="M185 402 Q197 408 210 402" stroke="#fff" stroke-width="2.5" fill="none"/>
+        </g>`,
+        // 8: 진주 스트랩 힐
+        `<g>
+          <path d="M152 424 L173 424 L174 442 L149 442 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.3"/>
+          <path d="M187 424 L208 424 L211 442 L186 442 Z" fill="#fff" stroke="#cbd5e1" stroke-width="1.3"/>
+          <circle cx="157" cy="424" r="2.2" fill="#f472b6"/><circle cx="165" cy="424" r="2.2" fill="#f472b6"/>
+          <circle cx="195" cy="424" r="2.2" fill="#f472b6"/><circle cx="203" cy="424" r="2.2" fill="#f472b6"/>
+        </g>`,
+        // 9: 캔디 리본 메리제인
+        `<g>
+          <path d="M152 422 L173 422 L174 441 L148 441 Z" fill="#a5f3fc" stroke="#0891b2" stroke-width="1.4"/>
+          <path d="M187 422 L208 422 L212 441 L186 441 Z" fill="#a5f3fc" stroke="#0891b2" stroke-width="1.4"/>
+          <circle cx="161" cy="426" r="2.6" fill="#ff4d94"/><circle cx="199" cy="426" r="2.6" fill="#ff4d94"/>
+        </g>`
+      ];
+      el.innerHTML = shoesList[idx];
+    }
+
+    /* ============================================================================
+       5. 룰렛 엔진 및 UI 인터랙션 컨트롤 (9개 부위 기준)
+       ============================================================================ */
+    function initCategoryTabs() {
+      const container = document.getElementById('categoryTabs');
+      container.innerHTML = CATEGORIES.map((cat, idx) => {
+        const isCurrent = idx === state.currentStepIdx;
+        const isDone = state.selected[cat.key] !== null;
+
+        let btnClass = 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-pink-50';
+        if (isCurrent) {
+          btnClass = 'bg-gradient-to-b from-pink-500 to-purple-600 border-pink-600 text-white shadow-sm scale-[1.03]';
+        } else if (isDone) {
+          btnClass = 'bg-emerald-50 border-emerald-300 text-emerald-700';
+        }
+
+        return `
+          <button onclick="selectCategoryStep(${idx})"
+            class="py-1.5 px-1 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center transition cursor-pointer ${btnClass}">
+            <span class="text-sm leading-none mb-0.5">${isDone && !isCurrent ? '✅' : cat.icon}</span>
+            <span class="truncate w-full text-center">${cat.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function updateCandidatePills() {
+      const cat = CATEGORIES[state.currentStepIdx];
+      const container = document.getElementById('candidateList');
+      container.innerHTML = cat.items.map((item, idx) => {
+        const active = idx === state.spinningIndex;
+        const confirmed = state.selected[cat.key] === idx;
+        let style = 'bg-slate-100 text-slate-500 border-transparent';
+        if (confirmed && !state.isSpinning) {
+          style = 'bg-pink-500 text-white border-pink-600 font-bold shadow-xs';
+        } else if (active) {
+          style = 'bg-amber-200 text-amber-900 border-amber-400 font-bold';
+        }
+        return `
+          <div class="text-[10px] py-1 px-1 rounded-lg border text-center truncate transition-colors ${style}">
+            ${idx + 1}. ${item.name.split(' ')[0]}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateRouletteDisplay() {
+      const cat = CATEGORIES[state.currentStepIdx];
+      const total = cat.items.length;
+      const curIdx = state.spinningIndex;
+      const prevIdx = (curIdx - 1 + total) % total;
+      const nextIdx = (curIdx + 1) % total;
+
+      const curItem = cat.items[curIdx];
+      document.getElementById('reelPrevItem').textContent = `${cat.items[prevIdx].emoji} ${cat.items[prevIdx].name}`;
+      document.getElementById('reelCurrentEmoji').textContent = curItem.emoji;
+      document.getElementById('reelCurrentNum').textContent = `#${String(curIdx + 1).padStart(2, '0')}`;
+      document.getElementById('reelCurrentTag').textContent = curItem.tag;
+      document.getElementById('reelCurrentName').textContent = curItem.name;
+      document.getElementById('reelNextItem').textContent = `${cat.items[nextIdx].emoji} ${cat.items[nextIdx].name}`;
+
+      updateCandidatePills();
+    }
+
+    function startRouletteSpin() {
+      stopRouletteTimer();
+      state.isSpinning = true;
+
+      const cat = CATEGORIES[state.currentStepIdx];
+      document.getElementById('stepNumberText').textContent = `STEP ${state.currentStepIdx + 1} / 9`;
+      document.getElementById('activeCategoryIcon').textContent = cat.icon;
+      document.getElementById('activeCategoryTitle').textContent = cat.title;
+
+      const statusPill = document.getElementById('rouletteStatusPill');
+      statusPill.textContent = '🎰 룰렛 회전 중...';
+      statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-700 animate-pulse';
+
+      const mainBtn = document.getElementById('mainActionBtn');
+      mainBtn.className = 'col-span-8 btn-stop text-white font-jua text-xl sm:text-2xl py-3.5 sm:py-4 rounded-2xl flex items-center justify-center gap-2 tracking-wide cursor-pointer';
+      document.getElementById('mainActionIcon').textContent = '🛑';
+      document.getElementById('mainActionLabel').textContent = '정지! 결정하기';
+
+      document.getElementById('helperTipText').innerHTML = '💡 <strong>정지!</strong> 버튼을 누르면 로미 캐릭터에 즉시 입혀지고 다음 부위로 이어집니다!';
+
+      initCategoryTabs();
+      updateRouletteDisplay();
+
+      state.spinTimer = setInterval(() => {
+        state.spinningIndex = (state.spinningIndex + 1) % cat.items.length;
+        updateRouletteDisplay();
+        playTickSound();
+      }, 75);
+    }
+
+    function stopRouletteTimer() {
+      if (state.spinTimer) {
+        clearInterval(state.spinTimer);
+        state.spinTimer = null;
+      }
+    }
+
+    function handleMainAction() {
+      try {
+        initAudio();
+        if (state.isSpinning) {
+          // 정지! 현재 항목 확정
+          stopRouletteTimer();
+          state.isSpinning = false;
+
+          const cat = CATEGORIES[state.currentStepIdx];
+          state.selected[cat.key] = state.spinningIndex;
+
+          // UI 확정 스타일 적용
+          const statusPill = document.getElementById('rouletteStatusPill');
+          statusPill.textContent = '✨ 디자인 확정!';
+          statusPill.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700';
+
+          const box = document.getElementById('reelCurrentBox');
+          box.classList.remove('animate-pop');
+          void box.offsetWidth;
+          box.classList.add('animate-pop');
+
+          const mainBtn = document.getElementById('mainActionBtn');
+          mainBtn.className = 'col-span-8 btn-spin text-white font-jua text-xl sm:text-2xl py-3.5 sm:py-4 rounded-2xl flex items-center justify-center gap-2 tracking-wide cursor-pointer';
+          document.getElementById('mainActionIcon').textContent = '🔄';
+          document.getElementById('mainActionLabel').textContent = '이 부위 다시 돌리기';
+
+          // 캐릭터에 즉시 반영 + 반짝이 효과 + 효과음
+          renderDoll();
+          updateCandidatePills();
+          initCategoryTabs();
+          triggerSparkle();
+          playStopSound();
+
+          const chosen = cat.items[state.spinningIndex];
+          showToast(`${cat.icon} [${chosen.name}] 결정!`);
+
+          // 모든 9개 부위가 완성되었는지 체크
+          const completedCount = Object.values(state.selected).filter(v => v !== null).length;
+          if (completedCount === 9) {
+            setTimeout(() => {
+              playFanfareSound();
+              showResultModal();
+            }, 650);
+          } else {
+            // 아직 안 고른 다음 부위로 자동 이동 (잠시 감상 후 0.85초 뒤 자동 회전 시작)
+            setTimeout(() => {
+              if (!state.isSpinning && state.selected[cat.key] !== null) {
+                goToNextUnfinishedStep(true);
+              }
+            }, 850);
+          }
+        } else {
+          // 다시 돌리기
+          startRouletteSpin();
+        }
+      } catch (err) {
+        showToast('룰렛 동작 중 오류가 발생했어요.');
+      }
+    }
+
+    function selectCategoryStep(idx) {
+      initAudio();
+      state.currentStepIdx = idx;
+      const cat = CATEGORIES[idx];
+      state.spinningIndex = state.selected[cat.key] !== null ? state.selected[cat.key] : 0;
+      startRouletteSpin();
+    }
+
+    function goToNextUnfinishedStep(silent = false) {
+      for (let offset = 1; offset <= 9; offset++) {
+        const nextIdx = (state.currentStepIdx + offset) % 9;
+        const nextCat = CATEGORIES[nextIdx];
+        if (state.selected[nextCat.key] === null) {
+          selectCategoryStep(nextIdx);
+          return;
+        }
+      }
+      const fallbackIdx = (state.currentStepIdx + 1) % 9;
+      selectCategoryStep(fallbackIdx);
+      if (!silent) showToast('9가지 부위 코디가 모두 완료되었어요!');
+    }
+
+    function updateEquippedSummary() {
+      const completedCount = Object.values(state.selected).filter(v => v !== null).length;
+      document.getElementById('progressBadge').textContent = `진행률 ${completedCount} / 9`;
+
+      const bar = document.getElementById('equippedSummaryBar');
+      if (completedCount === 0) {
+        bar.innerHTML = `<span class="text-slate-400">아직 착용한 아이템이 없어요. 룰렛을 멈춰 로미를 코디해보세요!</span>`;
+        return;
+      }
+
+      bar.innerHTML = CATEGORIES.map(cat => {
+        const selIdx = state.selected[cat.key];
+        if (selIdx === null) return '';
+        const item = cat.items[selIdx];
+        return `
+          <span class="px-2 py-0.5 rounded-full border bg-pink-50 text-pink-700 border-pink-200 font-medium">
+            ${cat.label}: ${item.name}
+          </span>
+        `;
+      }).join('');
+    }
+
+    function triggerSparkle() {
+      const overlay = document.getElementById('sparkleOverlay');
+      overlay.style.opacity = '1';
+      setTimeout(() => {
+        overlay.style.opacity = '0';
+      }, 450);
+    }
+
+    /* ============================================================================
+       6. 결과 모달 & PNG 이미지 저장 기능
+       ============================================================================ */
+    function showResultModal() {
+      const titles = [
+        '사랑스러운 로맨틱 프린세스 👑',
+        '상큼발랄 하이틴 퀸카 ✨',
+        '신비로운 페어리 요정 🧚‍♀️',
+        '시크하고 도도한 패셔니스타 💎',
+        '러블리 키치 아이돌 센터 🌟',
+        '우아한 파리지앵 뮤즈 🎀'
+      ];
+      // 선택된 아이템 인덱스를 조합해 일관되면서도 재미있는 타이틀 & 점수 산출
+      let sum = 0;
+      Object.values(state.selected).forEach((v, i) => {
+        sum += (v !== null ? v + 1 : 0) * (i + 3);
+      });
+      const title = titles[sum % titles.length];
+      const score = 88 + (sum % 13); // 88 ~ 100점
+
+      document.getElementById('resultStyleTitle').textContent = title;
+      document.getElementById('resultScoreBadge').textContent = `${score}점 ★★★★★`;
+
+      const listEl = document.getElementById('resultItemList');
+      listEl.innerHTML = CATEGORIES.map(cat => {
+        const idx = state.selected[cat.key];
+        const text = idx !== null ? `${cat.items[idx].emoji} ${cat.items[idx].name}` : '미선택';
+        return `
+          <div class="bg-white rounded-xl px-2.5 py-1.5 border border-pink-100 flex flex-col">
+            <span class="text-[10px] text-pink-500 font-bold">${cat.icon} ${cat.label}</span>
+            <span class="font-bold text-slate-700 truncate">${text}</span>
+          </div>
+        `;
+      }).join('');
+
+      const modal = document.getElementById('resultModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResultModal() {
+      const modal = document.getElementById('resultModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveCharacterPNG() {
+      try {
+        const svgEl = document.getElementById('dollSvg');
+        const serializer = new XMLSerializer();
+        const svgStr = serializer.serializeToString(svgEl);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = 720;
+        canvas.height = 960;
+        const ctx = canvas.getContext('2d');
+
+        // 예쁜 파스텔 배경 그리기
+        const grad = ctx.createLinearGradient(0, 0, 720, 960);
+        grad.addColorStop(0, '#fff0f6');
+        grad.addColorStop(0.5, '#f3e8ff');
+        grad.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 720, 960);
+
+        // 마법진 무대 바닥 원판
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.24)';
+        ctx.beginPath();
+        ctx.ellipse(360, 880, 215, 42, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const img = new Image();
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+
+        img.onload = function () {
+          ctx.drawImage(img, 0, 10, 720, 920);
+          URL.revokeObjectURL(url);
+
+          const link = document.createElement('a');
+          link.download = '로미_매지컬_코디.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+          showToast('📸 로미 코디 이미지가 저장되었어요!');
+        };
+        img.src = url;
+      } catch (err) {
+        showToast('이미지 저장 중 오류가 발생했어요.');
+      }
+    }
+
+    function resetGame() {
+      stopRouletteTimer();
+      Object.keys(state.selected).forEach(k => {
+        state.selected[k] = null;
+      });
+      state.currentStepIdx = 0;
+      state.spinningIndex = 0;
+      renderDoll();
+      startRouletteSpin();
+      showToast('🔄 처음부터 새로 코디를 시작합니다!');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toastBox');
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 2000);
+    }
+
+    // 초기화 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDoll();
+      startRouletteSpin();
+    });
+  </script>
+</body>
+</html>
