@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>동화 왕국 체스 - 햇살 왕국 vs 별빛 왕국</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(160deg, #fdf2f8 0%, #fef9c3 40%, #e0f2fe 78%, #ede9fe 100%);
+            min-height: 100dvh;
+            margin: 0;
+            color: #2e1065;
+            overflow-x: hidden;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        .fairy-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 3px solid #f5d0fe;
+            border-radius: 24px;
+            box-shadow: 0 10px 24px rgba(139, 92, 246, 0.12);
+        }
+        .pill-btn {
+            border-radius: 9999px;
+            border: 2px solid #e9d5ff;
+            background: #ffffff;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+            cursor: pointer;
+        }
+        .pill-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        .pill-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        /* 동화풍 체스판 보드 프레임 */
+        .board-frame {
+            background: linear-gradient(135deg, #fde68a 0%, #fbcfe8 50%, #c7d2fe 100%);
+            padding: 10px;
+            border-radius: 26px;
+            box-shadow: 0 14px 30px rgba(91, 33, 182, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.8);
+            border: 3px solid #ffffff;
+        }
+        .chess-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid #a78bfa;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .chess-grid.board-flipped {
+            transform: rotate(180deg);
+        }
+        .chess-grid.board-flipped .piece-wrapper {
+            transform: rotate(180deg);
+        }
+        .sq-light {
+            background-color: #fffbeb;
+        }
+        .sq-dark {
+            background-color: #ddd6fe;
+        }
+        .sq-last-move {
+            box-shadow: inset 0 0 0 999px rgba(253, 224, 71, 0.42);
+        }
+        .sq-selected {
+            box-shadow: inset 0 0 0 4px #f59e0b, inset 0 0 0 999px rgba(254, 240, 138, 0.55);
+        }
+        .sq-check {
+            animation: kingPulse 1s infinite alternate;
+        }
+        @keyframes kingPulse {
+            0% { box-shadow: inset 0 0 0 4px #f43f5e, inset 0 0 0 999px rgba(254, 205, 211, 0.65); }
+            100% { box-shadow: inset 0 0 0 6px #e11d48, inset 0 0 0 999px rgba(251, 113, 133, 0.8); }
+        }
+        .sq-hint-from {
+            box-shadow: inset 0 0 0 4px #06b6d4, inset 0 0 0 999px rgba(165, 243, 252, 0.55);
+        }
+        .sq-hint-to {
+            box-shadow: inset 0 0 0 4px #10b981, inset 0 0 0 999px rgba(167, 243, 208, 0.6);
+        }
+        .valid-dot {
+            width: 34%;
+            height: 34%;
+            border-radius: 9999px;
+            background: radial-gradient(circle, #34d399 0%, #059669 100%);
+            box-shadow: 0 2px 6px rgba(5, 150, 105, 0.45), 0 0 0 3px rgba(255, 255, 255, 0.85);
+            pointer-events: none;
+        }
+        .capture-ring {
+            position: absolute;
+            inset: 6%;
+            border-radius: 9999px;
+            border: 4px dashed #fb7185;
+            background: rgba(255, 228, 230, 0.35);
+            pointer-events: none;
+            animation: spinSlow 8s linear infinite;
+        }
+        @keyframes spinSlow {
+            100% { transform: rotate(360deg); }
+        }
+        .piece-wrapper {
+            width: 86%;
+            height: 86%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: transform 0.2s ease;
+            pointer-events: none;
+        }
+        .piece-label-badge {
+            position: absolute;
+            bottom: -2px;
+            font-size: 9px;
+            line-height: 1;
+            font-weight: 900;
+            padding: 1.5px 4px;
+            border-radius: 9999px;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.18);
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(150px) rotate(360deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            animation: confettiFall 1.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start p-2.5 sm:p-4">
+
+<div class="w-full max-w-lg flex flex-col gap-2.5 pb-6">
+
+    <!-- 상단 타이틀 & 설정 버튼 -->
+    <header class="fairy-card px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl shrink-0">🏰</span>
+            <div class="min-w-0">
+                <h1 class="font-jua text-lg sm:text-xl text-purple-950 leading-tight truncate">동화 왕국 체스</h1>
+                <p class="text-[11px] font-bold text-purple-700">햇살 왕국 vs 별빛 왕국 · 둘이서 함께하기</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="openGuideBtn" type="button" class="pill-btn bg-amber-50 border-amber-300 text-amber-900 px-2.5 py-1 text-xs font-bold">
+                📖 기물 도감
+            </button>
+            <button id="openSetupBtn" type="button" class="pill-btn bg-purple-50 border-purple-300 text-purple-900 px-2.5 py-1 text-xs font-bold">
+                ⚙️ 이름·설정
+            </button>
+        </div>
+    </header>
+
+    <!-- 상단 플레이어 카드 (별빛 왕국 - Black) -->
+    <section id="blackPlayerCard" class="fairy-card px-3.5 py-2 flex items-center justify-between gap-2 border-indigo-300 bg-gradient-to-r from-indigo-50/90 to-purple-50/90 transition-all">
+        <div class="flex items-center gap-2 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-indigo-900 text-amber-200 flex items-center justify-center text-lg shrink-0 shadow">
+                🌙
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <span id="blackNameLabel" class="font-jua text-sm sm:text-base text-indigo-950 truncate">아빠/엄마 (별빛 왕국)</span>
+                    <span id="blackScoreBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-200 text-indigo-900">+0</span>
+                </div>
+                <div id="blackCapturedTray" class="flex items-center flex-wrap gap-0.5 min-h-[18px] text-xs text-amber-800">
+                    <span class="text-[11px] text-indigo-400">잡은 기물이 여기에 모여요</span>
+                </div>
+            </div>
+        </div>
+        <span id="blackTurnPill" class="hidden font-jua text-xs px-2.5 py-1 rounded-full bg-indigo-600 text-white shrink-0 animate-pulse">
+            차례예요! ✨
+        </span>
+    </section>
+
+    <!-- 현재 턴 안내 & 응원 배너 -->
+    <section id="turnBanner" class="rounded-2xl bg-white/95 border-2 border-pink-300 px-3.5 py-2 flex items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+            <span id="turnBannerIcon" class="text-xl shrink-0">☀️</span>
+            <p id="turnBannerText" class="text-xs sm:text-sm font-bold text-purple-950 leading-snug truncate">
+                햇살 왕국 차례! 움직일 기물을 터치해 보세요.
+            </p>
+        </div>
+        <span id="moveCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 shrink-0">
+            1수째
+        </span>
+    </section>
+
+    <!-- 8x8 동화풍 체스 보드 -->
+    <section class="board-frame">
+        <div id="chessBoard" class="chess-grid">
+            <!-- 64칸 JS 렌더링 -->
+        </div>
+    </section>
+
+    <!-- 하단 플레이어 카드 (햇살 왕국 - White) -->
+    <section id="whitePlayerCard" class="fairy-card px-3.5 py-2 flex items-center justify-between gap-2 border-amber-300 bg-gradient-to-r from-amber-50/95 to-rose-50/95 transition-all">
+        <div class="flex items-center gap-2 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-amber-400 text-amber-950 flex items-center justify-center text-lg shrink-0 shadow">
+                ☀️
+            </div>
+            <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <span id="whiteNameLabel" class="font-jua text-sm sm:text-base text-amber-950 truncate">기쁨이 (햇살 왕국)</span>
+                    <span id="whiteScoreBadge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-950">+0</span>
+                </div>
+                <div id="whiteCapturedTray" class="flex items-center flex-wrap gap-0.5 min-h-[18px] text-xs text-indigo-900">
+                    <span class="text-[11px] text-amber-500">잡은 기물이 여기에 모여요</span>
+                </div>
+            </div>
+        </div>
+        <span id="whiteTurnPill" class="font-jua text-xs px-2.5 py-1 rounded-full bg-amber-500 text-white shrink-0 animate-pulse">
+            차례예요! ✨
+        </span>
+    </section>
+
+    <!-- 하단 아이 친화적 도우미 컨트롤 바 -->
+    <section class="fairy-card p-2.5 flex flex-col gap-2">
+        <div class="grid grid-cols-4 gap-1.5">
+            <button id="undoBtn" type="button" disabled class="pill-btn py-2 px-1 text-xs font-bold text-slate-800 flex flex-col items-center justify-center gap-0.5 bg-rose-50/70 border-rose-200">
+                <span class="text-base">↩️</span>
+                <span>한 수 무르기</span>
+            </button>
+            <button id="hintBtn" type="button" class="pill-btn py-2 px-1 text-xs font-bold text-slate-800 flex flex-col items-center justify-center gap-0.5 bg-emerald-50/70 border-emerald-200">
+                <span class="text-base">💡</span>
+                <span>힌트 보기</span>
+            </button>
+            <button id="toggleNamesBtn" type="button" class="pill-btn py-2 px-1 text-xs font-bold text-purple-900 flex flex-col items-center justify-center gap-0.5 bg-purple-100 border-purple-300">
+                <span class="text-base">🏷️</span>
+                <span id="toggleNamesText">이름 켜짐</span>
+            </button>
+            <button id="toggleFlipBtn" type="button" class="pill-btn py-2 px-1 text-xs font-bold text-slate-800 flex flex-col items-center justify-center gap-0.5 bg-sky-50/70 border-sky-200">
+                <span class="text-base">🔄</span>
+                <span id="toggleFlipText">보드 고정</span>
+            </button>
+        </div>
+
+        <div class="flex items-center justify-between px-1 pt-0.5 text-xs">
+            <button id="toggleSoundBtn" type="button" class="font-bold text-purple-700">
+                🔊 효과음 켜짐
+            </button>
+            <button id="resetGameBtn" type="button" class="font-bold text-rose-600 underline">
+                ✨ 새 게임 시작하기
+            </button>
+        </div>
+    </section>
+
+</div>
+
+<!-- 모달 1: 폰 승급(프로모션) 선택 모달 -->
+<div id="promotionModal" class="hidden fixed inset-0 bg-purple-950/60 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full text-center space-y-3 border-amber-400">
+        <div class="text-4xl">👑✨</div>
+        <h2 class="font-jua text-2xl text-purple-950">용감한 폰의 변신!</h2>
+        <p class="text-xs sm:text-sm font-bold text-slate-700">
+            끝까지 도착했어요! 어떤 멋진 기물로 변신할까요?
+        </p>
+        <div id="promotionChoices" class="grid grid-cols-2 gap-2.5 pt-1">
+            <!-- JS로 퀸, 룩, 비숍, 나이트 버튼 생성 -->
+        </div>
+    </div>
+</div>
+
+<!-- 모달 2: 기물 도감 (초등학생용 규칙 안내) -->
+<div id="guideModal" class="hidden fixed inset-0 bg-purple-950/60 z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="fairy-card bg-white p-4 sm:p-5 max-w-md w-full max-h-[86dvh] flex flex-col gap-3">
+        <div class="flex items-center justify-between shrink-0">
+            <h2 class="font-jua text-xl text-purple-950">📖 동화 왕국 기물 도감</h2>
+            <button id="closeGuideBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold">닫기</button>
+        </div>
+        <p class="text-xs font-bold text-purple-700 bg-purple-50 rounded-xl px-3 py-2">
+            💡 기물을 터치하면 갈 수 있는 칸에 <span class="text-emerald-600">초록 동그라미</span>가 나와서 쉽게 둘 수 있어요!
+        </p>
+        <div id="guideList" class="flex-1 overflow-y-auto space-y-2 pr-0.5">
+            <!-- JS 렌더링 -->
+        </div>
+    </div>
+</div>
+
+<!-- 모달 3: 플레이어 이름 & 게임 설정 모달 -->
+<div id="setupModal" class="hidden fixed inset-0 bg-purple-950/60 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full space-y-3.5">
+        <div class="flex items-center justify-between">
+            <h2 class="font-jua text-xl text-purple-950">⚙️ 우리 가족 이름 정하기</h2>
+            <button id="closeSetupBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold">닫기</button>
+        </div>
+
+        <div class="space-y-2.5">
+            <div>
+                <label class="block text-xs font-bold text-amber-900 mb-1">☀️ 햇살 왕국 (먼저 두는 흰색 말)</label>
+                <input id="whiteNameInput" type="text" maxlength="16" placeholder="예: 기쁨이"
+                       class="w-full px-3.5 py-2 rounded-2xl border-2 border-amber-300 text-sm font-bold focus:outline-none focus:border-amber-500"/>
+            </div>
+            <div>
+                <label class="block text-xs font-bold text-indigo-900 mb-1">🌙 별빛 왕국 (나중에 두는 보라색 말)</label>
+                <input id="blackNameInput" type="text" maxlength="16" placeholder="예: 아빠 / 엄마"
+                       class="w-full px-3.5 py-2 rounded-2xl border-2 border-indigo-300 text-sm font-bold focus:outline-none focus:border-indigo-500"/>
+            </div>
+        </div>
+
+        <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+            <div>
+                <div class="text-xs font-bold text-sky-950">🔄 턴마다 보드 자동 회전</div>
+                <div class="text-[11px] text-sky-700">마주 보고 앉았을 때 켜면 내 쪽으로 돌아가요</div>
+            </div>
+            <input id="autoFlipCheckbox" type="checkbox" class="w-5 h-5 accent-purple-600 cursor-pointer"/>
+        </div>
+
+        <button id="saveSetupBtn" type="button" class="w-full py-2.5 rounded-2xl bg-purple-600 text-white font-jua text-lg shadow">
+            저장하고 게임 계속하기 ✨
+        </button>
+    </div>
+</div>
+
+<!-- 모달 4: 게임 종료 (체크메이트 / 무승부) 축하 모달 -->
+<div id="gameOverModal" class="hidden fixed inset-0 bg-purple-950/65 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full text-center space-y-3 border-amber-400">
+        <div id="gameOverEmoji" class="text-5xl">🏆👑🎉</div>
+        <h2 id="gameOverTitle" class="font-jua text-2xl text-purple-950">체크메이트!</h2>
+        <p id="gameOverDesc" class="text-sm font-bold text-slate-700 leading-relaxed">
+            햇살 왕국이 멋진 승리를 거두었어요!
+        </p>
+        <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 text-xs font-bold text-amber-900">
+            함께 끝까지 생각하며 둔 두 사람 모두 정말 멋져요! 👏
+        </div>
+        <div class="flex gap-2 pt-1">
+            <button id="closeGameOverBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-slate-100 border-2 border-slate-300 font-jua text-base text-slate-800">
+                보드 보기
+            </button>
+            <button id="playAgainBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-emerald-500 border-2 border-emerald-600 font-jua text-base text-white shadow">
+                다시 한 판! 🔄
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * 동화 왕국 체스 (햇살 왕국 vs 별빛 왕국)
+ * - 초등학생과 부모님이 한 기기에서 교대로 즐기는 완전 규칙 기반 동화풍 체스
+ */
+
+const PIECE_INFO = {
+    p: { name: '폰', value: 1, title: '용감한 꼬마 병사 (폰)', rule: '앞으로 1칸씩 걸어가요. 처음 출발할 때만 2칸 점프할 수 있고, 상대 기물을 잡을 때는 대각선 앞 1칸으로 잡아요!' },
+    r: { name: '룩', value: 5, title: '튼튼한 성탑 (룩)', rule: '가로와 세로 방향으로 막힌 곳이 없으면 끝까지 쭉쭉 달릴 수 있어요!' },
+    n: { name: '나이트', value: 3, title: '폴짝폴짝 조랑말 (나이트)', rule: 'L자 모양(한 칸 가고 대각선 한 칸)으로 점프해요. 다른 기물을 훌쩍 뛰어넘을 수 있는 유일한 기물이에요!' },
+    b: { name: '비숍', value: 3, title: '반짝이는 마법사 (비숍)', rule: '대각선 방향으로 막힌 곳이 없으면 끝까지 미끄러지듯 이동해요!' },
+    q: { name: '퀸', value: 9, title: '지혜로운 여왕님 (퀸)', rule: '가로, 세로, 대각선 모든 방향으로 원하는 만큼 갈 수 있는 가장 강력한 기물이에요!' },
+    k: { name: '킹', value: 0, title: '왕국의 임금님 (킹)', rule: '모든 방향으로 1칸씩 움직여요. 임금님이 잡히지 않도록 소중히 지켜야 해요!' }
+};
+
+// 귀여운 동화 왕국 SVG 기물 렌더링 (w: 햇살 왕국 아이보리&골드 / b: 별빛 왕국 미드나잇 퍼플&실버)
+function getPieceSVG(color, type) {
+    const isWhite = color === 'w';
+    const fillMain = isWhite ? '#fffbeb' : '#4c1d95';
+    const fillAccent = isWhite ? '#fbbf24' : '#c4b5fd';
+    const strokeCol = isWhite ? '#92400e' : '#1e1b4b';
+    const detailCol = isWhite ? '#f59e0b' : '#fde047';
+
+    const shapes = {
+        p: `
+            <circle cx="32" cy="21" r="10" fill="${fillMain}" stroke="${strokeCol}" stroke-width="3"/>
+            <circle cx="29" cy="20" r="1.5" fill="${strokeCol}"/>
+            <circle cx="35" cy="20" r="1.5" fill="${strokeCol}"/>
+            <path d="M29 24 Q32 27 35 24" fill="none" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18 52 C18 37, 46 37, 46 52 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="14" y="51" width="36" height="6" rx="3" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="2.5"/>
+        `,
+        r: `
+            <path d="M18 14 H24 V20 H29 V14 H35 V20 H40 V14 H46 V25 H18 Z" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="2.8" stroke-linejoin="round"/>
+            <rect x="21" y="25" width="22" height="25" rx="3" fill="${fillMain}" stroke="${strokeCol}" stroke-width="3"/>
+            <rect x="29" y="32" width="6" height="9" rx="3" fill="${fillAccent}"/>
+            <rect x="14" y="50" width="36" height="7" rx="3.5" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="2.8"/>
+        `,
+        n: `
+            <path d="M22 50 C20 38, 22 25, 31 16 L28 10 L36 14 C44 17, 47 26, 43 32 L36 33 C37 40, 42 45, 44 50 Z"
+                  fill="${fillMain}" stroke="${strokeCol}" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="36" cy="21" r="2" fill="${strokeCol}"/>
+            <path d="M24 22 C19 26, 18 33, 21 38" fill="none" stroke="${detailCol}" stroke-width="3" stroke-linecap="round"/>
+            <rect x="14" y="50" width="36" height="7" rx="3.5" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="2.8"/>
+        `,
+        b: `
+            <circle cx="32" cy="11" r="3.5" fill="${detailCol}" stroke="${strokeCol}" stroke-width="2.2"/>
+            <path d="M32 15 C21 22, 20 36, 24 49 H40 C44 36, 43 22, 32 15 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="3"/>
+            <path d="M32 23 L32 33 M27 28 L37 28" stroke="${detailCol}" stroke-width="3" stroke-linecap="round"/>
+            <rect x="14" y="49" width="36" height="8" rx="4" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="2.8"/>
+        `,
+        q: `
+            <path d="M15 22 L21 44 H43 L49 22 L39 32 L32 18 L25 32 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="15" cy="19" r="3" fill="${detailCol}" stroke="${strokeCol}" stroke-width="2"/>
+            <circle cx="32" cy="14" r="3.5" fill="${detailCol}" stroke="${strokeCol}" stroke-width="2"/>
+            <circle cx="49" cy="19" r="3" fill="${detailCol}" stroke="${strokeCol}" stroke-width="2"/>
+            <rect x="15" y="46" width="34" height="10" rx="5" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="2.8"/>
+        `,
+        k: `
+            <path d="M32 7 V17 M27 12 H37" stroke="${detailCol}" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M18 24 C18 18, 46 18, 46 24 L42 46 H22 Z" fill="${fillMain}" stroke="${strokeCol}" stroke-width="3" stroke-linejoin="round"/>
+            <circle cx="32" cy="31" r="4" fill="${detailCol}"/>
+            <rect x="14" y="47" width="36" height="10" rx="5" fill="${fillAccent}" stroke="${strokeCol}" stroke-width="2.8"/>
+        `
+    };
+
+    return `<svg viewBox="0 0 64 64" class="w-full h-full drop-shadow-sm">${shapes[type]}</svg>`;
+}
+
+// --- 사운드 효과 (Web Audio API) ---
+let soundEnabled = true;
+const audioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
+    ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+function playTone(freq, duration = 0.12, type = 'triangle', delay = 0) {
+    if (!soundEnabled || !audioCtx) return;
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    } catch (e) {}
+}
+
+function playMoveSound(isCapture, isCheck) {
+    if (isCheck) {
+        playTone(660, 0.12, 'triangle', 0);
+        playTone(880, 0.18, 'triangle', 0.1);
+    } else if (isCapture) {
+        playTone(440, 0.1, 'triangle', 0);
+        playTone(587.33, 0.15, 'triangle', 0.07);
+    } else {
+        playTone(523.25, 0.09, 'sine', 0);
+    }
+}
+
+function playWinFanfare() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        playTone(f, 0.18, 'triangle', idx * 0.11);
+    });
+}
+
+function spawnConfetti() {
+    const icons = ['👑', '⭐', '✨', '🌸', '🎉'];
+    for (let i = 0; i < 20; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-piece text-2xl';
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${8 + Math.random() * 84}%`;
+        el.style.top = `${10 + Math.random() * 30}%`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1350);
+    }
+}
+
+// --- 체스 엔진 상태 ---
+let board = [];
+let turn = 'w';
+let castling = { wK: true, wQ: true, bK: true, bQ: true };
+let enPassant = null; // { r, c }
+let capturedByWhite = []; // 흰색이 잡은 검은 기물
+let capturedByBlack = []; // 검은색이 잡은 흰 기물
+let historyStack = [];
+let selectedSq = null; // { r, c }
+let validMovesForSelected = [];
+let lastMove = null; // { from: {r,c}, to: {r,c} }
+let hintMove = null; // { from: {r,c}, to: {r,c} }
+let pendingPromotion = null; // { from, to, moveObj }
+let gameOver = false;
+
+// UI 옵션 상태
+let showPieceNames = true;
+let autoFlipBoard = false;
+let whitePlayerName = '기쁨이 (햇살 왕국)';
+let blackPlayerName = '아빠/엄마 (별빛 왕국)';
+
+function initBoardState() {
+    const backRank = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+    board = Array.from({ length: 8 }, () => Array(8).fill(null));
+    for (let c = 0; c < 8; c++) {
+        board[0][c] = { color: 'b', type: backRank[c] };
+        board[1][c] = { color: 'b', type: 'p' };
+        board[6][c] = { color: 'w', type: 'p' };
+        board[7][c] = { color: 'w', type: backRank[c] };
+    }
+    turn = 'w';
+    castling = { wK: true, wQ: true, bK: true, bQ: true };
+    enPassant = null;
+    capturedByWhite = [];
+    capturedByBlack = [];
+    historyStack = [];
+    selectedSq = null;
+    validMovesForSelected = [];
+    lastMove = null;
+    hintMove = null;
+    pendingPromotion = null;
+    gameOver = false;
+}
+
+function cloneBoard(b) {
+    return b.map(row => row.map(cell => (cell ? { ...cell } : null)));
+}
+
+function inBounds(r, c) {
+    return r >= 0 && r < 8 && c >= 0 && c < 8;
+}
+
+function findKing(b, color) {
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            if (b[r][c] && b[r][c].color === color && b[r][c].type === 'k') {
+                return { r, c };
+            }
+        }
+    }
+    return null;
+}
+
+function isSquareAttacked(b, targetR, targetC, byColor) {
+    // 폰 공격
+    const pawnDir = byColor === 'w' ? 1 : -1;
+    for (const dc of [-1, 1]) {
+        const pr = targetR + pawnDir;
+        const pc = targetC + dc;
+        if (inBounds(pr, pc) && b[pr][pc] && b[pr][pc].color === byColor && b[pr][pc].type === 'p') {
+            return true;
+        }
+    }
+    // 나이트 공격
+    const knightDeltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+    for (const [dr, dc] of knightDeltas) {
+        const nr = targetR + dr;
+        const nc = targetC + dc;
+        if (inBounds(nr, nc) && b[nr][nc] && b[nr][nc].color === byColor && b[nr][nc].type === 'n') {
+            return true;
+        }
+    }
+    // 킹 공격
+    for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+            if (dr === 0 && dc === 0) continue;
+            const kr = targetR + dr;
+            const kc = targetC + dc;
+            if (inBounds(kr, kc) && b[kr][kc] && b[kr][kc].color === byColor && b[kr][kc].type === 'k') {
+                return true;
+            }
+        }
+    }
+    // 직선 (룩 / 퀸)
+    const ortho = [[-1,0],[1,0],[0,-1],[0,1]];
+    for (const [dr, dc] of ortho) {
+        let r = targetR + dr;
+        let c = targetC + dc;
+        while (inBounds(r, c)) {
+            const p = b[r][c];
+            if (p) {
+                if (p.color === byColor && (p.type === 'r' || p.type === 'q')) return true;
+                break;
+            }
+            r += dr;
+            c += dc;
+        }
+    }
+    // 대각선 (비숍 / 퀸)
+    const diag = [[-1,-1],[-1,1],[1,-1],[1,1]];
+    for (const [dr, dc] of diag) {
+        let r = targetR + dr;
+        let c = targetC + dc;
+        while (inBounds(r, c)) {
+            const p = b[r][c];
+            if (p) {
+                if (p.color === byColor && (p.type === 'b' || p.type === 'q')) return true;
+                break;
+            }
+            r += dr;
+            c += dc;
+        }
+    }
+    return false;
+}
+
+function isInCheck(b, color) {
+    const kingPos = findKing(b, color);
+    if (!kingPos) return false;
+    const enemy = color === 'w' ? 'b' : 'w';
+    return isSquareAttacked(b, kingPos.r, kingPos.c, enemy);
+}
+
+function generatePseudoMoves(b, r, c, castlingRights, epTarget) {
+    const piece = b[r][c];
+    if (!piece) return [];
+    const { color, type } = piece;
+    const enemy = color === 'w' ? 'b' : 'w';
+    const moves = [];
+
+    if (type === 'p') {
+        const dir = color === 'w' ? -1 : 1;
+        const startRow = color === 'w' ? 6 : 1;
+        const promoRow = color === 'w' ? 0 : 7;
+
+        const r1 = r + dir;
+        if (inBounds(r1, c) && !b[r1][c]) {
+            moves.push({ from: { r, c }, to: { r: r1, c }, isPromo: r1 === promoRow });
+            const r2 = r + dir * 2;
+            if (r === startRow && inBounds(r2, c) && !b[r2][c]) {
+                moves.push({ from: { r, c }, to: { r: r2, c }, isDoublePawn: true });
+            }
+        }
+        for (const dc of [-1, 1]) {
+            const nc = c + dc;
+            if (!inBounds(r1, nc)) continue;
+            if (b[r1][nc] && b[r1][nc].color === enemy) {
+                moves.push({ from: { r, c }, to: { r: r1, c: nc }, capture: true, isPromo: r1 === promoRow });
+            } else if (epTarget && epTarget.r === r1 && epTarget.c === nc) {
+                moves.push({ from: { r, c }, to: { r: r1, c: nc }, capture: true, isEnPassant: true });
+            }
+        }
+    } else if (type === 'n') {
+        const deltas = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+        for (const [dr, dc] of deltas) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (!inBounds(nr, nc)) continue;
+            if (!b[nr][nc] || b[nr][nc].color === enemy) {
+                moves.push({ from: { r, c }, to: { r: nr, c: nc }, capture: Boolean(b[nr][nc]) });
+            }
+        }
+    } else if (type === 'b' || type === 'r' || type === 'q') {
+        const dirs = [];
+        if (type === 'r' || type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+        if (type === 'b' || type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+        for (const [dr, dc] of dirs) {
+            let nr = r + dr;
+            let nc = c + dc;
+            while (inBounds(nr, nc)) {
+                if (!b[nr][nc]) {
+                    moves.push({ from: { r, c }, to: { r: nr, c: nc } });
+                } else {
+                    if (b[nr][nc].color === enemy) {
+                        moves.push({ from: { r, c }, to: { r: nr, c: nc }, capture: true });
+                    }
+                    break;
+                }
+                nr += dr;
+                nc += dc;
+            }
+        }
+    } else if (type === 'k') {
+        for (let dr = -1; dr <= 1; dr++) {
+            for (let dc = -1; dc <= 1; dc++) {
+                if (dr === 0 && dc === 0) continue;
+                const nr = r + dr;
+                const nc = c + dc;
+                if (!inBounds(nr, nc)) continue;
+                if (!b[nr][nc] || b[nr][nc].color === enemy) {
+                    moves.push({ from: { r, c }, to: { r: nr, c: nc }, capture: Boolean(b[nr][nc]) });
+                }
+            }
+        }
+        // 캐슬링
+        const homeRow = color === 'w' ? 7 : 0;
+        if (r === homeRow && c === 4 && !isInCheck(b, color)) {
+            const canK = color === 'w' ? castlingRights.wK : castlingRights.bK;
+            const canQ = color === 'w' ? castlingRights.wQ : castlingRights.bQ;
+            if (canK && !b[homeRow][5] && !b[homeRow][6] &&
+                b[homeRow][7] && b[homeRow][7].color === color && b[homeRow][7].type === 'r' &&
+                !isSquareAttacked(b, homeRow, 5, enemy) && !isSquareAttacked(b, homeRow, 6, enemy)) {
+                moves.push({ from: { r, c }, to: { r: homeRow, c: 6 }, castle: 'K' });
+            }
+            if (canQ && !b[homeRow][3] && !b[homeRow][2] && !b[homeRow][1] &&
+                b[homeRow][0] && b[homeRow][0].color === color && b[homeRow][0].type === 'r' &&
+                !isSquareAttacked(b, homeRow, 3, enemy) && !isSquareAttacked(b, homeRow, 2, enemy)) {
+                moves.push({ from: { r, c }, to: { r: homeRow, c: 2 }, castle: 'Q' });
+            }
+        }
+    }
+    return moves;
+}
+
+function simulateMove(b, move, promoType = 'q') {
+    const nextB = cloneBoard(b);
+    const piece = nextB[move.from.r][move.from.c];
+    nextB[move.from.r][move.from.c] = null;
+
+    if (move.isEnPassant) {
+        nextB[move.from.r][move.to.c] = null;
+    }
+    if (move.castle === 'K') {
+        const row = move.from.r;
+        nextB[row][5] = nextB[row][7];
+        nextB[row][7] = null;
+    } else if (move.castle === 'Q') {
+        const row = move.from.r;
+        nextB[row][3] = nextB[row][0];
+        nextB[row][0] = null;
+    }
+
+    nextB[move.to.r][move.to.c] = move.isPromo
+        ? { color: piece.color, type: promoType }
+        : { ...piece };
+    return nextB;
+}
+
+function getLegalMovesForSquare(r, c) {
+    const piece = board[r][c];
+    if (!piece || piece.color !== turn) return [];
+    const pseudo = generatePseudoMoves(board, r, c, castling, enPassant);
+    return pseudo.filter(m => {
+        const sim = simulateMove(board, m);
+        return !isInCheck(sim, piece.color);
+    });
+}
+
+function getAllLegalMoves(color) {
+    const all = [];
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            if (board[r][c] && board[r][c].color === color) {
+                const pseudo = generatePseudoMoves(board, r, c, castling, enPassant);
+                for (const m of pseudo) {
+                    const sim = simulateMove(board, m);
+                    if (!isInCheck(sim, color)) all.push(m);
+                }
+            }
+        }
+    }
+    return all;
+}
+
+function pushUndoSnapshot() {
+    historyStack.push({
+        board: cloneBoard(board),
+        turn,
+        castling: { ...castling },
+        enPassant: enPassant ? { ...enPassant } : null,
+        capturedByWhite: capturedByWhite.map(x => ({ ...x })),
+        capturedByBlack: capturedByBlack.map(x => ({ ...x })),
+        lastMove: lastMove ? { from: { ...lastMove.from }, to: { ...lastMove.to } } : null
+    });
+}
+
+function executeMove(move, promoType = 'q') {
+    pushUndoSnapshot();
+
+    const movingPiece = board[move.from.r][move.from.c];
+    let capturedPiece = board[move.to.r][move.to.c];
+
+    if (move.isEnPassant) {
+        capturedPiece = board[move.from.r][move.to.c];
+    }
+
+    if (capturedPiece) {
+        if (movingPiece.color === 'w') capturedByWhite.push(capturedPiece);
+        else capturedByBlack.push(capturedPiece);
+    }
+
+    board = simulateMove(board, move, promoType);
+
+    // 캐슬링 권한 갱신
+    if (movingPiece.type === 'k') {
+        if (movingPiece.color === 'w') { castling.wK = false; castling.wQ = false; }
+        else { castling.bK = false; castling.bQ = false; }
+    }
+    if (movingPiece.type === 'r') {
+        if (move.from.r === 7 && move.from.c === 0) castling.wQ = false;
+        if (move.from.r === 7 && move.from.c === 7) castling.wK = false;
+        if (move.from.r === 0 && move.from.c === 0) castling.bQ = false;
+        if (move.from.r === 0 && move.from.c === 7) castling.bK = false;
+    }
+    if (capturedPiece && capturedPiece.type === 'r') {
+        if (move.to.r === 7 && move.to.c === 0) castling.wQ = false;
+        if (move.to.r === 7 && move.to.c === 7) castling.wK = false;
+        if (move.to.r === 0 && move.to.c === 0) castling.bQ = false;
+        if (move.to.r === 0 && move.to.c === 7) castling.bK = false;
+    }
+
+    // 앙파상 타겟 갱신
+    if (move.isDoublePawn) {
+        enPassant = { r: (move.from.r + move.to.r) / 2, c: move.from.c };
+    } else {
+        enPassant = null;
+    }
+
+    lastMove = { from: move.from, to: move.to };
+    selectedSq = null;
+    validMovesForSelected = [];
+    hintMove = null;
+    turn = turn === 'w' ? 'b' : 'w';
+
+    const opponentInCheck = isInCheck(board, turn);
+    const opponentMoves = getAllLegalMoves(turn);
+
+    playMoveSound(Boolean(capturedPiece), opponentInCheck);
+
+    if (opponentMoves.length === 0) {
+        gameOver = true;
+        renderAll();
+        if (opponentInCheck) {
+            const winnerName = turn === 'b' ? whitePlayerName : blackPlayerName;
+            playWinFanfare();
+            spawnConfetti();
+            showGameOverModal('🏆👑🎉', '체크메이트! 대단해요!', `${winnerName}이(가) 멋진 승리를 거두었어요!`);
+        } else {
+            showGameOverModal('🤝🌸✨', '무승부 (스테일메이트)!', '더 이상 움직일 수 있는 칸이 없어서 사이좋게 무승부가 되었어요!');
+        }
+        return;
+    }
+
+    renderAll();
+}
+
+// --- 초보자용 힌트 계산기 (가치 있는 기물 잡기 / 안전한 중앙 전개 추천) ---
+function computeFriendlyHint() {
+    const moves = getAllLegalMoves(turn);
+    if (!moves.length) return null;
+
+    let bestMove = moves[0];
+    let bestScore = -9999;
+
+    for (const m of moves) {
+        let score = Math.random() * 1.5;
+        const target = board[m.to.r][m.to.c];
+        const mover = board[m.from.r][m.from.c];
+
+        if (target) {
+            score += (PIECE_INFO[target.type].value * 12) - PIECE_INFO[mover.type].value;
+        }
+        if (m.castle) score += 8;
+        if (m.isPromo) score += 25;
+
+        // 중앙 칸(3,4행 / 3,4열) 선호
+        if ((m.to.r === 3 || m.to.r === 4) && (m.to.c === 3 || m.to.c === 4)) {
+            score += 3;
+        }
+
+        const sim = simulateMove(board, m);
+        const enemy = turn === 'w' ? 'b' : 'w';
+        if (isInCheck(sim, enemy)) score += 6;
+        if (isSquareAttacked(sim, m.to.r, m.to.c, enemy)) {
+            score -= PIECE_INFO[mover.type].value * 5;
+        }
+
+        if (score > bestScore) {
+            bestScore = score;
+            bestMove = m;
+        }
+    }
+    return bestMove;
+}
+
+// --- UI 렌더링 ---
+function renderBoard() {
+    const boardEl = document.getElementById('chessBoard');
+    if (autoFlipBoard && turn === 'b') boardEl.classList.add('board-flipped');
+    else boardEl.classList.remove('board-flipped');
+
+    const kingInCheckPos = isInCheck(board, turn) ? findKing(board, turn) : null;
+    const validSet = new Map();
+    validMovesForSelected.forEach(m => validSet.set(`${m.to.r},${m.to.c}`, m));
+
+    let html = '';
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            const isLight = (r + c) % 2 === 0;
+            const classes = [isLight ? 'sq-light' : 'sq-dark', 'relative flex items-center justify-center cursor-pointer'];
+
+            if (lastMove && ((lastMove.from.r === r && lastMove.from.c === c) || (lastMove.to.r === r && lastMove.to.c === c))) {
+                classes.push('sq-last-move');
+            }
+            if (selectedSq && selectedSq.r === r && selectedSq.c === c) {
+                classes.push('sq-selected');
+            }
+            if (kingInCheckPos && kingInCheckPos.r === r && kingInCheckPos.c === c) {
+                classes.push('sq-check');
+            }
+            if (hintMove && hintMove.from.r === r && hintMove.from.c === c) {
+                classes.push('sq-hint-from');
+            }
+            if (hintMove && hintMove.to.r === r && hintMove.to.c === c) {
+                classes.push('sq-hint-to');
+            }
+
+            const piece = board[r][c];
+            const moveOption = validSet.get(`${r},${c}`);
+
+            let inner = '';
+            if (piece) {
+                const badgeStyle = piece.color === 'w'
+                    ? 'bg-amber-100 text-amber-950 border border-amber-400'
+                    : 'bg-indigo-900 text-amber-100 border border-indigo-400';
+                const labelHtml = showPieceNames
+                    ? `<span class="piece-label-badge ${badgeStyle}">${PIECE_INFO[piece.type].name}</span>`
+                    : '';
+                inner += `<div class="piece-wrapper">${getPieceSVG(piece.color, piece.type)}${labelHtml}</div>`;
+            }
+
+            if (moveOption) {
+                if (moveOption.capture || piece) {
+                    inner += `<div class="capture-ring"></div>`;
+                } else {
+                    inner += `<div class="valid-dot"></div>`;
+                }
+            }
+
+            html += `<div data-r="${r}" data-c="${c}" class="${classes.join(' ')}">${inner}</div>`;
+        }
+    }
+    boardEl.innerHTML = html;
+}
+
+function renderCapturedAndStatus() {
+    document.getElementById('whiteNameLabel').textContent = whitePlayerName;
+    document.getElementById('blackNameLabel').textContent = blackPlayerName;
+
+    const wTurnPill = document.getElementById('whiteTurnPill');
+    const bTurnPill = document.getElementById('blackTurnPill');
+    const bannerIcon = document.getElementById('turnBannerIcon');
+    const bannerText = document.getElementById('turnBannerText');
+
+    const inCheckNow = isInCheck(board, turn);
+    const activeName = turn === 'w' ? whitePlayerName : blackPlayerName;
+
+    if (turn === 'w') {
+        wTurnPill.classList.remove('hidden');
+        bTurnPill.classList.add('hidden');
+        bannerIcon.textContent = inCheckNow ? '⚠️' : '☀️';
+    } else {
+        bTurnPill.classList.remove('hidden');
+        wTurnPill.classList.add('hidden');
+        bannerIcon.textContent = inCheckNow ? '⚠️' : '🌙';
+    }
+
+    if (gameOver) {
+        bannerText.textContent = '게임이 끝났어요! 새 게임을 눌러 다시 즐겨보세요.';
+    } else if (inCheckNow) {
+        bannerText.textContent = `체크! ${activeName} 임금님이 위험해요! 임금님을 지켜주세요!`;
+    } else if (hintMove) {
+        const hp = board[hintMove.from.r][hintMove.from.c];
+        bannerText.textContent = `💡 힌트: 하늘색 칸의 '${PIECE_INFO[hp.type].name}'을(를) 초록색 칸으로 옮겨보세요!`;
+    } else if (selectedSq) {
+        const sp = board[selectedSq.r][selectedSq.c];
+        bannerText.textContent = `'${PIECE_INFO[sp.type].name}' 선택됨! 초록 점이나 점선 칸을 눌러 이동하세요.`;
+    } else {
+        bannerText.textContent = `${activeName} 차례! 움직일 기물을 터치해 보세요.`;
+    }
+
+    const moveNum = Math.floor(historyStack.length / 2) + 1;
+    document.getElementById('moveCountBadge').textContent = `${moveNum}수째`;
+    document.getElementById('undoBtn').disabled = historyStack.length === 0;
+
+    // 잡은 기물 & 점수 차이 계산
+    const sortByVal = (arr) => [...arr].sort((a, b) => PIECE_INFO[b.type].value - PIECE_INFO[a.type].value);
+    const wCaps = sortByVal(capturedByWhite);
+    const bCaps = sortByVal(capturedByBlack);
+
+    const wTray = document.getElementById('whiteCapturedTray');
+    const bTray = document.getElementById('blackCapturedTray');
+
+    wTray.innerHTML = wCaps.length
+        ? wCaps.map(p => `<span class="inline-block w-5 h-5">${getPieceSVG(p.color, p.type)}</span>`).join('')
+        : `<span class="text-[11px] text-amber-500">잡은 기물이 여기에 모여요</span>`;
+
+    bTray.innerHTML = bCaps.length
+        ? bCaps.map(p => `<span class="inline-block w-5 h-5">${getPieceSVG(p.color, p.type)}</span>`).join('')
+        : `<span class="text-[11px] text-indigo-400">잡은 기물이 여기에 모여요</span>`;
+
+    const wScore = wCaps.reduce((s, p) => s + PIECE_INFO[p.type].value, 0);
+    const bScore = bCaps.reduce((s, p) => s + PIECE_INFO[p.type].value, 0);
+    const wBadge = document.getElementById('whiteScoreBadge');
+    const bBadge = document.getElementById('blackScoreBadge');
+
+    if (wScore > bScore) {
+        wBadge.textContent = `+${wScore - bScore}`;
+        wBadge.classList.remove('hidden');
+        bBadge.classList.add('hidden');
+    } else if (bScore > wScore) {
+        bBadge.textContent = `+${bScore - wScore}`;
+        bBadge.classList.remove('hidden');
+        wBadge.classList.add('hidden');
+    } else {
+        wBadge.classList.add('hidden');
+        bBadge.classList.add('hidden');
+    }
+}
+
+function renderAll() {
+    renderBoard();
+    renderCapturedAndStatus();
+}
+
+// --- 보드 터치 핸들링 ---
+document.getElementById('chessBoard').addEventListener('click', (e) => {
+    if (gameOver || pendingPromotion) return;
+    const sqEl = e.target.closest('[data-r][data-c]');
+    if (!sqEl) return;
+
+    const r = Number(sqEl.dataset.r);
+    const c = Number(sqEl.dataset.c);
+
+    // 1) 이미 선택된 기물의 이동 가능 칸을 누른 경우 -> 이동 실행
+    const chosenMove = validMovesForSelected.find(m => m.to.r === r && m.to.c === c);
+    if (chosenMove) {
+        if (chosenMove.isPromo) {
+            openPromotionModal(chosenMove);
+            return;
+        }
+        executeMove(chosenMove);
+        return;
+    }
+
+    // 2) 자기 편 기물을 누른 경우 -> 선택 및 갈 수 있는 칸 표시
+    const clickedPiece = board[r][c];
+    if (clickedPiece && clickedPiece.color === turn) {
+        if (selectedSq && selectedSq.r === r && selectedSq.c === c) {
+            selectedSq = null;
+            validMovesForSelected = [];
+        } else {
+            selectedSq = { r, c };
+            validMovesForSelected = getLegalMovesForSquare(r, c);
+            playTone(620, 0.06, 'sine', 0);
+        }
+        renderAll();
+        return;
+    }
+
+    // 3) 빈 칸이나 이동 불가능한 상대 기물을 누른 경우 -> 선택 해제
+    selectedSq = null;
+    validMovesForSelected = [];
+    renderAll();
+});
+
+// --- 프로모션 모달 ---
+function openPromotionModal(move) {
+    pendingPromotion = move;
+    const promoTypes = ['q', 'r', 'b', 'n'];
+    const container = document.getElementById('promotionChoices');
+    container.innerHTML = promoTypes.map(t => `
+        <button type="button" data-promo-type="${t}"
+            class="pill-btn p-3 rounded-2xl bg-amber-50/80 border-amber-300 flex flex-col items-center gap-1">
+            <div class="w-12 h-12">${getPieceSVG(turn, t)}</div>
+            <span class="font-jua text-base text-purple-950">${PIECE_INFO[t].name}</span>
+        </button>
+    `).join('');
+    document.getElementById('promotionModal').classList.remove('hidden');
+}
+
+document.getElementById('promotionChoices').addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-promo-type]');
+    if (!btn || !pendingPromotion) return;
+    const chosenType = btn.dataset.promoType;
+    const moveToRun = pendingPromotion;
+    pendingPromotion = null;
+    document.getElementById('promotionModal').classList.add('hidden');
+    executeMove(moveToRun, chosenType);
+});
+
+// --- 도우미 버튼 이벤트 ---
+document.getElementById('undoBtn').addEventListener('click', () => {
+    if (!historyStack.length) return;
+    const prev = historyStack.pop();
+    board = prev.board;
+    turn = prev.turn;
+    castling = prev.castling;
+    enPassant = prev.enPassant;
+    capturedByWhite = prev.capturedByWhite;
+    capturedByBlack = prev.capturedByBlack;
+    lastMove = prev.lastMove;
+    selectedSq = null;
+    validMovesForSelected = [];
+    hintMove = null;
+    gameOver = false;
+    playTone(392, 0.1, 'sine', 0);
+    renderAll();
+});
+
+document.getElementById('hintBtn').addEventListener('click', () => {
+    if (gameOver) return;
+    const h = computeFriendlyHint();
+    if (!h) return;
+    hintMove = h;
+    selectedSq = { r: h.from.r, c: h.from.c };
+    validMovesForSelected = getLegalMovesForSquare(h.from.r, h.from.c);
+    playTone(784, 0.1, 'triangle', 0);
+    renderAll();
+});
+
+document.getElementById('toggleNamesBtn').addEventListener('click', () => {
+    showPieceNames = !showPieceNames;
+    document.getElementById('toggleNamesText').textContent = showPieceNames ? '이름 켜짐' : '이름 숨김';
+    renderBoard();
+});
+
+document.getElementById('toggleFlipBtn').addEventListener('click', () => {
+    autoFlipBoard = !autoFlipBoard;
+    document.getElementById('toggleFlipText').textContent = autoFlipBoard ? '자동 회전' : '보드 고정';
+    renderBoard();
+});
+
+document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    document.getElementById('toggleSoundBtn').textContent = soundEnabled ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐';
+});
+
+document.getElementById('resetGameBtn').addEventListener('click', () => {
+    initBoardState();
+    renderAll();
+});
+
+// --- 기물 도감 모달 ---
+function renderGuideList() {
+    const order = ['p', 'r', 'n', 'b', 'q', 'k'];
+    document.getElementById('guideList').innerHTML = order.map(t => `
+        <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-amber-50/70 border-2 border-amber-200">
+            <div class="w-12 h-12 shrink-0">${getPieceSVG('w', t)}</div>
+            <div class="min-w-0">
+                <div class="font-jua text-base text-purple-950">${PIECE_INFO[t].title}</div>
+                <p class="text-xs text-slate-700 leading-relaxed">${PIECE_INFO[t].rule}</p>
+            </div>
+        </div>
+    `).join('');
+}
+
+document.getElementById('openGuideBtn').addEventListener('click', () => {
+    renderGuideList();
+    document.getElementById('guideModal').classList.remove('hidden');
+});
+document.getElementById('closeGuideBtn').addEventListener('click', () => {
+    document.getElementById('guideModal').classList.add('hidden');
+});
+
+// --- 이름 & 설정 모달 ---
+document.getElementById('openSetupBtn').addEventListener('click', () => {
+    document.getElementById('whiteNameInput').value = whitePlayerName;
+    document.getElementById('blackNameInput').value = blackPlayerName;
+    document.getElementById('autoFlipCheckbox').checked = autoFlipBoard;
+    document.getElementById('setupModal').classList.remove('hidden');
+});
+document.getElementById('closeSetupBtn').addEventListener('click', () => {
+    document.getElementById('setupModal').classList.add('hidden');
+});
+document.getElementById('saveSetupBtn').addEventListener('click', () => {
+    whitePlayerName = document.getElementById('whiteNameInput').value.trim() || '기쁨이 (햇살 왕국)';
+    blackPlayerName = document.getElementById('blackNameInput').value.trim() || '아빠/엄마 (별빛 왕국)';
+    autoFlipBoard = document.getElementById('autoFlipCheckbox').checked;
+    document.getElementById('toggleFlipText').textContent = autoFlipBoard ? '자동 회전' : '보드 고정';
+    document.getElementById('setupModal').classList.add('hidden');
+    renderAll();
+});
+
+// --- 게임 종료 모달 ---
+function showGameOverModal(emoji, title, desc) {
+    document.getElementById('gameOverEmoji').textContent = emoji;
+    document.getElementById('gameOverTitle').textContent = title;
+    document.getElementById('gameOverDesc').textContent = desc;
+    document.getElementById('gameOverModal').classList.remove('hidden');
+}
+
+document.getElementById('closeGameOverBtn').addEventListener('click', () => {
+    document.getElementById('gameOverModal').classList.add('hidden');
+});
+document.getElementById('playAgainBtn').addEventListener('click', () => {
+    document.getElementById('gameOverModal').classList.add('hidden');
+    initBoardState();
+    renderAll();
+});
+
+// 초기 시작
+initBoardState();
+renderAll();
+</script>
+</body>
+</html>
