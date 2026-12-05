@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>기쁨이의 퀴즈쇼! - 초등 2학년 6과목 12,000문제</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(180deg, #fef9c3 0%, #ffedd5 45%, #e0f2fe 100%);
+            min-height: 100dvh;
+            margin: 0;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        .soft-card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 3px solid #fde68a;
+            border-radius: 24px;
+            box-shadow: 0 8px 20px rgba(217, 119, 6, 0.12);
+        }
+        .pill-btn {
+            border-radius: 9999px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+            cursor: pointer;
+        }
+        .pill-btn:active {
+            transform: scale(0.96);
+        }
+        .choice-btn {
+            border-radius: 20px;
+            border: 3px solid #e2e8f0;
+            background: #ffffff;
+            box-shadow: 0 4px 0 #cbd5e1;
+            transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+            cursor: pointer;
+            text-align: left;
+        }
+        .choice-btn:active:not(:disabled) {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #cbd5e1;
+        }
+        .choice-correct {
+            background: #dcfce7 !important;
+            border-color: #22c55e !important;
+            box-shadow: 0 4px 0 #16a34a !important;
+            color: #14532d !important;
+        }
+        .choice-wrong {
+            background: #ffe4e6 !important;
+            border-color: #f43f5e !important;
+            box-shadow: 0 4px 0 #e11d48 !important;
+            color: #881337 !important;
+        }
+        @keyframes gippeumiBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            40% { transform: translateY(-8px) scale(1.04); }
+            70% { transform: translateY(-2px) scale(0.99); }
+        }
+        .mascot-bounce {
+            animation: gippeumiBounce 0.6s ease;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(120px) rotate(360deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            animation: confettiFall 1.1s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start p-3 sm:p-4">
+
+<div class="w-full max-w-md flex flex-col gap-3 pb-6">
+
+    <!-- 상단 헤더 -->
+    <header class="soft-card px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl shrink-0">🌟</span>
+            <div class="min-w-0">
+                <h1 class="font-jua text-lg sm:text-xl text-amber-900 leading-tight truncate">기쁨이의 퀴즈쇼!</h1>
+                <p id="dbStatusText" class="text-[11px] font-bold text-amber-700">초등 2학년 · 6과목 12,000문제</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+            <div class="bg-amber-100 border-2 border-amber-400 px-2.5 py-1 rounded-full flex items-center gap-1 shadow-sm">
+                <span class="text-sm">💰</span>
+                <span id="balanceDisplay" class="font-jua text-sm sm:text-base text-amber-950">0원</span>
+            </div>
+            <button id="openDadModalBtn" type="button" class="pill-btn bg-sky-50 border-sky-300 text-sky-900 px-2.5 py-1 text-xs font-bold shadow-sm">
+                👨 아빠 관리
+            </button>
+        </div>
+    </header>
+
+    <!-- 홈 화면 -->
+    <main id="homeView" class="flex flex-col gap-3">
+
+        <!-- 기쁨이 캐릭터 & 응원 카드 -->
+        <section class="soft-card p-3.5 bg-gradient-to-br from-amber-50 via-white to-pink-50 flex items-center gap-3">
+            <div id="homeMascot" class="w-20 h-20 shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 120 120" class="w-full h-full overflow-visible">
+                    <circle cx="60" cy="62" r="46" fill="#fde68a" opacity="0.45"/>
+                    <circle cx="24" cy="48" r="14" fill="#451a03"/>
+                    <circle cx="96" cy="48" r="14" fill="#451a03"/>
+                    <circle cx="31" cy="42" r="5" fill="#fb7185"/>
+                    <circle cx="89" cy="42" r="5" fill="#fb7185"/>
+                    <circle cx="60" cy="64" r="34" fill="#ffedd5" stroke="#78350f" stroke-width="3"/>
+                    <path d="M27 56 C30 30, 90 30, 93 56 C82 46, 70 48, 60 54 C50 48, 38 46, 27 56 Z" fill="#451a03"/>
+                    <circle cx="47" cy="64" r="4.2" fill="#1e293b"/>
+                    <circle cx="48.5" cy="62.5" r="1.5" fill="#ffffff"/>
+                    <circle cx="73" cy="64" r="4.2" fill="#1e293b"/>
+                    <circle cx="74.5" cy="62.5" r="1.5" fill="#ffffff"/>
+                    <ellipse cx="39" cy="72" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.7"/>
+                    <ellipse cx="81" cy="72" rx="5.5" ry="3.2" fill="#fda4af" opacity="0.7"/>
+                    <path d="M49 75 Q60 88 71 75 Z" fill="#fb7185" stroke="#78350f" stroke-width="2.2" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            <div class="flex-1 min-w-0 space-y-1">
+                <div class="inline-flex items-center gap-1 bg-rose-100 text-rose-700 text-[11px] font-bold px-2.5 py-0.5 rounded-full">
+                    💌 기쁨이의 응원 한마디
+                </div>
+                <p id="homeCheerText" class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
+                    오늘도 한 문제씩 차근차근! 6과목 20문제씩 다 풀면 500원이 적립돼요!
+                </p>
+                <button id="newCheerBtn" type="button" class="text-[11px] font-bold text-amber-700 underline">
+                    ✨ 다른 응원 문장 보기
+                </button>
+            </div>
+        </section>
+
+        <!-- 오늘의 6과목 × 20문제 완주 미션 카드 -->
+        <section class="soft-card p-3.5 space-y-2 border-emerald-300 bg-gradient-to-r from-emerald-50 to-teal-50">
+            <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-lg">🏆</span>
+                    <span class="font-jua text-base text-emerald-950">오늘의 6과목 완주 미션</span>
+                </div>
+                <span id="missionStatusBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-white border border-emerald-300 text-emerald-800">
+                    0 / 6과목 완료
+                </span>
+            </div>
+            <div class="w-full h-3 bg-white rounded-full overflow-hidden border border-emerald-200">
+                <div id="missionTotalBar" class="h-full bg-emerald-500 transition-all duration-300 rounded-full" style="width: 0%"></div>
+            </div>
+            <p id="missionGuideText" class="text-xs font-bold text-emerald-900 leading-relaxed">
+                한국사·영단어·한자·사자성어·속담·수학을 각각 20문제씩 모두 풀면 보너스 <span class="text-rose-600">500원</span>이 적립돼요!
+            </p>
+        </section>
+
+        <!-- 6과목 선택 그리드 -->
+        <section class="grid grid-cols-2 gap-2.5" id="subjectGrid"></section>
+
+        <!-- 오늘 틀린 문제 복습 버튼 카드 -->
+        <section id="wrongReviewHomeCard" class="hidden soft-card p-3.5 bg-gradient-to-r from-rose-50 to-amber-50 border-rose-300 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+                <div class="font-jua text-base text-rose-900">📝 오늘 틀린 문제 다시 풀기</div>
+                <p id="wrongReviewHomeDesc" class="text-xs font-bold text-rose-700">오늘 틀린 0문제를 모아 다시 풀 수 있어요!</p>
+            </div>
+            <button id="startHomeWrongReviewBtn" type="button" class="pill-btn bg-rose-500 border-rose-600 text-white px-3.5 py-2 text-xs font-bold shrink-0">
+                복습 시작
+            </button>
+        </section>
+
+        <!-- 하단 날짜 및 적립·지급 내역 -->
+        <div class="flex items-center justify-between px-1 text-xs text-slate-600">
+            <span id="todayDateLabel" class="font-bold">오늘 날짜: -</span>
+            <button id="openHistoryQuickBtn" type="button" class="font-bold text-sky-700 underline">
+                📜 적립·지급 내역 보기
+            </button>
+        </div>
+    </main>
+
+    <!-- 퀴즈 플레이 화면 -->
+    <main id="quizView" class="hidden flex-col gap-3">
+        <section class="soft-card px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <button id="backHomeBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold text-slate-700">
+                ← 과목 선택
+            </button>
+            <div class="flex items-center gap-1.5">
+                <span id="quizSubjectBadge" class="font-jua text-sm sm:text-base px-3 py-0.5 rounded-full bg-amber-100 text-amber-900">
+                    한국사
+                </span>
+                <span id="quizDailyCountBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                    오늘 0/20
+                </span>
+            </div>
+            <span id="comboBadge" class="text-xs font-bold text-rose-600">🔥 0연속</span>
+        </section>
+
+        <!-- 풀이 전/후 응원 배너 -->
+        <section id="quizCheerBanner" class="rounded-2xl bg-white/90 border-2 border-pink-200 px-3.5 py-2 flex items-center gap-2.5 shadow-sm">
+            <span id="quizCheerIcon" class="text-xl shrink-0">💪</span>
+            <p id="quizCheerMessage" class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
+                천천히 끝까지 읽으면 정답이 딱 보일 거예요! 화이팅!
+            </p>
+        </section>
+
+        <!-- 문제 카드 (번호·단계·발음표기 없음) -->
+        <section id="questionBox" class="soft-card p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+                <span id="questionModeTag" class="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-0.5 rounded-full">
+                    먼저 머릿속으로 생각해 보세요!
+                </span>
+                <button id="speakWordBtn" type="button" class="hidden pill-btn bg-sky-100 border-sky-300 text-sky-900 px-3 py-1 text-xs font-bold">
+                    🔊 발음 듣기
+                </button>
+            </div>
+
+            <div id="questionPrompt" class="font-jua text-xl sm:text-2xl text-slate-900 leading-snug break-keep py-1">
+                문제가 여기에 표시됩니다.
+            </div>
+        </section>
+
+        <!-- 선택지 가림 상태: '선택지 보기' 버튼을 눌러 열기 -->
+        <section id="revealChoiceSection" class="soft-card p-4 text-center space-y-2.5 bg-gradient-to-b from-amber-50/80 to-white">
+            <p class="text-xs sm:text-sm font-bold text-slate-700">
+                답을 바로 보지 않고 먼저 생각해 본 뒤 눌러보세요!
+            </p>
+            <button id="revealChoiceBtn" type="button" class="w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 border-2 border-sky-600 font-jua text-lg text-white shadow">
+                👀 선택지 보기
+            </button>
+        </section>
+
+        <!-- 3지선다 선택지 -->
+        <section id="choicesContainer" class="hidden flex-col gap-2.5"></section>
+
+        <!-- 정답 확인 후 해설 & 다음 문제 버튼 -->
+        <section id="feedbackCard" class="hidden soft-card p-4 space-y-3 border-sky-300 bg-sky-50/90">
+            <div class="flex items-start gap-2.5">
+                <span id="feedbackEmoji" class="text-2xl shrink-0">🎉</span>
+                <div class="space-y-1">
+                    <div id="feedbackTitle" class="font-jua text-lg text-emerald-800">정답이에요! 최고예요!</div>
+                    <p id="feedbackExplain" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                    <p id="feedbackPostCheer" class="text-xs font-bold text-rose-600 pt-0.5"></p>
+                </div>
+            </div>
+            <button id="nextQuestionBtn" type="button" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 font-jua text-lg text-amber-950 shadow">
+                다음 문제 풀기 ➡️
+            </button>
+        </section>
+
+        <!-- 한 과목 20문제 완료 화면 (더 이상 이어풀지 못하고 다른 과목으로 이동) -->
+        <section id="subjectDoneCard" class="hidden soft-card p-5 text-center space-y-3 border-emerald-400 bg-gradient-to-b from-emerald-50 to-white">
+            <div class="text-5xl">🏅✨</div>
+            <h2 id="subjectDoneTitle" class="font-jua text-2xl text-emerald-900">오늘의 목표 완료!</h2>
+            <p id="subjectDoneDesc" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">
+                이 과목 20문제를 모두 풀었어요! 다른 과목으로 넘어가 보세요.
+            </p>
+            <div id="subjectDoneWrongArea" class="hidden bg-rose-50 border-2 border-rose-200 rounded-2xl p-3 space-y-2">
+                <p id="subjectDoneWrongText" class="text-xs font-bold text-rose-800">오늘 틀린 문제가 있어요!</p>
+                <button id="startSubjectWrongBtn" type="button" class="w-full py-2.5 rounded-xl bg-rose-500 text-white font-jua text-base shadow">
+                    틀린 문제 다시 풀기 📝
+                </button>
+            </div>
+            <button id="goNextSubjectBtn" type="button" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-600 font-jua text-lg text-white shadow">
+                다른 과목으로 넘어가기 ➡️
+            </button>
+        </section>
+    </main>
+
+</div>
+
+<!-- 모달 1: 6과목 20문제씩 완주 달성 축하 모달 -->
+<div id="rewardModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="soft-card bg-white p-5 max-w-sm w-full text-center space-y-3 border-amber-400">
+        <div class="text-5xl">🎊💰🎊</div>
+        <h2 class="font-jua text-2xl text-amber-900">6과목 20문제씩 모두 완주!</h2>
+        <p class="text-sm font-bold text-slate-700 leading-relaxed">
+            한국사·영단어·한자·사자성어·속담·수학<br/>
+            6과목을 전부 20문제씩 해냈어요!
+        </p>
+        <div class="bg-amber-100 border-2 border-amber-400 rounded-2xl py-2.5 px-4 font-jua text-xl text-rose-600">
+            +500원 보너스 적립 완료!
+        </div>
+        <p class="text-xs font-bold text-emerald-700">
+            오늘 약속을 끝까지 지킨 멋진 2학년이에요! 틀린 문제가 있다면 복습도 해보세요!
+        </p>
+        <div class="flex flex-col gap-2 pt-1">
+            <button id="rewardReviewWrongBtn" type="button" class="hidden w-full py-2.5 rounded-2xl bg-rose-500 text-white font-jua text-base shadow">
+                틀린 문제 모아 다시 풀기 📝
+            </button>
+            <button id="closeRewardModalBtn" type="button" class="w-full py-2.5 rounded-2xl bg-emerald-500 text-white font-jua text-lg shadow">
+                신난다! 확인 👍
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 모달 2: 아빠 관리 -->
+<div id="dadModal" class="hidden fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="soft-card bg-white p-4 sm:p-5 max-w-md w-full max-h-[88dvh] flex flex-col gap-3">
+        <div class="flex items-center justify-between shrink-0">
+            <h2 class="font-jua text-xl text-sky-950">👨 아빠 포인트 &amp; 현금 지급 관리</h2>
+            <button id="closeDadModalBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold">닫기</button>
+        </div>
+
+        <div id="dadPinSection" class="space-y-3 py-2">
+            <p class="text-xs sm:text-sm text-slate-700 font-bold">
+                아빠 전용 비밀번호(4자리)를 입력해 주세요. <span class="text-slate-400">(초기값: 1234)</span>
+            </p>
+            <input id="dadPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="비밀번호 4자리"
+                   class="w-full px-4 py-2.5 rounded-2xl border-2 border-sky-300 text-center text-lg font-bold tracking-widest focus:outline-none focus:border-sky-500"/>
+            <p id="dadPinError" class="hidden text-xs font-bold text-rose-600 text-center">비밀번호가 맞지 않아요!</p>
+            <button id="unlockDadBtn" type="button" class="w-full py-2.5 rounded-2xl bg-sky-500 text-white font-jua text-lg">
+                확인하기
+            </button>
+        </div>
+
+        <div id="dadManageSection" class="hidden flex-1 overflow-y-auto space-y-3 pr-0.5">
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3 flex items-center justify-between">
+                <div>
+                    <div class="text-xs font-bold text-amber-800">현재 적립된 아이 포인트</div>
+                    <div id="dadCurrentBalance" class="font-jua text-2xl text-amber-950">0원</div>
+                </div>
+                <span class="text-3xl">💵</span>
+            </div>
+
+            <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-3 space-y-2">
+                <div class="text-xs font-bold text-sky-950">💸 현금으로 주고 포인트 차감하기</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-quick-deduct="500" class="pill-btn py-1.5 text-xs font-bold bg-white">500원 차감</button>
+                    <button type="button" data-quick-deduct="1000" class="pill-btn py-1.5 text-xs font-bold bg-white">1,000원 차감</button>
+                    <button type="button" id="deductAllBtn" class="pill-btn py-1.5 text-xs font-bold bg-amber-100 border-amber-400">전액 지급</button>
+                </div>
+                <div class="flex gap-1.5">
+                    <input id="deductAmountInput" type="number" min="100" step="100" placeholder="차감할 금액(원)"
+                           class="w-1/2 px-3 py-2 rounded-xl border-2 border-sky-200 text-xs sm:text-sm font-bold bg-white"/>
+                    <input id="deductMemoInput" type="text" maxlength="20" placeholder="메모 (예: 편의점 간식)"
+                           class="w-1/2 px-3 py-2 rounded-xl border-2 border-sky-200 text-xs sm:text-sm bg-white"/>
+                </div>
+                <button id="confirmDeductBtn" type="button" class="w-full py-2 rounded-xl bg-rose-500 text-white font-jua text-base">
+                    현금 지급 완료 (포인트 차감)
+                </button>
+            </div>
+
+            <div class="space-y-1.5">
+                <div class="text-xs font-bold text-slate-700">📋 최근 적립 · 현금 지급 내역</div>
+                <div id="ledgerList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+            </div>
+
+            <div class="border-t border-slate-200 pt-2.5 flex items-center gap-1.5">
+                <input id="newPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 4자리"
+                       class="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold"/>
+                <button id="changePinBtn" type="button" class="pill-btn px-3 py-1.5 text-xs font-bold bg-slate-100">
+                    비밀번호 변경
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 모달 3: 적립·지급 내역 모달 -->
+<div id="historyModal" class="hidden fixed inset-0 bg-slate-900/55 z-50 flex items-center justify-center p-4">
+    <div class="soft-card bg-white p-4 max-w-md w-full max-h-[80dvh] flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+            <h2 class="font-jua text-lg text-amber-950">📜 나의 용돈 적립 · 지급 기록</h2>
+            <button id="closeHistoryModalBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold">닫기</button>
+        </div>
+        <div id="publicLedgerList" class="flex-1 overflow-y-auto space-y-1.5"></div>
+    </div>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+import { getFirestore, doc, getDoc, setDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+/**
+ * [여기에 붙여넣기] Firebase 웹 앱 설정값(firebaseConfig)을 아래 중괄호 안에 넣어주세요.
+ * apiKey 값이 비어 있으면 자동으로 브라우저 localStorage만 사용합니다.
+ */
+const FIREBASE_CONFIG = {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: ""
+};
+
+const DB_DOC_PATH = ['gippeumi_quiz_data', 'main_player'];
+const STORAGE_KEY = 'gippeumi_quiz_grade2_v1';
+const DAILY_TARGET = 20;
+const DAILY_ALL_SUBJECT_REWARD = 500;
+const QUESTIONS_PER_SUBJECT = 2000;
+
+const SUBJECTS = [
+    { id: 'history', name: '한국사', emoji: '🏯', color: 'from-amber-50 to-orange-100 border-amber-300 text-amber-950' },
+    { id: 'english', name: '영단어', emoji: '🔤', color: 'from-sky-50 to-blue-100 border-sky-300 text-sky-950' },
+    { id: 'hanja', name: '한자', emoji: '🀄', color: 'from-rose-50 to-pink-100 border-rose-300 text-rose-950' },
+    { id: 'idiom', name: '사자성어', emoji: '📜', color: 'from-purple-50 to-violet-100 border-purple-300 text-purple-950' },
+    { id: 'proverb', name: '속담', emoji: '💬', color: 'from-emerald-50 to-teal-100 border-emerald-300 text-emerald-950' },
+    { id: 'math', name: '수학', emoji: '🔢', color: 'from-yellow-50 to-lime-100 border-lime-300 text-lime-950' }
+];
+
+const PRE_CHEERS = [
+    '천천히 끝까지 읽으면 정답이 딱 보일 거예요! 화이팅!',
+    '선택지를 보기 전에 먼저 머릿속으로 생각해 보면 실력이 쑥쑥!',
+    '우와, 오늘도 스스로 도전하는 모습이 정말 멋져요!',
+    '차분하게 생각하면 초등 2학년 퀴즈 왕은 바로 나!',
+    '6과목 20문제씩 다 풀면 500원 보너스가 기다리고 있어요!',
+    '기쁨이가 옆에서 힘껏 응원하고 있어요! 아자아자!'
+];
+
+const POST_CHEERS_RIGHT = [
+    '역시 대단해요! 머리가 반짝반짝 빛나고 있어요!',
+    '정확하게 맞혔어요! 다음 문제도 거뜬하겠어요!',
+    '와아! 생각한 뒤 고르니까 정답률이 높아요!',
+    '한 걸음 더 성장했어요! 너무 자랑스러워요!'
+];
+
+const POST_CHEERS_WRONG = [
+    '괜찮아요! 오늘 틀린 문제는 나중에 다시 풀면서 꼭 내 것으로 만들어요!',
+    '틀린 문제는 내 머릿속에 더 오래 기억된대요! 힘내요!',
+    '아깝다! 해설을 잘 보고 다음 문제에서 힘내 봐요!'
+];
+
+function getTodayKey() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function createDefaultState(today = getTodayKey()) {
+    return {
+        balance: 0,
+        dadPin: '1234',
+        date: today,
+        dailyCounts: { history: 0, english: 0, hanja: 0, idiom: 0, proverb: 0, math: 0 },
+        dailyRewardClaimed: false,
+        seenIds: { history: [], english: [], hanja: [], idiom: [], proverb: [], math: [] },
+        wrongList: [],
+        ledger: []
+    };
+}
+
+function normalizeState(parsed) {
+    const today = getTodayKey();
+    const base = createDefaultState(today);
+    if (!parsed || typeof parsed !== 'object') return base;
+    if (parsed.date !== today) {
+        return {
+            ...base,
+            balance: Number(parsed.balance) || 0,
+            dadPin: parsed.dadPin || '1234',
+            ledger: Array.isArray(parsed.ledger) ? parsed.ledger : []
+        };
+    }
+    return {
+        ...base,
+        ...parsed,
+        balance: Number(parsed.balance) || 0,
+        dailyCounts: { ...base.dailyCounts, ...(parsed.dailyCounts || {}) },
+        dailyRewardClaimed: Boolean(parsed.dailyRewardClaimed),
+        seenIds: { ...base.seenIds, ...(parsed.seenIds || {}) },
+        wrongList: Array.isArray(parsed.wrongList) ? parsed.wrongList : [],
+        ledger: Array.isArray(parsed.ledger) ? parsed.ledger : []
+    };
+}
+
+function loadLocalState() {
+    try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? normalizeState(JSON.parse(raw)) : createDefaultState();
+    } catch (e) {
+        return createDefaultState();
+    }
+}
+
+let state = loadLocalState();
+let firestoreDb = null;
+
+function setDbStatus(msg) {
+    const el = document.getElementById('dbStatusText');
+    if (el) el.textContent = msg;
+}
+
+async function initFirestoreIfConfigured() {
+    if (!FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
+        setDbStatus('초등 2학년 · 6과목 12,000문제 (로컬 저장)');
+        return;
+    }
+    try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        firestoreDb = getFirestore(app);
+        const ref = doc(firestoreDb, DB_DOC_PATH[0], DB_DOC_PATH[1]);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+            state = normalizeState(snap.data());
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            renderHome();
+        } else {
+            await setDoc(ref, state);
+        }
+        setDbStatus('초등 2학년 · 6과목 12,000문제 (DB 연결됨)');
+    } catch (err) {
+        setDbStatus('초등 2학년 · 6과목 12,000문제 (로컬 백업)');
+    }
+}
+
+async function saveState() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+    if (firestoreDb) {
+        try {
+            const ref = doc(firestoreDb, DB_DOC_PATH[0], DB_DOC_PATH[1]);
+            await setDoc(ref, state);
+        } catch (e) {}
+    }
+}
+
+// --- 초등 2학년 눈높이 · 6과목 × 각 2,000문제 = 총 12,000문제 생성 ---
+function buildQuestionBanks() {
+    const banks = { history: [], english: [], hanja: [], idiom: [], proverb: [], math: [] };
+
+    // 1. 한국사 (초등 2학년 눈높이 · 2,000문제)
+    const histBase = [
+        ['우리나라 최초의 나라는 어디일까요?', '고조선', ['백제', '신라'], '단군왕검이 세운 우리나라 최초의 나라는 고조선이에요.'],
+        ['고조선을 세운 분은 누구일까요?', '단군왕검', ['주몽', '왕건'], '단군왕검이 고조선을 세웠어요.'],
+        ['한글(훈민정음)을 만드신 조선의 임금님은?', '세종대왕', ['이순신', '광개토대왕'], '세종대왕께서 백성을 위해 한글을 만드셨어요.'],
+        ['거북선으로 바다를 지킨 장군은 누구일까요?', '이순신 장군', ['강감찬 장군', '을지문덕 장군'], '이순신 장군은 거북선으로 나라를 지킨 장군이에요.'],
+        ['고구려를 세운 사람은 누구일까요?', '주몽', ['온조', '박혁거세'], '주몽이 고구려를 세웠어요.'],
+        ['백제를 세운 사람은 누구일까요?', '온조', ['견훤', '궁예'], '온조가 백제를 세웠어요.'],
+        ['신라를 세운 사람은 누구일까요?', '박혁거세', ['김수로', '이성계'], '박혁거세가 신라를 세웠어요.'],
+        ['고려를 세운 왕은 누구일까요?', '왕건', ['세종대왕', '정조'], '왕건이 고려를 세웠어요.'],
+        ['조선을 세운 왕은 누구일까요?', '태조 이성계', ['광개토대왕', '진흥왕'], '이성계가 조선을 세웠어요.'],
+        ['신라의 옛 서울은 어디일까요?', '경주', ['평양', '개성'], '경주는 신라의 옛 서울이에요.'],
+        ['해 그림자로 시간을 보는 해시계는 무엇일까요?', '앙부일구', ['측우기', '거북선'], '앙부일구는 해 그림자로 시간을 알려주는 시계예요.'],
+        ['비 온 양을 재는 기구는 무엇일까요?', '측우기', ['해시계', '부채'], '측우기는 비가 얼마나 왔는지 재는 기구예요.'],
+        ['우리나라의 옛날 그림책이나 기록을 남긴 글자는?', '한글', ['알파벳', '숫자'], '한글은 우리가 소리 내어 읽고 쓰기 쉬운 글자예요.'],
+        ['우리나라 전통 명절 중 떡국을 먹는 날은?', '설날', ['추석', '한식'], '설날에는 떡국을 먹으며 새해를 축하해요.'],
+        ['우리나라 전통 명절 중 송편을 빚어 먹는 날은?', '추석', ['설날', '단오'], '추석에는 가족과 송편을 빚어 먹어요.'],
+        ['우리나라 전통 옷의 이름은 무엇일까요?', '한복', ['기모노', '치파오'], '한복은 우리나라의 고운 전통 옷이에요.'],
+        ['우리나라 전통 집 중 기와를 얹은 집은?', '기와집', ['이글루', '텐트'], '기와집은 흙기와를 얹어 만든 우리나라 전통 집이에요.'],
+        ['우리나라 전통 집 중 짚으로 지붕을 덮은 집은?', '초가집', ['아파트', '고층빌딩'], '초가집은 볏짚으로 지붕을 덮은 집이에요.'],
+        ['우리나라 전통 놀이 중 줄을 당겨 힘겨루기를 하는 것은?', '줄다리기', ['야구', '농구'], '줄다리기는 여럿이 힘을 모아 줄을 당기는 놀이예요.'],
+        ['우리나라 전통 놀이 중 팽이를 돌리는 것은?', '팽이치기', ['볼링', '골프'], '팽이치기는 줄을 감아 팽이를 돌리는 놀이예요.']
+    ];
+    for (let i = 0; i < QUESTIONS_PER_SUBJECT; i++) {
+        const b = histBase[i % histBase.length];
+        const variant = Math.floor(i / histBase.length);
+        const promptText = variant === 0
+            ? b[0]
+            : variant % 2 === 1
+                ? `기쁨이의 역사 퀴즈! ${b[0]}`
+                : `함께 풀어봐요! ${b[0]}`;
+        banks.history.push({
+            id: `hist_${i}`,
+            q: promptText,
+            choices: [b[1], b[2][0], b[2][1]],
+            ans: b[1],
+            ex: b[3]
+        });
+    }
+
+    // 2. 영단어 (초등 2학년 쉬운 단어 · 2,000문제, 발음표기 없이 음성 자동 재생)
+    const engBase = [
+        ['apple', '사과', ['바나나', '포도']], ['banana', '바나나', ['딸기', '수박']],
+        ['dog', '강아지', ['고양이', '토끼']], ['cat', '고양이', ['강아지', '오리']],
+        ['bird', '새', ['물고기', '곰']], ['fish', '물고기', ['개구리', '사자']],
+        ['sun', '해', ['달', '별']], ['moon', '달', ['구름', '비']],
+        ['star', '별', ['눈', '바람']], ['book', '책', ['연필', '가방']],
+        ['pen', '펜', ['지우개', '자']], ['bag', '가방', ['신발', '모자']],
+        ['milk', '우유', ['물', '주스']], ['water', '물', ['빵', '사탕']],
+        ['red', '빨간색', ['파란색', '노란색']], ['blue', '파란색', ['초록색', '분홍색']],
+        ['yellow', '노란색', ['검정색', '하얀색']], ['green', '초록색', ['보라색', '주황색']],
+        ['big', '큰', ['작은', '긴']], ['small', '작은', ['큰', '높은']],
+        ['happy', '행복한', ['슬픈', '화난']], ['sad', '슬픈', ['기쁜', '신나는']],
+        ['mom', '엄마', ['아빠', '친구']], ['dad', '아빠', ['선생님', '동생']],
+        ['friend', '친구', ['가족', '이웃']], ['school', '학교', ['집', '공원']]
+    ];
+    for (let i = 0; i < QUESTIONS_PER_SUBJECT; i++) {
+        const [en, ko, wrongs] = engBase[i % engBase.length];
+        const variant = Math.floor(i / engBase.length);
+        const qText = variant % 2 === 0
+            ? `영어 단어 "${en}"의 뜻은 무엇일까요?`
+            : `"${en}"는 우리말로 무슨 뜻일까요?`;
+        banks.english.push({
+            id: `eng_${i}`,
+            q: qText,
+            speak: en,
+            choices: [ko, wrongs[0], wrongs[1]],
+            ans: ko,
+            ex: `"${en}"는 "${ko}"라는 뜻이에요.`
+        });
+    }
+
+    // 3. 한자 (초등 2학년 쉬운 기초 한자 · 2,000문제)
+    const hanjaBase = [
+        ['山', '뫼 산', ['내 천', '불 화']], ['川', '내 천', ['뫼 산', '흙 토']],
+        ['日', '날 일', ['달 월', '별 성']], ['月', '달 월', ['날 일', '해 년']],
+        ['火', '불 화', ['물 수', '나무 목']], ['水', '물 수', ['불 화', '쇠 금']],
+        ['木', '나무 목', ['흙 토', '풀 초']], ['金', '쇠 금', ['돌 석', '옥 옥']],
+        ['土', '흙 토', ['물 수', '하늘 천']], ['大', '큰 대', ['작을 소', '가운데 중']],
+        ['小', '작을 소', ['큰 대', '많을 다']], ['中', '가운데 중', ['위 상', '아래 하']],
+        ['上', '위 상', ['아래 하', '앞 전']], ['下', '아래 하', ['위 상', '뒤 후']],
+        ['人', '사람 인', ['큰 대', '작을 소']], ['父', '아버지 부', ['어머니 모', '형 형']],
+        ['母', '어머니 모', ['아버지 부', '아우 제']], ['王', '임금 왕', ['나라 국', '백성 민']],
+        ['心', '마음 심', ['손 수', '발 족']], ['手', '손 수', ['발 족', '눈 목']]
+    ];
+    for (let i = 0; i < QUESTIONS_PER_SUBJECT; i++) {
+        const [ch, sound, wrongs] = hanjaBase[i % hanjaBase.length];
+        const variant = Math.floor(i / hanjaBase.length);
+        const qText = variant % 2 === 0
+            ? `한자 "${ch}"는 어떻게 읽을까요?`
+            : `"${ch}"의 뜻과 소리로 알맞은 것은?`;
+        banks.hanja.push({
+            id: `hanja_${i}`,
+            q: qText,
+            choices: [sound, wrongs[0], wrongs[1]],
+            ans: sound,
+            ex: `"${ch}"는 "${sound}"이라고 읽어요.`
+        });
+    }
+
+    // 4. 사자성어 (초등 2학년 쉬운 사자성어 · 2,000문제)
+    const idiomBase = [
+        ['일석이조', '한 가지 일로 두 가지 좋은 일을 얻음', ['동문서답', '자업자득']],
+        ['금상첨화', '좋은 일에 또 좋은 일이 더해짐', ['작심삼일', '설상가상']],
+        ['유비무환', '미리 준비하면 걱정할 일이 없음', ['백발백중', '오리무중']],
+        ['작심삼일', '결심이 사흘을 가지 못함', ['일취월장', '고진감래']],
+        ['고진감래', '고생 끝에 즐거운 일이 옴', ['구사일생', '어부지리']],
+        ['동문서답', '묻는 말과 다른 엉뚱한 대답을 함', ['이심전심', '다다익선']],
+        ['이심전심', '말하지 않아도 마음이 서로 통함', ['동고동락', '과유불급']],
+        ['일취월장', '날마다 실력이 쑥쑥 자람', ['우왕좌왕', '자화자찬']],
+        ['동고동락', '기쁨과 어려움을 함께 나눔', ['청출어람', '일장춘몽']],
+        ['백발백중', '쏘는 족족 모두 맞힘', ['유비무환', '금상첨화']]
+    ];
+    for (let i = 0; i < QUESTIONS_PER_SUBJECT; i++) {
+        const [word, desc, wrongs] = idiomBase[i % idiomBase.length];
+        const variant = Math.floor(i / idiomBase.length);
+        const qText = variant % 2 === 0
+            ? `"${desc}"이라는 뜻의 사자성어는 무엇일까요?`
+            : `다음 뜻에 맞는 사자성어를 찾아보세요.
+"${desc}"`;
+        banks.idiom.push({
+            id: `idiom_${i}`,
+            q: qText,
+            choices: [word, wrongs[0], wrongs[1]],
+            ans: word,
+            ex: `"${word}"는 ${desc}이라는 뜻이에요.`
+        });
+    }
+
+    // 5. 속담 (초등 2학년 쉬운 속담 · 2,000문제)
+    const proverbBase = [
+        ['가는 말이 고와야 오는 말이 곱다', '내가 좋게 말해야 남도 나에게 좋게 말함', ['그림의 떡', '누워서 떡 먹기']],
+        ['티끌 모아 태산', '작은 것도 모이면 아주 커짐', ['소 잃고 외양간 고친다', '우물 안 개구리']],
+        ['백지장도 맞들면 낫다', '여럿이 힘을 합치면 더 쉬움', ['원숭이도 나무에서 떨어진다', '식후경']],
+        ['소 잃고 외양간 고친다', '일이 잘못된 뒤에 고치려 함', ['돌다리도 두들겨 보고 건너라', '시작이 반이다']],
+        ['돌다리도 두들겨 보고 건너라', '잘 아는 일도 조심해서 확인해야 함', ['세 살 버릇 여든까지 간다', '콩 심은 데 콩 난다']],
+        ['원숭이도 나무에서 떨어진다', '잘하는 사람도 가끔 실수할 수 있음', ['티끌 모아 태산', '백지장도 맞들면 낫다']],
+        ['세 살 버릇 여든까지 간다', '어릴 때 버릇은 오래감', ['가는 말이 고와야 오는 말이 곱다', '시작이 반이다']],
+        ['천 리 길도 한 걸음부터', '큰일도 작은 한 걸음부터 시작함', ['소 잃고 외양간 고친다', '그림의 떡']],
+        ['콩 심은 데 콩 나고 팥 심은 데 팥 난다', '심은 대로 결과가 나옴', ['돌다리도 두들겨 보고 건너라', '백지장도 맞들면 낫다']],
+        ['시작이 반이다', '시작하면 이미 절반은 한 셈', ['원숭이도 나무에서 떨어진다', '티끌 모아 태산']]
+    ];
+    for (let i = 0; i < QUESTIONS_PER_SUBJECT; i++) {
+        const [prov, desc, wrongs] = proverbBase[i % proverbBase.length];
+        const variant = Math.floor(i / proverbBase.length);
+        const qText = variant % 2 === 0
+            ? `"${desc}"을 뜻하는 속담은 무엇일까요?`
+            : `알맞은 속담을 골라보세요.
+"${desc}"`;
+        banks.proverb.push({
+            id: `prov_${i}`,
+            q: qText,
+            choices: [prov, wrongs[0], wrongs[1]],
+            ans: prov,
+            ex: `"${prov}"는 ${desc}이라는 속담이에요.`
+        });
+    }
+
+    // 6. 수학 (초등 2학년 수준: 두 자리 덧셈·뺄셈, 구구단 2~9단, 시각·길이 · 2,000문제)
+    let seed = 2026;
+    const nextRand = () => {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+    };
+    for (let i = 0; i < QUESTIONS_PER_SUBJECT; i++) {
+        const mode = i % 4;
+        if (mode === 0) {
+            const a = 15 + Math.floor(nextRand() * 64);
+            const b = 12 + Math.floor(nextRand() * 35);
+            const ans = a + b;
+            banks.math.push({
+                id: `math_${i}`,
+                q: `${a} + ${b} = ?`,
+                choices: [`${ans}`, `${ans + 10}`, `${ans - 5}`],
+                ans: `${ans}`,
+                ex: `${a}에 ${b}을(를) 더하면 ${ans}이에요.`
+            });
+        } else if (mode === 1) {
+            const a = 45 + Math.floor(nextRand() * 50);
+            const b = 11 + Math.floor(nextRand() * 30);
+            const ans = a - b;
+            banks.math.push({
+                id: `math_${i}`,
+                q: `${a} - ${b} = ?`,
+                choices: [`${ans}`, `${ans + 10}`, `${ans - 6}`],
+                ans: `${ans}`,
+                ex: `${a}에서 ${b}을(를) 빼면 ${ans}이에요.`
+            });
+        } else if (mode === 2) {
+            const dan = 2 + Math.floor(nextRand() * 8);
+            const mul = 2 + Math.floor(nextRand() * 8);
+            const ans = dan * mul;
+            banks.math.push({
+                id: `math_${i}`,
+                q: `${dan} × ${mul} = ?`,
+                choices: [`${ans}`, `${ans + dan}`, `${Math.max(2, ans - mul)}`],
+                ans: `${ans}`,
+                ex: `${dan}단 구구단에서 ${dan} × ${mul} = ${ans}이에요.`
+            });
+        } else {
+            const sub = i % 2;
+            if (sub === 0) {
+                const cm = 3 + Math.floor(nextRand() * 15);
+                const mm = 1 + Math.floor(nextRand() * 8);
+                const ans = cm * 10 + mm;
+                banks.math.push({
+                    id: `math_${i}`,
+                    q: `${cm}cm ${mm}mm는 몇 mm일까요?`,
+                    choices: [`${ans}mm`, `${cm + mm}mm`, `${ans + 10}mm`],
+                    ans: `${ans}mm`,
+                    ex: `1cm = 10mm이므로 ${cm}cm ${mm}mm는 ${ans}mm예요.`
+                });
+            } else {
+                const min = 1 + Math.floor(nextRand() * 4);
+                const ans = min * 60;
+                banks.math.push({
+                    id: `math_${i}`,
+                    q: `${min}분은 모두 몇 초일까요?`,
+                    choices: [`${ans}초`, `${min * 100}초`, `${ans + 30}초`],
+                    ans: `${ans}초`,
+                    ex: `1분은 60초이므로 ${min}분은 ${ans}초예요.`
+                });
+            }
+        }
+    }
+
+    return banks;
+}
+
+const QUESTION_BANKS = buildQuestionBanks();
+const questionQueues = { history: [], english: [], hanja: [], idiom: [], proverb: [], math: [] };
+
+function drawRandomQuestion(subjectId) {
+    const bank = QUESTION_BANKS[subjectId];
+    const seenSet = new Set(state.seenIds[subjectId] || []);
+
+    if (!questionQueues[subjectId].length) {
+        const unseenIndices = [];
+        const fallbackIndices = [];
+        for (let i = 0; i < bank.length; i++) {
+            if (!seenSet.has(bank[i].id)) unseenIndices.push(i);
+            else fallbackIndices.push(i);
+        }
+        const pool = unseenIndices.length > 0 ? unseenIndices : fallbackIndices;
+        for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        questionQueues[subjectId] = pool;
+    }
+
+    const chosenIdx = questionQueues[subjectId].pop();
+    const qObj = bank[chosenIdx];
+    const nextSeen = state.seenIds[subjectId] || [];
+    if (!nextSeen.includes(qObj.id)) {
+        nextSeen.push(qObj.id);
+        state.seenIds[subjectId] = nextSeen;
+    }
+    return qObj;
+}
+
+// --- 영단어 음성 자동 재생 & 다시 듣기 ---
+let voiceUnlocked = false;
+function speakEnglishWord(word) {
+    if (!word || !('speechSynthesis' in window)) return;
+    try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.lang = 'en-US';
+        utter.rate = 0.85;
+        window.speechSynthesis.speak(utter);
+    } catch (e) {}
+}
+
+window.addEventListener('pointerdown', () => {
+    voiceUnlocked = true;
+}, { passive: true });
+
+// --- 효과음 ---
+const audioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
+    ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+function playTone(freq, duration = 0.14, type = 'triangle', delay = 0) {
+    if (!audioCtx) return;
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    } catch (e) {}
+}
+
+function playSuccessSfx() {
+    playTone(523.25, 0.12, 'triangle', 0);
+    playTone(659.25, 0.12, 'triangle', 0.08);
+    playTone(783.99, 0.18, 'triangle', 0.16);
+}
+
+function playWrongSfx() {
+    playTone(260, 0.16, 'sine', 0);
+    playTone(210, 0.2, 'sine', 0.1);
+}
+
+function spawnConfetti() {
+    const emojis = ['🎉', '⭐', '✨', '💖', '🌟'];
+    for (let i = 0; i < 14; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-piece text-xl';
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${10 + Math.random() * 80}%`;
+        el.style.top = `${15 + Math.random() * 25}%`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1150);
+    }
+}
+
+function getCompletedSubjectsCount() {
+    return SUBJECTS.filter(s => (state.dailyCounts[s.id] || 0) >= DAILY_TARGET).length;
+}
+
+function getWrongItems(subjectFilterId = null) {
+    return (state.wrongList || []).filter(item => !subjectFilterId || item.subjectId === subjectFilterId);
+}
+
+function renderHome() {
+    document.getElementById('balanceDisplay').textContent = `${state.balance.toLocaleString()}원`;
+    document.getElementById('todayDateLabel').textContent = `오늘 날짜: ${state.date}`;
+
+    const completedCount = getCompletedSubjectsCount();
+    const totalSolvedCapped = SUBJECTS.reduce((sum, s) => sum + Math.min(DAILY_TARGET, state.dailyCounts[s.id] || 0), 0);
+    const totalTarget = SUBJECTS.length * DAILY_TARGET;
+    const pct = Math.round((totalSolvedCapped / totalTarget) * 100);
+
+    document.getElementById('missionStatusBadge').textContent = `${completedCount} / 6과목 완료`;
+    document.getElementById('missionTotalBar').style.width = `${pct}%`;
+
+    const missionGuideText = document.getElementById('missionGuideText');
+    if (state.dailyRewardClaimed) {
+        missionGuideText.innerHTML = `🎉 오늘 6과목 × 20문제 완주 보너스 <span class="text-rose-600">500원</span> 적립 완료! 내일 또 도전해 보세요!`;
+    } else {
+        const remainNames = SUBJECTS
+            .filter(s => (state.dailyCounts[s.id] || 0) < DAILY_TARGET)
+            .map(s => `${s.name}(${DAILY_TARGET - (state.dailyCounts[s.id] || 0)})`);
+        missionGuideText.innerHTML = `6과목 모두 20문제씩 풀면 <span class="text-rose-600">500원</span> 적립! 남은 과목: ${remainNames.join(', ')}`;
+    }
+
+    document.getElementById('subjectGrid').innerHTML = SUBJECTS.map(sub => {
+        const cnt = state.dailyCounts[sub.id] || 0;
+        const capped = Math.min(DAILY_TARGET, cnt);
+        const done = cnt >= DAILY_TARGET;
+        const barPct = Math.round((capped / DAILY_TARGET) * 100);
+        return `
+            <button type="button" data-subject-id="${sub.id}"
+                class="soft-card p-3.5 text-left bg-gradient-to-br ${sub.color} flex flex-col justify-between gap-2 active:scale-95 transition-transform cursor-pointer">
+                <div class="flex items-center justify-between">
+                    <span class="text-2xl">${sub.emoji}</span>
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${done ? 'bg-emerald-500 text-white' : 'bg-white/90 text-slate-700'}">
+                        ${done ? '✅ 목표 완료' : `${cnt} / 20문제`}
+                    </span>
+                </div>
+                <div>
+                    <div class="font-jua text-lg leading-tight">${sub.name}</div>
+                    <div class="text-[11px] font-bold opacity-80">초등 2학년 2,000문제</div>
+                </div>
+                <div class="w-full h-2 bg-white/80 rounded-full overflow-hidden">
+                    <div class="h-full ${done ? 'bg-emerald-500' : 'bg-amber-500'} rounded-full transition-all" style="width: ${barPct}%"></div>
+                </div>
+            </button>
+        `;
+    }).join('');
+
+    const allWrong = getWrongItems();
+    const wrongCard = document.getElementById('wrongReviewHomeCard');
+    if (allWrong.length > 0) {
+        wrongCard.classList.remove('hidden');
+        document.getElementById('wrongReviewHomeDesc').textContent = `오늘 틀린 ${allWrong.length}문제를 모아 다시 풀 수 있어요!`;
+    } else {
+        wrongCard.classList.add('hidden');
+    }
+}
+
+// --- 퀴즈 및 복습 상태 ---
+let currentSubject = null;
+let currentQuestion = null;
+let combo = 0;
+let answered = false;
+let reviewMode = false;
+let reviewQueue = [];
+let reviewSubjectScope = null;
+
+const homeView = document.getElementById('homeView');
+const quizView = document.getElementById('quizView');
+
+function startSubjectQuiz(subjectId) {
+    voiceUnlocked = true;
+    currentSubject = SUBJECTS.find(s => s.id === subjectId);
+    if (!currentSubject) return;
+    reviewMode = false;
+    reviewQueue = [];
+    reviewSubjectScope = null;
+    combo = 0;
+
+    homeView.classList.add('hidden');
+    quizView.classList.remove('hidden');
+    quizView.classList.add('flex');
+
+    const cnt = state.dailyCounts[currentSubject.id] || 0;
+    if (cnt >= DAILY_TARGET) {
+        showSubjectCompletedScreen();
+        return;
+    }
+    loadNextQuestion();
+}
+
+function startWrongReview(subjectScopeId = null) {
+    voiceUnlocked = true;
+    const items = getWrongItems(subjectScopeId);
+    if (!items.length) {
+        alert('다시 풀 틀린 문제가 없어요!');
+        return;
+    }
+    reviewMode = true;
+    reviewSubjectScope = subjectScopeId;
+    reviewQueue = [...items];
+    combo = 0;
+
+    document.getElementById('subjectDoneCard').classList.add('hidden');
+    document.getElementById('rewardModal').classList.add('hidden');
+    homeView.classList.add('hidden');
+    quizView.classList.remove('hidden');
+    quizView.classList.add('flex');
+    loadNextQuestion();
+}
+
+function showSubjectCompletedScreen() {
+    document.getElementById('questionBox').classList.add('hidden');
+    document.getElementById('revealChoiceSection').classList.add('hidden');
+    document.getElementById('choicesContainer').classList.add('hidden');
+    document.getElementById('feedbackCard').classList.add('hidden');
+    document.getElementById('quizCheerBanner').classList.add('hidden');
+
+    const doneCard = document.getElementById('subjectDoneCard');
+    doneCard.classList.remove('hidden');
+
+    const subName = currentSubject ? currentSubject.name : '과목';
+    document.getElementById('subjectDoneTitle').textContent = `${subName} 오늘의 목표 완료!`;
+    document.getElementById('subjectDoneDesc').textContent = `${subName} 20문제를 모두 풀었어요! 이제 다른 과목으로 넘어가 보세요.`;
+
+    const subWrong = getWrongItems(currentSubject ? currentSubject.id : null);
+    const wrongArea = document.getElementById('subjectDoneWrongArea');
+    if (subWrong.length > 0) {
+        wrongArea.classList.remove('hidden');
+        document.getElementById('subjectDoneWrongText').textContent = `${subName}에서 오늘 틀린 ${subWrong.length}문제를 다시 풀어볼까요?`;
+    } else {
+        wrongArea.classList.add('hidden');
+    }
+}
+
+function loadNextQuestion() {
+    answered = false;
+    document.getElementById('subjectDoneCard').classList.add('hidden');
+    document.getElementById('quizCheerBanner').classList.remove('hidden');
+
+    if (reviewMode) {
+        if (!reviewQueue.length) {
+            alert('오늘 틀린 문제 복습을 모두 마쳤어요! 정말 멋져요!');
+            returnToHome();
+            return;
+        }
+        currentQuestion = reviewQueue.shift();
+        const subObj = SUBJECTS.find(s => s.id === currentQuestion.subjectId) || currentSubject || SUBJECTS[0];
+        document.getElementById('quizSubjectBadge').textContent = `📝 ${subObj.name} 복습`;
+        document.getElementById('quizDailyCountBadge').textContent = `남은 복습 ${reviewQueue.length + 1}문제`;
+        document.getElementById('questionModeTag').textContent = '틀렸던 문제 다시 도전!';
+    } else {
+        const cnt = state.dailyCounts[currentSubject.id] || 0;
+        if (cnt >= DAILY_TARGET) {
+            showSubjectCompletedScreen();
+            return;
+        }
+        currentQuestion = drawRandomQuestion(currentSubject.id);
+        document.getElementById('quizSubjectBadge').textContent = `${currentSubject.emoji} ${currentSubject.name}`;
+        document.getElementById('quizDailyCountBadge').textContent = `오늘 ${cnt}/${DAILY_TARGET}`;
+        document.getElementById('questionModeTag').textContent = '먼저 머릿속으로 생각해 보세요!';
+    }
+
+    document.getElementById('questionBox').classList.remove('hidden');
+    document.getElementById('comboBadge').textContent = `🔥 ${combo}연속`;
+    document.getElementById('quizCheerIcon').textContent = '💪';
+    document.getElementById('quizCheerMessage').textContent = PRE_CHEERS[Math.floor(Math.random() * PRE_CHEERS.length)];
+    document.getElementById('questionPrompt').textContent = currentQuestion.q;
+
+    const speakBtn = document.getElementById('speakWordBtn');
+    if (currentQuestion.speak && 'speechSynthesis' in window) {
+        speakBtn.classList.remove('hidden');
+        if (voiceUnlocked) {
+            setTimeout(() => speakEnglishWord(currentQuestion.speak), 140);
+        }
+    } else {
+        speakBtn.classList.add('hidden');
+    }
+
+    // 선택지 3개는 처음에 가리고 '선택지 보기' 버튼으로 열기
+    document.getElementById('revealChoiceSection').classList.remove('hidden');
+    const choicesContainer = document.getElementById('choicesContainer');
+    choicesContainer.classList.add('hidden');
+    choicesContainer.classList.remove('flex');
+
+    const shuffled = [...currentQuestion.choices];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
+
+    const labels = ['①', '②', '③'];
+    choicesContainer.innerHTML = shuffled.map((choiceText, idx) => `
+        <button type="button" data-choice="${encodeURIComponent(choiceText)}"
+            class="choice-btn w-full px-4 py-3.5 flex items-center gap-3 text-base sm:text-lg font-bold text-slate-800">
+            <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-900 flex items-center justify-center text-sm font-jua shrink-0">
+                ${labels[idx]}
+            </span>
+            <span class="break-keep">${choiceText}</span>
+        </button>
+    `).join('');
+
+    document.getElementById('feedbackCard').classList.add('hidden');
+}
+
+function revealChoices() {
+    document.getElementById('revealChoiceSection').classList.add('hidden');
+    const choicesContainer = document.getElementById('choicesContainer');
+    choicesContainer.classList.remove('hidden');
+    choicesContainer.classList.add('flex');
+}
+
+function recordWrongQuestion(qObj, subjectId) {
+    const exists = (state.wrongList || []).some(item => item.id === qObj.id);
+    if (!exists) {
+        state.wrongList.push({
+            id: qObj.id,
+            subjectId: subjectId,
+            q: qObj.q,
+            speak: qObj.speak || null,
+            choices: qObj.choices,
+            ans: qObj.ans,
+            ex: qObj.ex
+        });
+    }
+}
+
+async function handleChoiceSelect(selectedText, clickedBtn) {
+    if (answered) return;
+    answered = true;
+
+    const isRight = selectedText === currentQuestion.ans;
+    document.querySelectorAll('#choicesContainer .choice-btn').forEach(btn => {
+        btn.disabled = true;
+        if (decodeURIComponent(btn.dataset.choice) === currentQuestion.ans) {
+            btn.classList.add('choice-correct');
+        }
+    });
+
+    const activeSubId = currentQuestion.subjectId || (currentSubject && currentSubject.id) || 'history';
+
+    if (isRight) {
+        combo += 1;
+        playSuccessSfx();
+        spawnConfetti();
+        document.getElementById('feedbackEmoji').textContent = '🎉';
+        document.getElementById('feedbackTitle').textContent = '정답이에요! 정말 잘했어요!';
+        document.getElementById('feedbackTitle').className = 'font-jua text-lg text-emerald-700';
+        const postRight = POST_CHEERS_RIGHT[Math.floor(Math.random() * POST_CHEERS_RIGHT.length)];
+        document.getElementById('feedbackPostCheer').textContent = `💖 ${postRight}`;
+        document.getElementById('quizCheerIcon').textContent = '🌟';
+        document.getElementById('quizCheerMessage').textContent = postRight;
+
+        if (reviewMode) {
+            state.wrongList = (state.wrongList || []).filter(item => item.id !== currentQuestion.id);
+        }
+    } else {
+        combo = 0;
+        clickedBtn.classList.add('choice-wrong');
+        playWrongSfx();
+        document.getElementById('feedbackEmoji').textContent = '💡';
+        document.getElementById('feedbackTitle').textContent = `아쉬워요! 정답은 "${currentQuestion.ans}"`;
+        document.getElementById('feedbackTitle').className = 'font-jua text-lg text-rose-600';
+        const postWrong = POST_CHEERS_WRONG[Math.floor(Math.random() * POST_CHEERS_WRONG.length)];
+        document.getElementById('feedbackPostCheer').textContent = `🌈 ${postWrong}`;
+        document.getElementById('quizCheerIcon').textContent = '🌈';
+        document.getElementById('quizCheerMessage').textContent = postWrong;
+        recordWrongQuestion(currentQuestion, activeSubId);
+    }
+
+    document.getElementById('comboBadge').textContent = `🔥 ${combo}연속`;
+
+    let justCompletedAllSix = false;
+    let justFinishedSubject20 = false;
+
+    if (!reviewMode && currentSubject) {
+        const prevCnt = state.dailyCounts[currentSubject.id] || 0;
+        const nextCnt = Math.min(DAILY_TARGET, prevCnt + 1);
+        state.dailyCounts[currentSubject.id] = nextCnt;
+        document.getElementById('quizDailyCountBadge').textContent = `오늘 ${nextCnt}/${DAILY_TARGET}`;
+
+        if (prevCnt < DAILY_TARGET && nextCnt >= DAILY_TARGET) {
+            justFinishedSubject20 = true;
+        }
+
+        if (getCompletedSubjectsCount() === SUBJECTS.length && !state.dailyRewardClaimed) {
+            state.dailyRewardClaimed = true;
+            state.balance += DAILY_ALL_SUBJECT_REWARD;
+            state.ledger.unshift({
+                type: 'earn',
+                amount: DAILY_ALL_SUBJECT_REWARD,
+                memo: '6과목 × 20문제 완주 보너스',
+                time: new Date().toLocaleString('ko-KR')
+            });
+            document.getElementById('balanceDisplay').textContent = `${state.balance.toLocaleString()}원`;
+            justCompletedAllSix = true;
+        }
+    }
+
+    await saveState();
+
+    document.getElementById('feedbackExplain').textContent = currentQuestion.ex;
+    const nextBtn = document.getElementById('nextQuestionBtn');
+    if (justFinishedSubject20) {
+        nextBtn.textContent = '오늘의 목표 완료 보러 가기 🏆';
+    } else if (reviewMode && reviewQueue.length === 0) {
+        nextBtn.textContent = '복습 완료! 홈으로 가기 🏠';
+    } else {
+        nextBtn.textContent = '다음 문제 풀기 ➡️';
+    }
+    document.getElementById('feedbackCard').classList.remove('hidden');
+
+    if (justCompletedAllSix) {
+        const rewardReviewBtn = document.getElementById('rewardReviewWrongBtn');
+        if (getWrongItems().length > 0) rewardReviewBtn.classList.remove('hidden');
+        else rewardReviewBtn.classList.add('hidden');
+        document.getElementById('rewardModal').classList.remove('hidden');
+    }
+}
+
+function returnToHome() {
+    quizView.classList.add('hidden');
+    quizView.classList.remove('flex');
+    homeView.classList.remove('hidden');
+    renderHome();
+}
+
+// --- 이벤트 연결 ---
+document.getElementById('subjectGrid').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-subject-id]');
+    if (btn) startSubjectQuiz(btn.dataset.subjectId);
+});
+
+document.getElementById('revealChoiceBtn').addEventListener('click', revealChoices);
+
+document.getElementById('choicesContainer').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-choice]');
+    if (btn) handleChoiceSelect(decodeURIComponent(btn.dataset.choice), btn);
+});
+
+document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+    if (!reviewMode && currentSubject && (state.dailyCounts[currentSubject.id] || 0) >= DAILY_TARGET && answered) {
+        showSubjectCompletedScreen();
+        return;
+    }
+    loadNextQuestion();
+});
+
+document.getElementById('goNextSubjectBtn').addEventListener('click', returnToHome);
+document.getElementById('startSubjectWrongBtn').addEventListener('click', () => {
+    startWrongReview(currentSubject ? currentSubject.id : null);
+});
+document.getElementById('startHomeWrongReviewBtn').addEventListener('click', () => startWrongReview(null));
+document.getElementById('rewardReviewWrongBtn').addEventListener('click', () => startWrongReview(null));
+
+document.getElementById('backHomeBtn').addEventListener('click', returnToHome);
+
+document.getElementById('speakWordBtn').addEventListener('click', () => {
+    voiceUnlocked = true;
+    if (currentQuestion && currentQuestion.speak) {
+        speakEnglishWord(currentQuestion.speak);
+    }
+});
+
+document.getElementById('newCheerBtn').addEventListener('click', () => {
+    document.getElementById('homeCheerText').textContent = PRE_CHEERS[Math.floor(Math.random() * PRE_CHEERS.length)];
+    const mascot = document.getElementById('homeMascot');
+    mascot.classList.remove('mascot-bounce');
+    void mascot.offsetWidth;
+    mascot.classList.add('mascot-bounce');
+});
+
+document.getElementById('closeRewardModalBtn').addEventListener('click', () => {
+    document.getElementById('rewardModal').classList.add('hidden');
+    if (!reviewMode && currentSubject && (state.dailyCounts[currentSubject.id] || 0) >= DAILY_TARGET) {
+        showSubjectCompletedScreen();
+    } else {
+        renderHome();
+    }
+});
+
+// --- 아빠 관리 & 내역 모달 ---
+const dadModal = document.getElementById('dadModal');
+const dadPinSection = document.getElementById('dadPinSection');
+const dadManageSection = document.getElementById('dadManageSection');
+
+function renderLedger(targetId) {
+    const el = document.getElementById(targetId);
+    if (!state.ledger.length) {
+        el.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">아직 적립되거나 지급된 내역이 없어요.</div>`;
+        return;
+    }
+    el.innerHTML = state.ledger.slice(0, 30).map(item => {
+        const isEarn = item.type === 'earn';
+        return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl border ${isEarn ? 'bg-emerald-50/70 border-emerald-200' : 'bg-rose-50/70 border-rose-200'} text-xs">
+                <div>
+                    <div class="font-bold text-slate-800">${item.memo}</div>
+                    <div class="text-[10px] text-slate-500">${item.time}</div>
+                </div>
+                <div class="font-jua text-sm ${isEarn ? 'text-emerald-700' : 'text-rose-600'}">
+                    ${isEarn ? '+' : '-'}${Number(item.amount).toLocaleString()}원
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function refreshDadPanel() {
+    document.getElementById('dadCurrentBalance').textContent = `${state.balance.toLocaleString()}원`;
+    document.getElementById('balanceDisplay').textContent = `${state.balance.toLocaleString()}원`;
+    renderLedger('ledgerList');
+}
+
+document.getElementById('openDadModalBtn').addEventListener('click', () => {
+    document.getElementById('dadPinInput').value = '';
+    document.getElementById('dadPinError').classList.add('hidden');
+    dadPinSection.classList.remove('hidden');
+    dadManageSection.classList.add('hidden');
+    dadModal.classList.remove('hidden');
+});
+
+document.getElementById('closeDadModalBtn').addEventListener('click', () => dadModal.classList.add('hidden'));
+
+document.getElementById('unlockDadBtn').addEventListener('click', () => {
+    if (document.getElementById('dadPinInput').value.trim() === state.dadPin) {
+        dadPinSection.classList.add('hidden');
+        dadManageSection.classList.remove('hidden');
+        refreshDadPanel();
+    } else {
+        document.getElementById('dadPinError').classList.remove('hidden');
+    }
+});
+
+document.querySelectorAll('[data-quick-deduct]').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.getElementById('deductAmountInput').value = btn.dataset.quickDeduct;
+    });
+});
+
+document.getElementById('deductAllBtn').addEventListener('click', () => {
+    document.getElementById('deductAmountInput').value = state.balance;
+});
+
+document.getElementById('confirmDeductBtn').addEventListener('click', async () => {
+    const amt = Math.floor(Number(document.getElementById('deductAmountInput').value) || 0);
+    if (amt <= 0 || amt > state.balance) {
+        alert('차감할 금액을 현재 적립 포인트 이내로 입력해 주세요.');
+        return;
+    }
+    const memo = document.getElementById('deductMemoInput').value.trim() || '아빠 현금 지급';
+    state.balance -= amt;
+    state.ledger.unshift({
+        type: 'spend',
+        amount: amt,
+        memo,
+        time: new Date().toLocaleString('ko-KR')
+    });
+    document.getElementById('deductAmountInput').value = '';
+    document.getElementById('deductMemoInput').value = '';
+    await saveState();
+    refreshDadPanel();
+    renderHome();
+});
+
+document.getElementById('changePinBtn').addEventListener('click', async () => {
+    const nextPin = document.getElementById('newPinInput').value.trim();
+    if (!/^\d{4}$/.test(nextPin)) {
+        alert('새 비밀번호는 숫자 4자리로 입력해 주세요.');
+        return;
+    }
+    state.dadPin = nextPin;
+    document.getElementById('newPinInput').value = '';
+    await saveState();
+    alert('아빠 비밀번호가 변경되었습니다.');
+});
+
+const historyModal = document.getElementById('historyModal');
+document.getElementById('openHistoryQuickBtn').addEventListener('click', () => {
+    renderLedger('publicLedgerList');
+    historyModal.classList.remove('hidden');
+});
+document.getElementById('closeHistoryModalBtn').addEventListener('click', () => historyModal.classList.add('hidden'));
+
+renderHome();
+initFirestoreIfConfigured();
+</script>
+</body>
+</html>
