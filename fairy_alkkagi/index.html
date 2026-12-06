@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>냥이 vs 토끼 동화 알까기 (10x15)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(180deg, #fef3c7 0%, #fce7f3 48%, #dbeafe 100%);
+            min-height: 100dvh;
+            margin: 0;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        .fairy-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 3px solid #fde68a;
+            border-radius: 24px;
+            box-shadow: 0 8px 22px rgba(180, 83, 9, 0.12);
+        }
+        .pill-btn {
+            border-radius: 9999px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+            cursor: pointer;
+        }
+        .pill-btn:active {
+            transform: scale(0.95);
+        }
+        .mode-tab {
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+        .mode-tab.active {
+            border-color: #f59e0b;
+            background: #fef3c7;
+            color: #92400e;
+            box-shadow: 0 3px 10px rgba(245, 158, 11, 0.2);
+        }
+        .board-wrap {
+            background: linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #3b82f6 100%);
+            padding: 8px;
+            border-radius: 26px;
+            box-shadow: 0 12px 28px rgba(236, 72, 153, 0.22);
+            display: flex;
+            justify-content: center;
+        }
+        canvas#alkkagiCanvas {
+            display: block;
+            width: 100%;
+            max-height: 68dvh;
+            aspect-ratio: 10 / 15;
+            border-radius: 18px;
+            background: #fffbeb;
+            touch-action: none;
+            cursor: grab;
+        }
+        canvas#alkkagiCanvas:active {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start p-2.5 sm:p-4">
+
+<div class="w-full max-w-md flex flex-col gap-2 pb-6">
+
+    <!-- 상단 헤더 -->
+    <header class="fairy-card px-3.5 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl shrink-0">🎯</span>
+            <div class="min-w-0">
+                <h1 class="font-jua text-lg sm:text-xl text-amber-900 leading-tight truncate">냥이 vs 토끼 알까기</h1>
+                <p class="text-[11px] font-bold text-pink-700">10×15 대형 판 · 둘이서 교대 플레이</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="helpBtn" type="button" class="pill-btn bg-purple-50 border-purple-300 text-purple-900 px-2.5 py-1 text-xs font-bold">
+                ❓ 놀이법
+            </button>
+            <button id="resetBtn" type="button" class="pill-btn bg-amber-100 border-amber-400 text-amber-950 px-2.5 py-1 text-xs font-bold">
+                🔄 다시 시작
+            </button>
+        </div>
+    </header>
+
+    <!-- 3가지 스테이지/배치 선택 탭 -->
+    <section class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-mode="classic" class="mode-tab active py-1.5 px-1.5 text-center">
+            <div class="font-jua text-xs sm:text-sm">⚔️ 기본 대결</div>
+            <div class="text-[10px] font-bold text-slate-500">7 vs 7 정통</div>
+        </button>
+        <button type="button" data-mode="king" class="mode-tab py-1.5 px-1.5 text-center">
+            <div class="font-jua text-xs sm:text-sm">👑 왕과 호위병</div>
+            <div class="text-[10px] font-bold text-slate-500">무거운 대왕 알</div>
+        </button>
+        <button type="button" data-mode="cloud" class="mode-tab py-1.5 px-1.5 text-center">
+            <div class="font-jua text-xs sm:text-sm">☁️ 구름 장애물</div>
+            <div class="text-[10px] font-bold text-slate-500">통통 범퍼 판</div>
+        </button>
+    </section>
+
+    <!-- 팀 점수 및 남은 알 현황 -->
+    <section class="grid grid-cols-2 gap-2">
+        <div id="rabbitCard" class="fairy-card px-3 py-1.5 flex items-center justify-between border-pink-300 bg-gradient-to-r from-pink-50 to-white">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🐰</span>
+                <div>
+                    <div class="font-jua text-sm text-pink-950">하얀 토끼 팀</div>
+                    <div id="rabbitRemainText" class="text-[11px] font-bold text-pink-700">남은 알 7개</div>
+                </div>
+            </div>
+            <span id="rabbitTurnBadge" class="hidden text-[10px] font-bold px-2 py-0.5 rounded-full bg-pink-500 text-white">차례</span>
+        </div>
+
+        <div id="catCard" class="fairy-card px-3 py-1.5 flex items-center justify-between border-slate-400 bg-gradient-to-r from-slate-100 to-white">
+            <div class="flex items-center gap-2">
+                <span class="text-xl">🐱</span>
+                <div>
+                    <div class="font-jua text-sm text-slate-900">까만 냥이 팀</div>
+                    <div id="catRemainText" class="text-[11px] font-bold text-slate-600">남은 알 7개</div>
+                </div>
+            </div>
+            <span id="catTurnBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-800 text-white">차례</span>
+        </div>
+    </section>
+
+    <!-- 현재 차례 안내 배너 -->
+    <section id="statusBanner" class="rounded-2xl bg-white/95 border-2 border-slate-400 px-3.5 py-1.5 flex items-center justify-between gap-2 shadow-sm">
+        <div class="flex items-center gap-2 min-w-0">
+            <span id="statusIcon" class="text-xl shrink-0">🐱</span>
+            <p id="statusMsg" class="font-jua text-sm sm:text-base text-slate-900 truncate">
+                까만 냥이 차례! 내 알을 뒤로 당겨 튕겨보세요!
+            </p>
+        </div>
+        <span id="powerLabel" class="text-xs font-black text-amber-600 shrink-0">대기 중</span>
+    </section>
+
+    <!-- 알까기 캔버스 보드 (10x15 비율) -->
+    <section class="board-wrap">
+        <canvas id="alkkagiCanvas" width="460" height="690"></canvas>
+    </section>
+
+    <!-- 마주 보고 둘 때 회전 옵션 -->
+    <div class="flex items-center justify-between px-2 text-xs text-slate-700">
+        <label class="inline-flex items-center gap-1.5 font-bold cursor-pointer">
+            <input id="autoRotateChk" type="checkbox" class="w-4 h-4 accent-pink-500 rounded"/>
+            <span>마주 보고 둘 때 턴마다 화면 회전</span>
+        </label>
+        <button id="manualFlipBtn" type="button" class="font-bold text-indigo-700 underline">
+            🔄 보드 뒤집기
+        </button>
+    </div>
+
+</div>
+
+<!-- 게임 종료 축하 모달 -->
+<div id="winModal" class="hidden fixed inset-0 bg-slate-900/65 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full text-center space-y-3 border-amber-400">
+        <div id="winEmoji" class="text-5xl">🏆🎉👑</div>
+        <h2 id="winTitle" class="font-jua text-2xl text-amber-950">승리했어요!</h2>
+        <p id="winDesc" class="text-sm font-bold text-slate-700 leading-relaxed"></p>
+        <button id="playAgainBtn" type="button" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 font-jua text-lg text-amber-950 shadow">
+            한 판 더 하기! 🔄
+        </button>
+    </div>
+</div>
+
+<!-- 놀이 방법 안내 모달 -->
+<div id="helpModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full space-y-3 border-purple-300">
+        <div class="flex items-center justify-between">
+            <h2 class="font-jua text-xl text-purple-950">❓ 동화 알까기 놀이법</h2>
+            <button id="closeHelpBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold">닫기</button>
+        </div>
+        <ul class="space-y-2 text-xs sm:text-sm font-medium text-slate-700 leading-relaxed">
+            <li>1️⃣ <b>내 팀 알 터치 후 뒤로 당기기</b>: 날아가고 싶은 방향의 <b>반대쪽</b>으로 새총처럼 쭉 당겨보세요.</li>
+            <li>2️⃣ <b>손을 떼면 발사!</b>: 빨간 화살표가 길수록 더 세게 날아갑니다.</li>
+            <li>3️⃣ <b>상대 알을 판 밖으로 밀어내기</b>: 나무 테두리 바깥으로 떨어지면 아웃! 상대 알을 모두 떨어뜨리면 승리해요.</li>
+            <li>4️⃣ <b>왕과 호위병 모드</b>: 큰 대왕 알은 몸집이 무거워서 잘 밀리지 않아요!</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+const canvas = document.getElementById('alkkagiCanvas');
+const ctx = canvas.getContext('2d');
+
+// 가로 10칸 x 세로 15칸 정사각형 격자 기준 좌표 설정
+const COLS = 10;
+const ROWS = 15;
+const CELL_SIZE = 40; // 한 칸 크기 40px
+const BOARD_MARGIN = 30; // 외곽 나무 테두리 두께 30px
+
+const PLAY_W = COLS * CELL_SIZE; // 400
+const PLAY_H = ROWS * CELL_SIZE; // 600
+const CANVAS_W = PLAY_W + BOARD_MARGIN * 2; // 460
+const CANVAS_H = PLAY_H + BOARD_MARGIN * 2; // 690 -> 정확히 460:690 = 10:15 비율
+
+const PLAY_MIN_X = BOARD_MARGIN;
+const PLAY_MAX_X = CANVAS_W - BOARD_MARGIN;
+const PLAY_MIN_Y = BOARD_MARGIN;
+const PLAY_MAX_Y = CANVAS_H - BOARD_MARGIN;
+
+let currentMode = 'classic'; // 'classic' | 'king' | 'cloud'
+let turn = 'cat'; // 'cat' (아래쪽 시작) | 'rabbit' (위쪽 시작)
+let pieces = [];
+let bumpers = [];
+let fallingEffects = [];
+let hitSparks = [];
+let isMoving = false;
+let boardFlipped = false;
+let gameEnded = false;
+
+// 드래그 상태
+let draggingPiece = null;
+let dragCurrentPos = null;
+
+// --- Web Audio 효과음 ---
+const audioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
+    ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+function playSound(type, intensity = 0.5) {
+    if (!audioCtx) return;
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === 'shoot') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(220, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+        } else if (type === 'hit') {
+            const vol = Math.min(0.28, Math.max(0.04, intensity * 0.25));
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(580 + intensity * 240, now);
+            osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+        } else if (type === 'fall') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(420, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.28);
+            gain.gain.setValueAtTime(0.18, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.29);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.29);
+        } else if (type === 'bumper') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(680, now + 0.11);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.12);
+        }
+    } catch (e) {}
+}
+
+// --- 스테이지별 배치 초기화 (10x15 판 기준) ---
+function setupStage(mode) {
+    currentMode = mode;
+    pieces = [];
+    bumpers = [];
+    fallingEffects = [];
+    hitSparks = [];
+    draggingPiece = null;
+    dragCurrentPos = null;
+    isMoving = false;
+    gameEnded = false;
+    turn = 'cat';
+    boardFlipped = false;
+
+    document.getElementById('winModal').classList.add('hidden');
+
+    if (mode === 'classic') {
+        // 가로 10칸에 맞춰 7 vs 7 배치
+        const count = 7;
+        const startX = PLAY_MIN_X + 44;
+        const gap = (PLAY_W - 88) / (count - 1);
+        for (let i = 0; i < count; i++) {
+            const x = startX + i * gap;
+            pieces.push({ team: 'rabbit', x, y: PLAY_MIN_Y + 65, vx: 0, vy: 0, r: 19, mass: 1, isKing: false });
+            pieces.push({ team: 'cat', x, y: PLAY_MAX_Y - 65, vx: 0, vy: 0, r: 19, mass: 1, isKing: false });
+        }
+    } else if (mode === 'king') {
+        // 위쪽 토끼 팀 (대왕 1 + 호위 6)
+        const cx = CANVAS_W / 2;
+        pieces.push({ team: 'rabbit', x: cx, y: PLAY_MIN_Y + 60, vx: 0, vy: 0, r: 28, mass: 2.4, isKing: true });
+        [
+            { dx: -125, dy: 80 }, { dx: -70, dy: 115 }, { dx: 0, dy: 125 },
+            { dx: 70, dy: 115 }, { dx: 125, dy: 80 }
+        ].forEach(pt => {
+            pieces.push({ team: 'rabbit', x: cx + pt.dx, y: PLAY_MIN_Y + pt.dy, vx: 0, vy: 0, r: 18, mass: 1, isKing: false });
+        });
+
+        // 아래쪽 냥이 팀 (대왕 1 + 호위 5)
+        pieces.push({ team: 'cat', x: cx, y: PLAY_MAX_Y - 60, vx: 0, vy: 0, r: 28, mass: 2.4, isKing: true });
+        [
+            { dx: -125, dy: -80 }, { dx: -70, dy: -115 }, { dx: 0, dy: -125 },
+            { dx: 70, dy: -115 }, { dx: 125, dy: -80 }
+        ].forEach(pt => {
+            pieces.push({ team: 'cat', x: cx + pt.dx, y: PLAY_MAX_Y + pt.dy, vx: 0, vy: 0, r: 18, mass: 1, isKing: false });
+        });
+    } else if (mode === 'cloud') {
+        const count = 6;
+        const startX = PLAY_MIN_X + 52;
+        const gap = (PLAY_W - 104) / (count - 1);
+        for (let i = 0; i < count; i++) {
+            const x = startX + i * gap;
+            pieces.push({ team: 'rabbit', x, y: PLAY_MIN_Y + 62, vx: 0, vy: 0, r: 19, mass: 1, isKing: false });
+            pieces.push({ team: 'cat', x, y: PLAY_MAX_Y - 62, vx: 0, vy: 0, r: 19, mass: 1, isKing: false });
+        }
+        // 세로로 긴 10x15 판 중앙부에 구름 범퍼 3개 배치
+        bumpers.push({ x: CANVAS_W / 2 - 95, y: CANVAS_H / 2 - 65, r: 28 });
+        bumpers.push({ x: CANVAS_W / 2 + 95, y: CANVAS_H / 2 - 65, r: 28 });
+        bumpers.push({ x: CANVAS_W / 2, y: CANVAS_H / 2 + 75, r: 30 });
+    }
+
+    updateUI();
+}
+
+// --- UI 업데이트 ---
+function updateUI() {
+    const catCount = pieces.filter(p => p.team === 'cat').length;
+    const rabbitCount = pieces.filter(p => p.team === 'rabbit').length;
+
+    document.getElementById('catRemainText').textContent = `남은 알 ${catCount}개`;
+    document.getElementById('rabbitRemainText').textContent = `남은 알 ${rabbitCount}개`;
+
+    const isCatTurn = turn === 'cat';
+    document.getElementById('catTurnBadge').classList.toggle('hidden', !isCatTurn);
+    document.getElementById('rabbitTurnBadge').classList.toggle('hidden', isCatTurn);
+
+    const banner = document.getElementById('statusBanner');
+    const icon = document.getElementById('statusIcon');
+    const msg = document.getElementById('statusMsg');
+
+    if (isMoving) {
+        icon.textContent = '✨';
+        msg.textContent = '알이 굴러가고 있어요!';
+        return;
+    }
+
+    if (isCatTurn) {
+        banner.className = 'rounded-2xl bg-white/95 border-2 border-slate-500 px-3.5 py-1.5 flex items-center justify-between gap-2 shadow-sm';
+        icon.textContent = '🐱';
+        msg.textContent = '까만 냥이 차례! 내 알을 뒤로 당겨 튕겨보세요!';
+        msg.className = 'font-jua text-sm sm:text-base text-slate-900 truncate';
+    } else {
+        banner.className = 'rounded-2xl bg-white/95 border-2 border-pink-400 px-3.5 py-1.5 flex items-center justify-between gap-2 shadow-sm';
+        icon.textContent = '🐰';
+        msg.textContent = '하얀 토끼 차례! 내 알을 뒤로 당겨 튕겨보세요!';
+        msg.className = 'font-jua text-sm sm:text-base text-pink-950 truncate';
+    }
+}
+
+function checkWinner() {
+    const catCount = pieces.filter(p => p.team === 'cat').length;
+    const rabbitCount = pieces.filter(p => p.team === 'rabbit').length;
+
+    if (catCount === 0 || rabbitCount === 0) {
+        gameEnded = true;
+        const modal = document.getElementById('winModal');
+        const emoji = document.getElementById('winEmoji');
+        const title = document.getElementById('winTitle');
+        const desc = document.getElementById('winDesc');
+
+        if (catCount === 0 && rabbitCount === 0) {
+            emoji.textContent = '🤝✨';
+            title.textContent = '동시 아웃! 무승부!';
+            desc.textContent = '마지막 알이 함께 떨어졌어요! 정말 아슬아슬한 승부였어요!';
+        } else if (rabbitCount === 0) {
+            emoji.textContent = '🐱👑🎉';
+            title.textContent = '까만 냥이 팀 승리!';
+            desc.textContent = '멋진 각도로 토끼 팀 알을 모두 밀어냈어요!';
+        } else {
+            emoji.textContent = '🐰👑🎉';
+            title.textContent = '하얀 토끼 팀 승리!';
+            desc.textContent = '정확한 샷으로 냥이 팀 알을 모두 밀어냈어요!';
+        }
+        modal.classList.remove('hidden');
+        return true;
+    }
+    return false;
+}
+
+// --- 물리 연산 ---
+function stepPhysics() {
+    const friction = 0.984; // 세로 15칸 길이에 맞춰 살짝 더 매끄럽게 미끄러지도록 조정
+    let anyMoving = false;
+
+    // 1. 이동 및 마찰력
+    for (const p of pieces) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= friction;
+        p.vy *= friction;
+
+        if (Math.hypot(p.vx, p.vy) < 0.14) {
+            p.vx = 0;
+            p.vy = 0;
+        } else {
+            anyMoving = true;
+        }
+    }
+
+    // 2. 바둑알끼리 탄성 충돌
+    for (let i = 0; i < pieces.length; i++) {
+        for (let j = i + 1; j < pieces.length; j++) {
+            const a = pieces[i];
+            const b = pieces[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.r + b.r;
+
+            if (dist > 0 && dist < minDist) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+
+                const overlap = minDist - dist;
+                const totalMass = a.mass + b.mass;
+                a.x -= nx * overlap * (b.mass / totalMass);
+                a.y -= ny * overlap * (b.mass / totalMass);
+                b.x += nx * overlap * (a.mass / totalMass);
+                b.y += ny * overlap * (a.mass / totalMass);
+
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+
+                if (velAlongNormal < 0) {
+                    const restitution = 0.88;
+                    const impulse = -(1 + restitution) * velAlongNormal / (1 / a.mass + 1 / b.mass);
+                    const impulseX = impulse * nx;
+                    const impulseY = impulse * ny;
+
+                    a.vx -= impulseX / a.mass;
+                    a.vy -= impulseY / a.mass;
+                    b.vx += impulseX / b.mass;
+                    b.vy += impulseY / b.mass;
+
+                    const impactStrength = Math.min(1, Math.abs(velAlongNormal) / 14);
+                    playSound('hit', impactStrength);
+                    hitSparks.push({
+                        x: (a.x + b.x) / 2,
+                        y: (a.y + b.y) / 2,
+                        life: 14
+                    });
+                }
+            }
+        }
+    }
+
+    // 3. 구름 범퍼 충돌
+    for (const p of pieces) {
+        for (const bmp of bumpers) {
+            const dx = p.x - bmp.x;
+            const dy = p.y - bmp.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = p.r + bmp.r;
+
+            if (dist > 0 && dist < minDist) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                p.x = bmp.x + nx * minDist;
+                p.y = bmp.y + ny * minDist;
+
+                const dot = p.vx * nx + p.vy * ny;
+                if (dot < 0) {
+                    p.vx = (p.vx - 2 * dot * nx) * 1.05;
+                    p.vy = (p.vy - 2 * dot * ny) * 1.05;
+                    playSound('bumper');
+                    hitSparks.push({ x: bmp.x + nx * bmp.r, y: bmp.y + ny * bmp.r, life: 14 });
+                }
+            }
+        }
+    }
+
+    // 4. 경기장 바깥 낙하 판정
+    const survivors = [];
+    for (const p of pieces) {
+        if (p.x < PLAY_MIN_X || p.x > PLAY_MAX_X || p.y < PLAY_MIN_Y || p.y > PLAY_MAX_Y) {
+            playSound('fall');
+            fallingEffects.push({
+                team: p.team,
+                x: p.x,
+                y: p.y,
+                r: p.r,
+                isKing: p.isKing,
+                scale: 1,
+                alpha: 1
+            });
+        } else {
+            survivors.push(p);
+        }
+    }
+    if (survivors.length !== pieces.length) {
+        pieces = survivors;
+        updateUI();
+    }
+
+    // 5. 이펙트 업데이트
+    fallingEffects = fallingEffects.filter(ef => {
+        ef.scale *= 0.91;
+        ef.alpha -= 0.055;
+        return ef.alpha > 0.05;
+    });
+    hitSparks = hitSparks.filter(sp => {
+        sp.life -= 1;
+        return sp.life > 0;
+    });
+
+    // 6. 모든 알이 멈췄을 때 턴 전환
+    if (isMoving && !anyMoving && fallingEffects.length === 0) {
+        isMoving = false;
+        if (!checkWinner()) {
+            turn = turn === 'cat' ? 'rabbit' : 'cat';
+            if (document.getElementById('autoRotateChk').checked) {
+                boardFlipped = turn === 'rabbit';
+            }
+            updateUI();
+        }
+    }
+}
+
+// --- 그리기 함수 (가로 10칸 x 세로 15칸 격자) ---
+function drawBoardBackground() {
+    // 외곽 나무 테두리
+    ctx.fillStyle = '#d97706';
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+    // 안쪽 크림색 나무 판
+    ctx.fillStyle = '#fef3c7';
+    ctx.fillRect(PLAY_MIN_X, PLAY_MIN_Y, PLAY_W, PLAY_H);
+
+    // 경기장 경계선
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(PLAY_MIN_X, PLAY_MIN_Y, PLAY_W, PLAY_H);
+
+    // 가로 10칸 x 세로 15칸 격자 그리기
+    ctx.strokeStyle = 'rgba(180, 83, 9, 0.24)';
+    ctx.lineWidth = 1.4;
+
+    // 세로선 (10칸 -> 내부 선 9개)
+    for (let c = 1; c < COLS; c++) {
+        const x = PLAY_MIN_X + c * CELL_SIZE;
+        ctx.beginPath();
+        ctx.moveTo(x, PLAY_MIN_Y);
+        ctx.lineTo(x, PLAY_MAX_Y);
+        ctx.stroke();
+    }
+
+    // 가로선 (15칸 -> 내부 선 14개)
+    for (let r = 1; r < ROWS; r++) {
+        const y = PLAY_MIN_Y + r * CELL_SIZE;
+        ctx.beginPath();
+        ctx.moveTo(PLAY_MIN_X, y);
+        ctx.lineTo(PLAY_MAX_X, y);
+        ctx.stroke();
+    }
+
+    // 중앙 별빛 문양
+    ctx.fillStyle = 'rgba(245, 158, 11, 0.28)';
+    ctx.beginPath();
+    ctx.arc(CANVAS_W / 2, CANVAS_H / 2, 10, 0, Math.PI * 2);
+    ctx.fill();
+}
+
+function drawCloudBumper(bmp) {
+    ctx.save();
+    ctx.translate(bmp.x, bmp.y);
+    ctx.fillStyle = '#e0f2fe';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3.5;
+
+    ctx.beginPath();
+    ctx.arc(0, 0, bmp.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#0284c7';
+    ctx.beginPath();
+    ctx.arc(-8, -3, 2.8, 0, Math.PI * 2);
+    ctx.arc(8, -3, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(0, 3, 4.5, 0, Math.PI);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawCharacterPiece(p, scale = 1, alpha = 1) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(p.x, p.y);
+    ctx.scale(scale, scale);
+
+    if (boardFlipped) {
+        ctx.rotate(Math.PI);
+    }
+
+    const r = p.r;
+    const isCat = p.team === 'cat';
+
+    // 내 차례일 때 선택 가능 표시 링
+    if (!isMoving && !gameEnded && p.team === turn && scale === 1) {
+        ctx.strokeStyle = isCat ? 'rgba(51, 65, 85, 0.38)' : 'rgba(236, 72, 153, 0.45)';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 4.5, 0, Math.PI * 2);
+        ctx.stroke();
+    }
+
+    // 그림자
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.16)';
+    ctx.beginPath();
+    ctx.arc(2, 3.5, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 귀
+    if (isCat) {
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.2;
+
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.72, -r * 0.35);
+        ctx.lineTo(-r * 0.85, -r * 1.05);
+        ctx.lineTo(-r * 0.18, -r * 0.78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(r * 0.72, -r * 0.35);
+        ctx.lineTo(r * 0.85, -r * 1.05);
+        ctx.lineTo(r * 0.18, -r * 0.78);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#f472b6';
+        ctx.lineWidth = 2.2;
+
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.36, -r * 0.95, r * 0.22, r * 0.48, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(r * 0.36, -r * 0.95, r * 0.22, r * 0.48, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    // 몸통
+    ctx.fillStyle = isCat ? '#1e293b' : '#ffffff';
+    ctx.strokeStyle = isCat ? '#0f172a' : '#f472b6';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // 눈
+    ctx.fillStyle = isCat ? '#fde047' : '#be185d';
+    ctx.beginPath();
+    ctx.arc(-r * 0.32, -r * 0.08, r * 0.13, 0, Math.PI * 2);
+    ctx.arc(r * 0.32, -r * 0.08, r * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 볼터치
+    ctx.fillStyle = isCat ? 'rgba(244, 114, 182, 0.45)' : 'rgba(251, 113, 133, 0.45)';
+    ctx.beginPath();
+    ctx.arc(-r * 0.48, r * 0.16, r * 0.13, 0, Math.PI * 2);
+    ctx.arc(r * 0.48, r * 0.16, r * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 입
+    ctx.strokeStyle = isCat ? '#f8fafc' : '#9d174d';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    ctx.arc(0, r * 0.12, r * 0.16, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+
+    // 대왕 알 왕관
+    if (p.isKing) {
+        ctx.fillStyle = '#facc15';
+        ctx.strokeStyle = '#b45309';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-10, -r - 3);
+        ctx.lineTo(-5, -r - 12);
+        ctx.lineTo(0, -r - 6);
+        ctx.lineTo(5, -r - 12);
+        ctx.lineTo(10, -r - 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
+function drawAimGuide() {
+    if (!draggingPiece || !dragCurrentPos) return;
+
+    const dx = draggingPiece.x - dragCurrentPos.x;
+    const dy = draggingPiece.y - dragCurrentPos.y;
+    const rawDist = Math.hypot(dx, dy);
+    if (rawDist < 8) return;
+
+    const maxPull = 140;
+    const clampedDist = Math.min(rawDist, maxPull);
+    const angle = Math.atan2(dy, dx);
+    const arrowLen = clampedDist * 1.45;
+
+    const endX = draggingPiece.x + Math.cos(angle) * arrowLen;
+    const endY = draggingPiece.y + Math.sin(angle) * arrowLen;
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.75)';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath();
+    ctx.moveTo(draggingPiece.x, draggingPiece.y);
+    ctx.lineTo(dragCurrentPos.x, dragCurrentPos.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const ratio = clampedDist / maxPull;
+    const color = ratio > 0.75 ? '#ef4444' : ratio > 0.4 ? '#f59e0b' : '#10b981';
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 5.5;
+    ctx.lineCap = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(draggingPiece.x, draggingPiece.y);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    const headSize = 13;
+    ctx.beginPath();
+    ctx.moveTo(endX, endY);
+    ctx.lineTo(endX - headSize * Math.cos(angle - Math.PI / 6), endY - headSize * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(endX - headSize * Math.cos(angle + Math.PI / 6), endY - headSize * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function renderLoop() {
+    stepPhysics();
+
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.save();
+    if (boardFlipped) {
+        ctx.translate(CANVAS_W / 2, CANVAS_H / 2);
+        ctx.rotate(Math.PI);
+        ctx.translate(-CANVAS_W / 2, -CANVAS_H / 2);
+    }
+
+    drawBoardBackground();
+
+    for (const bmp of bumpers) {
+        drawCloudBumper(bmp);
+    }
+
+    for (const ef of fallingEffects) {
+        drawCharacterPiece(ef, ef.scale, ef.alpha);
+    }
+
+    for (const p of pieces) {
+        drawCharacterPiece(p, 1, 1);
+    }
+
+    for (const sp of hitSparks) {
+        ctx.save();
+        ctx.fillStyle = `rgba(250, 204, 21, ${sp.life / 14})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, (15 - sp.life) * 1.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    drawAimGuide();
+    ctx.restore();
+
+    requestAnimationFrame(renderLoop);
+}
+
+// --- 포인터(터치/마우스) 입력 처리 ---
+function getLogicalCoords(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    let x = ((clientX - rect.left) / rect.width) * CANVAS_W;
+    let y = ((clientY - rect.top) / rect.height) * CANVAS_H;
+    if (boardFlipped) {
+        x = CANVAS_W - x;
+        y = CANVAS_H - y;
+    }
+    return { x, y };
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+    if (isMoving || gameEnded) return;
+    const pos = getLogicalCoords(e.clientX, e.clientY);
+
+    let found = null;
+    let bestDist = Infinity;
+    for (const p of pieces) {
+        if (p.team !== turn) continue;
+        const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+        if (d <= p.r + 16 && d < bestDist) {
+            bestDist = d;
+            found = p;
+        }
+    }
+
+    if (found) {
+        canvas.setPointerCapture(e.pointerId);
+        draggingPiece = found;
+        dragCurrentPos = pos;
+        document.getElementById('powerLabel').textContent = '파워 0%';
+    }
+});
+
+canvas.addEventListener('pointermove', (e) => {
+    if (!draggingPiece) return;
+    dragCurrentPos = getLogicalCoords(e.clientX, e.clientY);
+    const dist = Math.hypot(draggingPiece.x - dragCurrentPos.x, draggingPiece.y - dragCurrentPos.y);
+    const pct = Math.min(100, Math.round((dist / 140) * 100));
+    document.getElementById('powerLabel').textContent = `파워 ${pct}%`;
+});
+
+function releaseShot() {
+    if (!draggingPiece || !dragCurrentPos) return;
+    const dx = draggingPiece.x - dragCurrentPos.x;
+    const dy = draggingPiece.y - dragCurrentPos.y;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist >= 10) {
+        const maxPull = 140;
+        const clamped = Math.min(dist, maxPull);
+        // 세로 15칸 길이를 끝까지 뚫고 나갈 수 있도록 최대 속도 상향 (23 -> 27)
+        const speed = (clamped / maxPull) * 27;
+        const angle = Math.atan2(dy, dx);
+
+        draggingPiece.vx = Math.cos(angle) * speed;
+        draggingPiece.vy = Math.sin(angle) * speed;
+        isMoving = true;
+        playSound('shoot');
+        updateUI();
+    }
+
+    draggingPiece = null;
+    dragCurrentPos = null;
+    document.getElementById('powerLabel').textContent = '대기 중';
+}
+
+canvas.addEventListener('pointerup', releaseShot);
+canvas.addEventListener('pointercancel', () => {
+    draggingPiece = null;
+    dragCurrentPos = null;
+    document.getElementById('powerLabel').textContent = '대기 중';
+});
+
+// --- 상단 모드 탭 및 버튼 연결 ---
+document.querySelectorAll('.mode-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        setupStage(btn.dataset.mode);
+    });
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => setupStage(currentMode));
+document.getElementById('playAgainBtn').addEventListener('click', () => setupStage(currentMode));
+document.getElementById('manualFlipBtn').addEventListener('click', () => {
+    boardFlipped = !boardFlipped;
+});
+
+document.getElementById('helpBtn').addEventListener('click', () => {
+    document.getElementById('helpModal').classList.remove('hidden');
+});
+document.getElementById('closeHelpBtn').addEventListener('click', () => {
+    document.getElementById('helpModal').classList.add('hidden');
+});
+
+// 시작
+setupStage('classic');
+renderLoop();
+</script>
+</body>
+</html>
