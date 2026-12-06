@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>냥이 &amp; 토끼 동화 점프 러너</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(180deg, #fef3c7 0%, #fce7f3 50%, #dbeafe 100%);
+            min-height: 100dvh;
+            margin: 0;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        .fairy-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 3px solid #fde68a;
+            border-radius: 22px;
+            box-shadow: 0 8px 20px rgba(180, 83, 9, 0.12);
+        }
+        .pill-btn {
+            border-radius: 9999px;
+            border: 2px solid #cbd5e1;
+            background: #ffffff;
+            transition: transform 0.12s ease, background-color 0.15s ease;
+            cursor: pointer;
+        }
+        .pill-btn:active {
+            transform: scale(0.95);
+        }
+        .char-chip {
+            border-radius: 9999px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            transition: all 0.15s ease;
+            cursor: pointer;
+        }
+        .char-chip.active {
+            border-color: #ec4899;
+            background: #fdf2f8;
+            color: #9d174d;
+            box-shadow: 0 2px 8px rgba(236, 72, 153, 0.2);
+        }
+        .game-frame {
+            background: linear-gradient(135deg, #f59e0b 0%, #ec4899 50%, #3b82f6 100%);
+            padding: 7px;
+            border-radius: 26px;
+            box-shadow: 0 12px 26px rgba(236, 72, 153, 0.22);
+        }
+        canvas#runnerCanvas {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            border-radius: 19px;
+            background: #bae6fd;
+            touch-action: none;
+            cursor: pointer;
+        }
+        .ctrl-btn {
+            border-radius: 20px;
+            border-bottom-width: 5px;
+            transition: transform 0.08s ease;
+            cursor: pointer;
+        }
+        .ctrl-btn:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start p-2.5 sm:p-4">
+
+<div class="w-full max-w-xl flex flex-col gap-2.5 pb-6">
+
+    <!-- 상단 헤더 -->
+    <header class="fairy-card px-3.5 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl shrink-0">🏃‍♀️</span>
+            <div class="min-w-0">
+                <h1 class="font-jua text-lg sm:text-xl text-amber-950 leading-tight truncate">냥이 &amp; 토끼 동화 점프 러너</h1>
+                <p class="text-[11px] font-bold text-pink-700">2단 점프 &amp; 숙이기 · 신나는 동화 음악</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="bgmToggleBtn" type="button" class="pill-btn bg-pink-50 border-pink-300 text-pink-900 px-2.5 py-1 text-xs font-bold">
+                🎵 BGM ON
+            </button>
+            <button id="restartTopBtn" type="button" class="pill-btn bg-amber-100 border-amber-400 text-amber-950 px-2.5 py-1 text-xs font-bold">
+                🔄 다시 달리기
+            </button>
+        </div>
+    </header>
+
+    <!-- 캐릭터 선택 + 점수/최고기록 바 -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div class="fairy-card px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-600 shrink-0">달리기 선수</span>
+            <div class="flex items-center gap-1.5">
+                <button type="button" data-char="cat" class="char-chip active px-2.5 py-1 text-xs font-bold">
+                    🐱 까만 냥이
+                </button>
+                <button type="button" data-char="rabbit" class="char-chip px-2.5 py-1 text-xs font-bold">
+                    🐰 하얀 토끼
+                </button>
+            </div>
+        </div>
+
+        <div class="fairy-card px-3.5 py-2 flex items-center justify-between gap-3">
+            <div>
+                <div class="text-[10px] font-bold text-amber-700">현재 점수</div>
+                <div id="scoreText" class="font-jua text-lg text-amber-950 leading-none">0점</div>
+            </div>
+            <div class="text-center">
+                <div class="text-[10px] font-bold text-pink-600">별 &amp; 간식</div>
+                <div id="starText" class="font-jua text-sm text-pink-800 leading-tight">⭐ 0</div>
+            </div>
+            <div class="text-right">
+                <div class="text-[10px] font-bold text-indigo-600">최고 기록</div>
+                <div id="bestText" class="font-jua text-lg text-indigo-950 leading-none">0점</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 게임 캔버스 -->
+    <section class="game-frame relative">
+        <canvas id="runnerCanvas" width="800" height="500"></canvas>
+
+        <!-- 시작 / 게임오버 오버레이 -->
+        <div id="overlayBox" class="absolute inset-[7px] rounded-[19px] bg-slate-900/55 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center">
+            <div class="fairy-card bg-white/95 px-5 py-4 max-w-xs w-full space-y-2.5 border-amber-300">
+                <div id="overlayEmoji" class="text-4xl">🐱🌈🐰</div>
+                <h2 id="overlayTitle" class="font-jua text-xl text-amber-950">동화 산책길을 달려볼까?</h2>
+                <p id="overlayDesc" class="text-xs font-bold text-slate-600 leading-relaxed">
+                    버섯과 통나무는 <b>점프(2단 점프 가능)</b>,<br>
+                    낮은 비구름은 <b>숙이기</b>로 쏙 피해 보세요!
+                </p>
+                <button id="startPlayBtn" type="button" class="w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 font-jua text-lg text-amber-950 shadow cursor-pointer">
+                    달리기 출발! 🚀
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 터치 조작 버튼 (모바일·태블릿 친화적 큰 버튼) -->
+    <section class="grid grid-cols-2 gap-3 pt-0.5">
+        <button id="duckBtn" type="button" class="ctrl-btn bg-sky-200 hover:bg-sky-100 border-sky-500 text-sky-950 py-3 px-4 flex items-center justify-center gap-2 font-jua text-lg">
+            <span>🙇</span>
+            <span>숙이기 (↓)</span>
+        </button>
+        <button id="jumpBtn" type="button" class="ctrl-btn bg-pink-300 hover:bg-pink-200 border-pink-600 text-pink-950 py-3 px-4 flex items-center justify-center gap-2 font-jua text-lg">
+            <span>🦘</span>
+            <span>점프! (Space / ↑)</span>
+        </button>
+    </section>
+
+</div>
+
+<script>
+const canvas = document.getElementById('runnerCanvas');
+const ctx = canvas.getContext('2d');
+const W = 800;
+const H = 500;
+const GROUND_Y = 408;
+
+const BEST_STORAGE_KEY = 'fairy_jump_runner_best_v1';
+
+let selectedChar = 'cat'; // 'cat' | 'rabbit'
+let gameState = 'ready'; // 'ready' | 'playing' | 'gameover'
+let score = 0;
+let bestScore = Number(localStorage.getItem(BEST_STORAGE_KEY) || 0);
+let starCount = 0;
+let speed = 5.6;
+let frameCount = 0;
+let skyBlend = 0; // 0: 낮, 1: 노을, 2: 별밤 (연속 보간용)
+
+// 주인공 상태
+const player = {
+    x: 130,
+    y: GROUND_Y,
+    vy: 0,
+    width: 44,
+    height: 48,
+    duckHeight: 27,
+    jumpsUsed: 0,
+    maxJumps: 2,
+    isDucking: false,
+    spinAngle: 0,
+    invulnTimer: 0
+};
+
+let obstacles = [];
+let collectibles = [];
+let particles = [];
+let clouds = [];
+let hills = [];
+let spawnCooldown = 55;
+let itemCooldown = 35;
+
+// --- Web Audio 효과음 + 신나는 동화 BGM ---
+const audioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
+    ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+let bgmEnabled = true;
+let bgmTimer = null;
+let bgmStep = 0;
+
+// 경쾌한 동화 멜로디 시퀀스 (Hz, 0은 쉼표)
+const MELODY_NOTES = [
+    523.25, 659.25, 783.99, 659.25,  // C5 E5 G5 E5
+    880.00, 783.99, 659.25, 587.33,  // A5 G5 E5 D5
+    523.25, 659.25, 783.99, 1046.50, // C5 E5 G5 C6
+    987.77, 880.00, 783.99, 659.25,  // B5 A5 G5 E5
+    698.46, 880.00, 1046.50, 880.00, // F5 A5 C6 A5
+    783.99, 987.77, 1174.66, 987.77, // G5 B5 D6 B5
+    1046.50, 783.99, 659.25, 783.99, // C6 G5 E5 G5
+    659.25, 587.33, 523.25, 0        // E5 D5 C5 -
+];
+
+const BASS_NOTES = [
+    130.81, 0, 196.00, 0, // C3 G3
+    146.83, 0, 196.00, 0, // D3 G3
+    130.81, 0, 196.00, 0, // C3 G3
+    164.81, 0, 196.00, 0, // E3 G3
+    174.61, 0, 220.00, 0, // F3 A3
+    196.00, 0, 246.94, 0, // G3 B3
+    130.81, 0, 196.00, 0, // C3 G3
+    196.00, 0, 130.81, 0  // G3 C3
+];
+
+function playTone(freq, duration, type = 'triangle', volume = 0.06, slideTo = null) {
+    if (!audioCtx || !bgmEnabled) return;
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (!freq) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+    } catch (e) {}
+}
+
+function playSfx(kind) {
+    if (!audioCtx) return;
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (kind === 'jump1') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(320, now);
+            osc.frequency.exponentialRampToValueAtTime(640, now + 0.14);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.15);
+        } else if (kind === 'jump2') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(480, now);
+            osc.frequency.exponentialRampToValueAtTime(920, now + 0.16);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.17);
+        } else if (kind === 'star') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(880, now);
+            osc.frequency.setValueAtTime(1174.66, now + 0.06);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.16);
+        } else if (kind === 'hit') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(75, now + 0.25);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.26);
+        }
+    } catch (e) {}
+}
+
+function startBgmLoop() {
+    stopBgmLoop();
+    if (!bgmEnabled || gameState !== 'playing') return;
+
+    const tempoMs = 165; // 신나는 업템포 동화 리듬
+    bgmTimer = setInterval(() => {
+        if (!bgmEnabled || gameState !== 'playing') return;
+        const mFreq = MELODY_NOTES[bgmStep % MELODY_NOTES.length];
+        const bFreq = BASS_NOTES[bgmStep % BASS_NOTES.length];
+
+        if (mFreq > 0) {
+            playTone(mFreq, 0.13, 'triangle', 0.045);
+        }
+        if (bFreq > 0) {
+            playTone(bFreq, 0.18, 'sine', 0.055);
+        }
+        bgmStep++;
+    }, tempoMs);
+}
+
+function stopBgmLoop() {
+    if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+    }
+}
+
+// --- 배경 초기화 ---
+function initScenery() {
+    clouds = [
+        { x: 110, y: 82, scale: 0.9, speedFactor: 0.25 },
+        { x: 370, y: 120, scale: 1.15, speedFactor: 0.18 },
+        { x: 640, y: 74, scale: 0.85, speedFactor: 0.22 }
+    ];
+    hills = [
+        { x: 0, w: 460, h: 115, color: '#86efac' },
+        { x: 450, w: 480, h: 130, color: '#6ee7b7' }
+    ];
+}
+
+function updateHud() {
+    const intScore = Math.floor(score);
+    document.getElementById('scoreText').textContent = `${intScore}점`;
+    document.getElementById('starText').textContent = `⭐ ${starCount}`;
+    if (intScore > bestScore) {
+        bestScore = intScore;
+        localStorage.setItem(BEST_STORAGE_KEY, String(bestScore));
+    }
+    document.getElementById('bestText').textContent = `${bestScore}점`;
+}
+
+function resetRun(autoStart = false) {
+    score = 0;
+    starCount = 0;
+    speed = 5.6;
+    frameCount = 0;
+    skyBlend = 0;
+    spawnCooldown = 50;
+    itemCooldown = 30;
+    bgmStep = 0;
+
+    player.y = GROUND_Y;
+    player.vy = 0;
+    player.jumpsUsed = 0;
+    player.isDucking = false;
+    player.spinAngle = 0;
+    player.invulnTimer = 0;
+
+    obstacles = [];
+    collectibles = [];
+    particles = [];
+
+    updateHud();
+
+    if (autoStart) {
+        gameState = 'playing';
+        document.getElementById('overlayBox').classList.add('hidden');
+        startBgmLoop();
+    } else {
+        gameState = 'ready';
+        stopBgmLoop();
+        document.getElementById('overlayEmoji').textContent = '🐱🌈🐰';
+        document.getElementById('overlayTitle').textContent = '동화 산책길을 달려볼까?';
+        document.getElementById('overlayDesc').innerHTML =
+            '버섯과 통나무는 <b>점프(2단 점프 가능)</b>,<br>낮은 비구름은 <b>숙이기</b>로 쏙 피해 보세요!';
+        document.getElementById('startPlayBtn').textContent = '달리기 출발! 🚀';
+        document.getElementById('overlayBox').classList.remove('hidden');
+    }
+}
+
+function triggerGameOver() {
+    gameState = 'gameover';
+    stopBgmLoop();
+    playSfx('hit');
+    updateHud();
+
+    for (let i = 0; i < 18; i++) {
+        const ang = (Math.PI * 2 * i) / 18;
+        particles.push({
+            x: player.x,
+            y: player.y - player.height / 2,
+            vx: Math.cos(ang) * (2 + Math.random() * 4),
+            vy: Math.sin(ang) * (2 + Math.random() * 4) - 2,
+            r: 4 + Math.random() * 4,
+            color: i % 2 === 0 ? '#facc15' : '#f472b6',
+            life: 28
+        });
+    }
+
+    const intScore = Math.floor(score);
+    document.getElementById('overlayEmoji').textContent = '🌟💫🎈';
+    document.getElementById('overlayTitle').textContent = '멋지게 달렸어요!';
+    document.getElementById('overlayDesc').innerHTML =
+        `이번 기록: <b>${intScore}점</b> (별·간식 <b>${starCount}개</b>)<br>최고 기록은 <b>${bestScore}점</b>이에요!`;
+    document.getElementById('startPlayBtn').textContent = '다시 달리기! 🔄';
+    document.getElementById('overlayBox').classList.remove('hidden');
+}
+
+// --- 조작 함수 ---
+function doJump() {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
+    if (gameState !== 'playing') {
+        resetRun(true);
+        return;
+    }
+
+    if (player.jumpsUsed < player.maxJumps) {
+        player.isDucking = false;
+        player.vy = player.jumpsUsed === 0 ? -13.2 : -11.8;
+        player.jumpsUsed += 1;
+        if (player.jumpsUsed === 2) {
+            player.spinAngle = 0.01;
+            playSfx('jump2');
+        } else {
+            playSfx('jump1');
+        }
+
+        for (let i = 0; i < 7; i++) {
+            particles.push({
+                x: player.x - 8 + (Math.random() - 0.5) * 16,
+                y: player.y - 4,
+                vx: -1.5 - Math.random() * 2.5,
+                vy: -1 - Math.random() * 2.5,
+                r: 3.5 + Math.random() * 3,
+                color: '#fef08a',
+                life: 18
+            });
+        }
+    }
+}
+
+function setDucking(active) {
+    if (gameState !== 'playing') return;
+    if (active && player.y >= GROUND_Y - 1) {
+        player.isDucking = true;
+    } else if (!active) {
+        player.isDucking = false;
+    }
+}
+
+// --- 장애물 & 아이템 생성 ---
+function spawnObstacle() {
+    const types = ['mushroom', 'log', 'cloud'];
+    const type = types[Math.floor(Math.random() * types.length)];
+
+    if (type === 'mushroom') {
+        obstacles.push({
+            type: 'mushroom',
+            x: W + 30,
+            y: GROUND_Y,
+            w: 42,
+            h: 44
+        });
+    } else if (type === 'log') {
+        obstacles.push({
+            type: 'log',
+            x: W + 30,
+            y: GROUND_Y,
+            w: 54,
+            h: 34
+        });
+    } else {
+        // 낮은 비구름: 서 있으면 맞고, 숙이면 아래로 통과 가능
+        obstacles.push({
+            type: 'cloud',
+            x: W + 35,
+            y: GROUND_Y - 38,
+            w: 56,
+            h: 32
+        });
+    }
+}
+
+function spawnCollectible() {
+    const isTreat = Math.random() < 0.32;
+    const heights = [GROUND_Y - 26, GROUND_Y - 82, GROUND_Y - 135];
+    const y = heights[Math.floor(Math.random() * heights.length)];
+
+    collectibles.push({
+        kind: isTreat ? (selectedChar === 'cat' ? 'fish' : 'carrot') : 'star',
+        x: W + 25,
+        y,
+        r: 14,
+        bobPhase: Math.random() * Math.PI * 2
+    });
+}
+
+// --- 게임 루프 업데이트 ---
+function updateGame() {
+    frameCount++;
+
+    // 배경 구름/언덕은 대기 화면에서도 살짝 흘러가게
+    const bgSpeed = gameState === 'playing' ? speed : 1.5;
+    for (const c of clouds) {
+        c.x -= bgSpeed * c.speedFactor;
+        if (c.x < -90) c.x = W + 80;
+    }
+    for (const h of hills) {
+        h.x -= bgSpeed * 0.45;
+        if (h.x + h.w < 0) h.x = W - 20;
+    }
+
+    if (gameState !== 'playing') {
+        particles = particles.filter(pt => {
+            pt.x += pt.vx;
+            pt.y += pt.vy;
+            pt.life--;
+            return pt.life > 0;
+        });
+        return;
+    }
+
+    // 점수 & 속도 상승
+    score += 0.14 * (speed / 5.6);
+    speed = Math.min(11.5, 5.6 + score * 0.0042);
+    skyBlend = (score / 220) % 3;
+
+    // 주인공 물리
+    player.vy += 0.68;
+    player.y += player.vy;
+
+    if (player.y >= GROUND_Y) {
+        player.y = GROUND_Y;
+        player.vy = 0;
+        player.jumpsUsed = 0;
+        player.spinAngle = 0;
+    } else if (player.spinAngle > 0) {
+        player.spinAngle += 0.28;
+        if (player.spinAngle >= Math.PI * 2) player.spinAngle = 0;
+    }
+
+    // 장애물 스폰
+    spawnCooldown--;
+    if (spawnCooldown <= 0) {
+        spawnObstacle();
+        const minGap = Math.max(52, Math.round(96 - (speed - 5.6) * 6));
+        spawnCooldown = minGap + Math.floor(Math.random() * 38);
+    }
+
+    // 별·간식 스폰
+    itemCooldown--;
+    if (itemCooldown <= 0) {
+        spawnCollectible();
+        itemCooldown = 36 + Math.floor(Math.random() * 32);
+    }
+
+    // 캐릭터 판정 박스 (여유 있게 안쪽으로 잡음)
+    const curH = player.isDucking && player.y >= GROUND_Y - 1 ? player.duckHeight : player.height;
+    const pBox = {
+        left: player.x - player.width * 0.32,
+        right: player.x + player.width * 0.32,
+        top: player.y - curH + 4,
+        bottom: player.y - 3
+    };
+
+    // 장애물 이동 및 충돌 체크
+    for (const ob of obstacles) {
+        ob.x -= speed;
+        const oBox = {
+            left: ob.x - ob.w * 0.36,
+            right: ob.x + ob.w * 0.36,
+            top: ob.y - ob.h + 5,
+            bottom: ob.y - 3
+        };
+
+        const hit =
+            pBox.right > oBox.left &&
+            pBox.left < oBox.right &&
+            pBox.bottom > oBox.top &&
+            pBox.top < oBox.bottom;
+
+        if (hit) {
+            triggerGameOver();
+            return;
+        }
+    }
+    obstacles = obstacles.filter(ob => ob.x > -80);
+
+    // 별·간식 이동 및 획득 체크
+    for (const it of collectibles) {
+        it.x -= speed;
+        it.bobPhase += 0.1;
+        const drawY = it.y + Math.sin(it.bobPhase) * 4;
+        const dist = Math.hypot(player.x - it.x, (player.y - curH * 0.5) - drawY);
+        if (dist < it.r + 24) {
+            it.collected = true;
+            starCount += 1;
+            score += it.kind === 'star' ? 15 : 25;
+            playSfx('star');
+            for (let k = 0; k < 6; k++) {
+                particles.push({
+                    x: it.x,
+                    y: drawY,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: (Math.random() - 0.5) * 4,
+                    r: 3.5,
+                    color: '#fde047',
+                    life: 16
+                });
+            }
+        }
+    }
+    collectibles = collectibles.filter(it => !it.collected && it.x > -60);
+
+    // 파티클 업데이트
+    particles = particles.filter(pt => {
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life--;
+        return pt.life > 0;
+    });
+
+    updateHud();
+}
+
+// --- 배경·캐릭터·장애물 그리기 ---
+function lerpColor(hexA, hexB, t) {
+    const a = parseInt(hexA.slice(1), 16);
+    const b = parseInt(hexB.slice(1), 16);
+    const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * t);
+    const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * t);
+    const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * t);
+    return `rgb(${r},${g},${bl})`;
+}
+
+function drawSkyAndGround() {
+    const palettes = [
+        { top: '#7dd3fc', mid: '#e0f2fe', bot: '#fef9c3' }, // 낮
+        { top: '#f472b6', mid: '#fbcfe8', bot: '#fed7aa' }, // 노을
+        { top: '#1e1b4b', mid: '#312e81', bot: '#4c1d95' }  // 별밤
+    ];
+    const idx = Math.floor(skyBlend) % 3;
+    const nextIdx = (idx + 1) % 3;
+    const frac = skyBlend - Math.floor(skyBlend);
+
+    const topCol = lerpColor(palettes[idx].top, palettes[nextIdx].top, frac);
+    const midCol = lerpColor(palettes[idx].mid, palettes[nextIdx].mid, frac);
+    const botCol = lerpColor(palettes[idx].bot, palettes[nextIdx].bot, frac);
+
+    const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    grad.addColorStop(0, topCol);
+    grad.addColorStop(0.6, midCol);
+    grad.addColorStop(1, botCol);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, GROUND_Y);
+
+    // 별밤일 때 반짝이는 별
+    const nightAlpha = idx === 2 ? 1 - frac : (nextIdx === 2 ? frac : 0);
+    if (nightAlpha > 0.05) {
+        ctx.save();
+        ctx.fillStyle = `rgba(254, 249, 195, ${nightAlpha * 0.85})`;
+        for (let i = 0; i < 16; i++) {
+            const sx = ((i * 97 + frameCount * 0.2) % (W - 40)) + 20;
+            const sy = 35 + ((i * 53) % 150);
+            ctx.beginPath();
+            ctx.arc(sx, sy, (i % 2) + 1.5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    // 구름
+    for (const c of clouds) {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.scale, c.scale);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.arc(20, -4, 26, 0, Math.PI * 2);
+        ctx.arc(42, 2, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+
+    // 언덕
+    for (const h of hills) {
+        ctx.fillStyle = h.color;
+        ctx.beginPath();
+        ctx.moveTo(h.x, GROUND_Y);
+        ctx.quadraticCurveTo(h.x + h.w * 0.5, GROUND_Y - h.h, h.x + h.w, GROUND_Y);
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    // 잔디 산책길 바닥
+    ctx.fillStyle = '#4ade80';
+    ctx.fillRect(0, GROUND_Y, W, 16);
+
+    ctx.fillStyle = '#fde68a';
+    ctx.fillRect(0, GROUND_Y + 16, W, H - GROUND_Y - 16);
+
+    // 움직이는 산책길 발판 선
+    const dashOffset = (frameCount * (gameState === 'playing' ? speed : 1.5)) % 48;
+    ctx.fillStyle = 'rgba(217, 119, 6, 0.28)';
+    for (let x = -dashOffset; x < W + 48; x += 48) {
+        ctx.fillRect(x, GROUND_Y + 34, 26, 7);
+    }
+}
+
+function drawRunnerCharacter() {
+    ctx.save();
+    const duckingNow = player.isDucking && player.y >= GROUND_Y - 1;
+    const scaleY = duckingNow ? 0.62 : 1;
+    const scaleX = duckingNow ? 1.22 : 1;
+
+    ctx.translate(player.x, player.y);
+    if (player.spinAngle > 0) {
+        ctx.translate(0, -24);
+        ctx.rotate(player.spinAngle);
+        ctx.translate(0, 24);
+    }
+    ctx.scale(scaleX, scaleY);
+
+    const isCat = selectedChar === 'cat';
+    const legSwing = player.y >= GROUND_Y - 1 && gameState === 'playing'
+        ? Math.sin(frameCount * 0.35) * 7
+        : 0;
+
+    // 다리
+    ctx.strokeStyle = isCat ? '#0f172a' : '#f472b6';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-8, -10);
+    ctx.lineTo(-8 + legSwing, -1);
+    ctx.moveTo(8, -10);
+    ctx.lineTo(8 - legSwing, -1);
+    ctx.stroke();
+
+    // 귀
+    if (isCat) {
+        ctx.fillStyle = '#1e293b';
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-14, -36);
+        ctx.lineTo(-18, -53);
+        ctx.lineTo(-4, -44);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(14, -36);
+        ctx.lineTo(18, -53);
+        ctx.lineTo(4, -44);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+    } else {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = '#f472b6';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(-9, -46, 5.5, 13, -0.15, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        ctx.beginPath();
+        ctx.ellipse(9, -46, 5.5, 13, 0.15, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+    }
+
+    // 몸통/얼굴 원
+    ctx.fillStyle = isCat ? '#1e293b' : '#ffffff';
+    ctx.strokeStyle = isCat ? '#0f172a' : '#f472b6';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -24, 21, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+
+    // 눈 & 볼터치
+    ctx.fillStyle = isCat ? '#fde047' : '#be185d';
+    ctx.beginPath();
+    ctx.arc(3, -27, 3.2, 0, Math.PI * 2);
+    ctx.arc(13, -27, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(251, 113, 133, 0.5)';
+    ctx.beginPath();
+    ctx.arc(8, -21, 4, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+function drawObstaclesAndItems() {
+    for (const ob of obstacles) {
+        ctx.save();
+        if (ob.type === 'mushroom') {
+            // 기둥
+            ctx.fillStyle = '#fef3c7';
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 2.5;
+            ctx.fillRect(ob.x - 9, ob.y - 22, 18, 22);
+            ctx.strokeRect(ob.x - 9, ob.y - 22, 18, 22);
+
+            // 빨간 버섯 갓
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(ob.x, ob.y - 22, 22, Math.PI, 0);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(ob.x - 8, ob.y - 31, 4, 0, Math.PI * 2);
+            ctx.arc(ob.x + 7, ob.y - 30, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+        } else if (ob.type === 'log') {
+            ctx.fillStyle = '#a16207';
+            ctx.strokeStyle = '#713f12';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(ob.x - ob.w / 2, ob.y - ob.h, ob.w, ob.h, 12);
+            ctx.fill(); ctx.stroke();
+        } else {
+            // 낮은 비구름
+            ctx.fillStyle = '#94a3b8';
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(ob.x - 12, ob.y - 14, 14, 0, Math.PI * 2);
+            ctx.arc(ob.x + 2, ob.y - 18, 17, 0, Math.PI * 2);
+            ctx.arc(ob.x + 15, ob.y - 13, 13, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+    }
+
+    for (const it of collectibles) {
+        const drawY = it.y + Math.sin(it.bobPhase) * 4;
+        ctx.save();
+        ctx.translate(it.x, drawY);
+        if (it.kind === 'star') {
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#ca8a04';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const rad = i % 2 === 0 ? 14 : 6.5;
+                const ang = (i * Math.PI) / 5 - Math.PI / 2;
+                const px = Math.cos(ang) * rad;
+                const py = Math.sin(ang) * rad;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+        } else if (it.kind === 'fish') {
+            ctx.font = '24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🐟', 0, 1);
+        } else {
+            ctx.font = '24px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🥕', 0, 1);
+        }
+        ctx.restore();
+    }
+
+    for (const pt of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, pt.life / 24);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+function renderFrame() {
+    updateGame();
+    ctx.clearRect(0, 0, W, H);
+    drawSkyAndGround();
+    drawObstaclesAndItems();
+    drawRunnerCharacter();
+    requestAnimationFrame(renderFrame);
+}
+
+// --- 이벤트 리스너 ---
+document.getElementById('startPlayBtn').addEventListener('click', () => resetRun(true));
+document.getElementById('restartTopBtn').addEventListener('click', () => resetRun(true));
+
+document.getElementById('bgmToggleBtn').addEventListener('click', () => {
+    bgmEnabled = !bgmEnabled;
+    const btn = document.getElementById('bgmToggleBtn');
+    btn.textContent = bgmEnabled ? '🎵 BGM ON' : '🔇 BGM OFF';
+    if (bgmEnabled && gameState === 'playing') {
+        startBgmLoop();
+    } else {
+        stopBgmLoop();
+    }
+});
+
+document.querySelectorAll('.char-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+        document.querySelectorAll('.char-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedChar = btn.dataset.char;
+    });
+});
+
+canvas.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    doJump();
+});
+
+const jumpBtn = document.getElementById('jumpBtn');
+jumpBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    doJump();
+});
+
+const duckBtn = document.getElementById('duckBtn');
+duckBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    setDucking(true);
+});
+duckBtn.addEventListener('pointerup', () => setDucking(false));
+duckBtn.addEventListener('pointerleave', () => setDucking(false));
+duckBtn.addEventListener('pointercancel', () => setDucking(false));
+
+window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        if (!e.repeat) doJump();
+    } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        e.preventDefault();
+        setDucking(true);
+    }
+});
+
+window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        setDucking(false);
+    }
+});
+
+// 시작
+initScenery();
+resetRun(false);
+renderFrame();
+</script>
+</body>
+</html>
