@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>냥이 vs 토끼 동화 블록 영역 넓히기 (14×14)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(165deg, #fffbeb 0%, #fce7f3 50%, #e0e7ff 100%);
+            min-height: 100dvh;
+            margin: 0;
+            color: #1e293b;
+            overflow-x: hidden;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        .fairy-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 3px solid #fbcfe8;
+            border-radius: 22px;
+            box-shadow: 0 8px 22px rgba(139, 92, 246, 0.11);
+        }
+        .pill-btn {
+            border-radius: 9999px;
+            border: 2px solid #e2e8f0;
+            background: #ffffff;
+            transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            cursor: pointer;
+        }
+        .pill-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        .pill-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
+        .board-outer {
+            background: linear-gradient(135deg, #a5b4fc 0%, #f9a8d4 50%, #fde68a 100%);
+            padding: 7px;
+            border-radius: 24px;
+            box-shadow: 0 12px 26px rgba(99, 102, 241, 0.18);
+        }
+        .grid-14 {
+            display: grid;
+            grid-template-columns: repeat(14, minmax(0, 1fr));
+            grid-template-rows: repeat(14, minmax(0, 1fr));
+            aspect-ratio: 1 / 1;
+            width: 100%;
+            background: #fffdf7;
+            border-radius: 17px;
+            overflow: hidden;
+            border: 2px solid #cbd5e1;
+        }
+        .board-cell {
+            position: relative;
+            border-right: 1px solid rgba(148, 163, 184, 0.35);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.35);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        .board-cell:nth-child(14n) {
+            border-right: none;
+        }
+        .board-cell:nth-last-child(-n+14) {
+            border-bottom: none;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0.4; }
+            75% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .cell-pop {
+            animation: popIn 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes confettiDrop {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(150px) rotate(320deg); opacity: 0; }
+        }
+        .confetti-item {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            animation: confettiDrop 1.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start p-2 sm:p-3.5">
+
+<div class="w-full max-w-md flex flex-col gap-2 pb-6">
+
+    <!-- 상단 헤더 -->
+    <header class="fairy-card px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl shrink-0">🧩</span>
+            <div class="min-w-0">
+                <h1 class="font-jua text-base sm:text-lg text-indigo-950 leading-tight truncate">냥이 vs 토끼 블록 영역 넓히기</h1>
+                <p class="text-[11px] font-bold text-pink-600 truncate">14×14 보드 · 모서리(꼭짓점) 연결 놀이</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+            <button id="helpBtn" type="button" class="pill-btn bg-purple-50 border-purple-300 text-purple-900 px-2.5 py-1 text-xs font-bold">
+                ❓ 놀이법
+            </button>
+            <button id="resetBtn" type="button" class="pill-btn bg-amber-100 border-amber-300 text-amber-950 px-2.5 py-1 text-xs font-bold">
+                🔄 다시
+            </button>
+        </div>
+    </header>
+
+    <!-- 팀 점수 및 차례 카드 -->
+    <section class="grid grid-cols-2 gap-2">
+        <!-- 까만 냥이 팀 (1: 남색/인디고 계열, 좌상단 (0,0) 시작) -->
+        <div id="catScoreCard" class="fairy-card px-3 py-1.5 flex items-center justify-between border-indigo-400 bg-gradient-to-r from-indigo-50 to-white transition-all">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl shrink-0">🐱</span>
+                <div class="min-w-0">
+                    <div class="font-jua text-xs sm:text-sm text-indigo-950 truncate">까만 냥이 팀</div>
+                    <div class="text-[11px] font-bold text-indigo-700">
+                        영역 <span id="catAreaScore">0</span>칸 · 조각 <span id="catLeftCount">10</span>개
+                    </div>
+                </div>
+            </div>
+            <span id="catBadge" class="font-jua text-[10px] px-2 py-0.5 rounded-full bg-indigo-600 text-white shrink-0">
+                차례!
+            </span>
+        </div>
+
+        <!-- 하얀 토끼 팀 (2: 코랄/핑크 계열, 우하단 (13,13) 시작) -->
+        <div id="rabbitScoreCard" class="fairy-card px-3 py-1.5 flex items-center justify-between border-pink-200 bg-gradient-to-r from-pink-50 to-white transition-all">
+            <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xl shrink-0">🐰</span>
+                <div class="min-w-0">
+                    <div class="font-jua text-xs sm:text-sm text-pink-950 truncate">하얀 토끼 팀</div>
+                    <div class="text-[11px] font-bold text-pink-700">
+                        영역 <span id="rabbitAreaScore">0</span>칸 · 조각 <span id="rabbitLeftCount">10</span>개
+                    </div>
+                </div>
+            </div>
+            <span id="rabbitBadge" class="hidden font-jua text-[10px] px-2 py-0.5 rounded-full bg-pink-500 text-white shrink-0">
+                차례!
+            </span>
+        </div>
+    </section>
+
+    <!-- 상태 안내 & '이 자리에 놓기' 확정 바 -->
+    <section id="statusBar" class="rounded-2xl bg-white/95 border-2 border-indigo-300 px-3 py-1.5 flex items-center justify-between gap-2 shadow-sm min-h-[44px]">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <span id="statusEmoji" class="text-lg shrink-0">🐾</span>
+            <p id="statusText" class="text-xs font-bold text-slate-800 leading-snug">
+                까만 냥이 차례! 왼쪽 위 ★ 모서리 칸부터 블록을 놓아보세요.
+            </p>
+        </div>
+        <button id="confirmPlaceBtn" type="button" disabled class="pill-btn bg-emerald-500 border-emerald-600 text-white font-jua text-xs px-3 py-1.5 shrink-0 shadow">
+            이 자리에 놓기 ✨
+        </button>
+    </section>
+
+    <!-- 14x14 보드 -->
+    <section class="board-outer">
+        <div id="gameBoard" class="grid-14">
+            <!-- JS로 196칸 렌더링 -->
+        </div>
+    </section>
+
+    <!-- 블록 변형(회전/뒤집기) 및 액션 버튼 바 -->
+    <section class="fairy-card p-2 flex flex-col gap-1.5">
+        <div class="grid grid-cols-5 gap-1">
+            <button id="rotateBtn" type="button" class="pill-btn py-1.5 px-1 text-[11px] font-bold text-indigo-950 bg-indigo-50 border-indigo-200 flex flex-col items-center">
+                <span>↻</span>
+                <span>90° 회전</span>
+            </button>
+            <button id="flipBtn" type="button" class="pill-btn py-1.5 px-1 text-[11px] font-bold text-pink-950 bg-pink-50 border-pink-200 flex flex-col items-center">
+                <span>⇄</span>
+                <span>좌우 뒤집기</span>
+            </button>
+            <button id="hintToggleBtn" type="button" class="pill-btn py-1.5 px-1 text-[11px] font-bold text-amber-950 bg-amber-50 border-amber-200 flex flex-col items-center">
+                <span>💡</span>
+                <span id="hintBtnText">힌트 ON</span>
+            </button>
+            <button id="undoBtn" type="button" disabled class="pill-btn py-1.5 px-1 text-[11px] font-bold text-slate-800 bg-slate-50 border-slate-200 flex flex-col items-center">
+                <span>↩️</span>
+                <span>무르기</span>
+            </button>
+            <button id="passBtn" type="button" class="pill-btn py-1.5 px-1 text-[11px] font-bold text-rose-900 bg-rose-50 border-rose-200 flex flex-col items-center">
+                <span>⏭️</span>
+                <span>패스</span>
+            </button>
+        </div>
+
+        <!-- 현재 차례 팀의 블록 팔레트 -->
+        <div class="pt-1">
+            <div class="flex items-center justify-between px-1 mb-1">
+                <span id="paletteTitle" class="font-jua text-xs text-indigo-950">🐱 까만 냥이 블록 고르기</span>
+                <span class="text-[10px] font-bold text-slate-500">조각을 누른 뒤 보드 위를 터치하세요</span>
+            </div>
+            <div id="piecePalette" class="grid grid-cols-5 gap-1.5 max-h-[146px] overflow-y-auto p-1 rounded-2xl bg-slate-50/90 border border-slate-200">
+                <!-- JS로 블록 카드 렌더링 -->
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- 놀이법 모달 -->
+<div id="helpModal" class="hidden fixed inset-0 bg-indigo-950/60 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full space-y-3 border-purple-300">
+        <div class="flex items-center justify-between">
+            <h2 class="font-jua text-xl text-purple-950">❓ 동화 블록 영역 넓히기 규칙</h2>
+            <button id="closeHelpBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold">닫기</button>
+        </div>
+        <div class="space-y-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-2.5">
+                <b class="text-indigo-950">1. 첫 블록은 내 모서리(★)부터!</b><br>
+                까만 냥이는 왼쪽 위(1행 1열), 하얀 토끼는 오른쪽 아래(14행 14열) 별 칸을 덮도록 첫 조각을 놓아요.
+            </div>
+            <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-2.5">
+                <b class="text-emerald-950">2. 꼭짓점(대각선) 연결 & 변 금지!</b><br>
+                내 조각끼리는 <b>대각선 꼭짓점</b>만 맞닿아야 해요. 가로·세로 변이 직접 닿으면 안 되지만, <b>상대 조각과는 변이 닿아도 괜찮아요!</b>
+            </div>
+            <div class="bg-pink-50 border border-pink-200 rounded-xl p-2.5">
+                <b class="text-pink-950">3. 놓기 확정 & 승부 판정</b><br>
+                보드를 터치해 초록색 미리보기를 확인한 뒤 <b>'이 자리에 놓기'</b>를 누르세요. 두 팀 모두 더 이상 못 놓거나 연속 패스하면 <b>보드의 내 칸 수가 많은 팀</b>이 이깁니다!
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 게임 종료 축하 모달 -->
+<div id="gameOverModal" class="hidden fixed inset-0 bg-indigo-950/65 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full text-center space-y-3 border-amber-400">
+        <div id="endAvatar" class="text-5xl">🏆👑🎉</div>
+        <h2 id="endTitle" class="font-jua text-2xl text-indigo-950">영역 넓히기 끝!</h2>
+        <p id="endSummary" class="text-sm font-bold text-slate-700 leading-relaxed"></p>
+        <div class="grid grid-cols-2 gap-2 text-xs font-bold bg-amber-50 border-2 border-amber-200 rounded-2xl p-2.5">
+            <div class="text-indigo-900">🐱 냥이 영역: <span id="finalCatScore" class="text-base font-black">0</span>칸</div>
+            <div class="text-pink-900">🐰 토끼 영역: <span id="finalRabbitScore" class="text-base font-black">0</span>칸</div>
+        </div>
+        <button id="playAgainModalBtn" type="button" class="w-full py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 font-jua text-lg text-amber-950 shadow">
+            다시 한 판! 🔄
+        </button>
+    </div>
+</div>
+
+<script>
+/**
+ * 냥이 vs 토끼 동화 블록 영역 넓히기 (14x14)
+ * - 팀 1 ('cat'): 까만 냥이 팀 (남색/인디고 계열, 시작점 (0, 0))
+ * - 팀 2 ('rabbit'): 하얀 토끼 팀 (코랄/핑크 계열, 시작점 (13, 13))
+ */
+
+const BOARD_SIZE = 14;
+const START_POS = {
+    cat: { r: 0, c: 0 },
+    rabbit: { r: BOARD_SIZE - 1, c: BOARD_SIZE - 1 }
+};
+
+// 1칸 ~ 5칸짜리 폴리노미노 블록 세트 (10종)
+const BASE_PIECES = [
+    { id: 'm1', name: '1칸 콩', shape: [[1]] },
+    { id: 'd2', name: '2칸 막대', shape: [[1, 1]] },
+    { id: 't3', name: '3칸 막대', shape: [[1, 1, 1]] },
+    { id: 'l3', name: '3칸 ㄱ자', shape: [[1, 0], [1, 1]] },
+    { id: 'o4', name: '4칸 네모', shape: [[1, 1], [1, 1]] },
+    { id: 'i4', name: '4칸 긴막대', shape: [[1, 1, 1, 1]] },
+    { id: 't4', name: '4칸 T자', shape: [[1, 1, 1], [0, 1, 0]] },
+    { id: 'z4', name: '4칸 지그재그', shape: [[1, 1, 0], [0, 1, 1]] },
+    { id: 'p5', name: '5칸 계단', shape: [[1, 1, 0], [1, 1, 0], [1, 0, 0]] },
+    { id: 'u5', name: '5칸 ㄷ자', shape: [[1, 0, 1], [1, 1, 1]] }
+];
+
+// --- 도형 변형(회전·반전) 헬퍼 ---
+function normalizeShape(matrix) {
+    let rows = matrix.length;
+    let cols = matrix[0].length;
+    let minR = rows, maxR = -1, minC = cols, maxC = -1;
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            if (matrix[r][c]) {
+                if (r < minR) minR = r;
+                if (r > maxR) maxR = r;
+                if (c < minC) minC = c;
+                if (c > maxC) maxC = c;
+            }
+        }
+    }
+    if (maxR < 0) return [[1]];
+    const trimmed = [];
+    for (let r = minR; r <= maxR; r++) {
+        const line = [];
+        for (let c = minC; c <= maxC; c++) {
+            line.push(matrix[r][c] ? 1 : 0);
+        }
+        trimmed.push(line);
+    }
+    return trimmed;
+}
+
+function rotateShapeCW(matrix) {
+    const rows = matrix.length;
+    const cols = matrix[0].length;
+    const rotated = Array.from({ length: cols }, () => Array(rows).fill(0));
+    for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+            rotated[c][rows - 1 - r] = matrix[r][c];
+        }
+    }
+    return normalizeShape(rotated);
+}
+
+function flipShapeHorizontal(matrix) {
+    const flipped = matrix.map(row => [...row].reverse());
+    return normalizeShape(flipped);
+}
+
+function getAllUniqueOrientations(baseMatrix) {
+    const seen = new Set();
+    const list = [];
+    let cur = normalizeShape(baseMatrix);
+    for (let f = 0; f < 2; f++) {
+        for (let rot = 0; rot < 4; rot++) {
+            const key = cur.map(r => r.join('')).join('/');
+            if (!seen.has(key)) {
+                seen.add(key);
+                list.push(cur);
+            }
+            cur = rotateShapeCW(cur);
+        }
+        cur = flipShapeHorizontal(cur);
+    }
+    return list;
+}
+
+// --- 사운드 & 컨페티 ---
+const audioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
+    ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+function playTone(freq, dur = 0.09, type = 'triangle', delay = 0) {
+    if (!audioCtx) return;
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.12, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+    } catch (e) {}
+}
+
+function spawnConfetti() {
+    const icons = ['🐱', '🐰', '🧩', '⭐', '🌸', '🎉'];
+    for (let i = 0; i < 20; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-item text-2xl';
+        el.textContent = icons[i % icons.length];
+        el.style.left = `${10 + Math.random() * 80}%`;
+        el.style.top = `${12 + Math.random() * 25}%`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1350);
+    }
+}
+
+// --- 게임 상태 ---
+let board = []; // null | 'cat' | 'rabbit'
+let turn = 'cat'; // 'cat' | 'rabbit'
+let usedPieces = { cat: new Set(), rabbit: new Set() };
+let selectedPieceId = 'm1';
+let currentShape = normalizeShape(BASE_PIECES[0].shape);
+let anchorPos = null; // 미리보기 기준 좌표 { r, c } (블록 좌상단 기준)
+let historyStack = []; // { board, turn, usedPieces, consecutivePasses, lastPlacedCells }
+let lastPlacedCells = new Set();
+let consecutivePasses = 0;
+let showHints = true;
+let gameEnded = false;
+
+function inBounds(r, c) {
+    return r >= 0 && r < BOARD_SIZE && c >= 0 && c < BOARD_SIZE;
+}
+
+function hasAnyTeamPieceOnBoard(team) {
+    for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+            if (board[r][c] === team) return true;
+        }
+    }
+    return false;
+}
+
+/**
+ * 특정 도형(shape)을 기준 좌표(baseR, baseC)에 놓을 수 있는지 검증
+ * - 모든 블록 칸이 보드 범위 내이고 빈칸이어야 함
+ * - 첫 블록: 팀의 시작 모서리 칸을 반드시 포함
+ * - 이후 블록: 내 팀 블록과 가로·세로 변(상하좌우)이 맞닿으면 안 되고, 대각선 꼭짓점(4대각선)이 최소 1칸 이상 닿아야 함
+ */
+function canPlaceShapeAt(team, shape, baseR, baseC) {
+    const h = shape.length;
+    const w = shape[0].length;
+    const occupiedByShape = [];
+
+    for (let dr = 0; dr < h; dr++) {
+        for (let dc = 0; dc < w; dc++) {
+            if (!shape[dr][dc]) continue;
+            const r = baseR + dr;
+            const c = baseC + dc;
+            if (!inBounds(r, c)) return false;
+            if (board[r][c] !== null) return false;
+            occupiedByShape.push({ r, c });
+        }
+    }
+    if (!occupiedByShape.length) return false;
+
+    const isFirstMove = !hasAnyTeamPieceOnBoard(team);
+    if (isFirstMove) {
+        const start = START_POS[team];
+        return occupiedByShape.some(pt => pt.r === start.r && pt.c === start.c);
+    }
+
+    const shapeSet = new Set(occupiedByShape.map(pt => `${pt.r},${pt.c}`));
+    const orthoDirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+    const diagDirs = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+
+    let touchesOwnCorner = false;
+
+    for (const pt of occupiedByShape) {
+        // 1) 내 팀 돌과 가로·세로 변 인접 금지
+        for (const [or, oc] of orthoDirs) {
+            const nr = pt.r + or;
+            const nc = pt.c + oc;
+            if (inBounds(nr, nc) && !shapeSet.has(`${nr},${nc}`) && board[nr][nc] === team) {
+                return false;
+            }
+        }
+        // 2) 내 팀 돌과 대각선 꼭짓점 인접 여부 확인
+        for (const [dr, dc] of diagDirs) {
+            const nr = pt.r + dr;
+            const nc = pt.c + dc;
+            if (inBounds(nr, nc) && board[nr][nc] === team) {
+                touchesOwnCorner = true;
+            }
+        }
+    }
+
+    return touchesOwnCorner;
+}
+
+/**
+ * 초등학생 입문용 힌트: 현재 선택된 블록(또는 사용 가능한 아무 블록)을 놓을 수 있는 보드 칸 집합 계산
+ */
+function computeValidAnchorCells(team, shape) {
+    const validAnchors = [];
+    for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+            if (canPlaceShapeAt(team, shape, r, c)) {
+                validAnchors.push({ r, c });
+            }
+        }
+    }
+    return validAnchors;
+}
+
+function getPreviewCells() {
+    if (!anchorPos || !selectedPieceId || usedPieces[turn].has(selectedPieceId)) return [];
+    const cells = [];
+    for (let dr = 0; dr < currentShape.length; dr++) {
+        for (let dc = 0; dc < currentShape[0].length; dc++) {
+            if (!currentShape[dr][dc]) continue;
+            cells.push({
+                r: anchorPos.r + dr,
+                c: anchorPos.c + dc
+            });
+        }
+    }
+    return cells;
+}
+
+function isPreviewValid() {
+    if (!anchorPos || !selectedPieceId || usedPieces[turn].has(selectedPieceId)) return false;
+    return canPlaceShapeAt(turn, currentShape, anchorPos.r, anchorPos.c);
+}
+
+// --- 게임 초기화 및 진행 ---
+function initGame() {
+    board = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill(null));
+    turn = 'cat';
+    usedPieces = { cat: new Set(), rabbit: new Set() };
+    selectPieceById(BASE_PIECES[0].id);
+    anchorPos = null;
+    historyStack = [];
+    lastPlacedCells = new Set();
+    consecutivePasses = 0;
+    gameEnded = false;
+
+    document.getElementById('gameOverModal').classList.add('hidden');
+    renderAll();
+}
+
+function selectPieceById(pieceId) {
+    const def = BASE_PIECES.find(p => p.id === pieceId);
+    if (!def) return;
+    selectedPieceId = pieceId;
+    currentShape = normalizeShape(def.shape);
+    anchorPos = null;
+    renderAll();
+}
+
+function pushHistorySnapshot() {
+    historyStack.push({
+        board: board.map(row => [...row]),
+        turn,
+        usedPieces: {
+            cat: new Set(usedPieces.cat),
+            rabbit: new Set(usedPieces.rabbit)
+        },
+        consecutivePasses,
+        lastPlacedCells: new Set(lastPlacedCells)
+    });
+}
+
+function confirmPlacement() {
+    if (gameEnded || !isPreviewValid()) return;
+    pushHistorySnapshot();
+
+    const placedNow = new Set();
+    for (let dr = 0; dr < currentShape.length; dr++) {
+        for (let dc = 0; dc < currentShape[0].length; dc++) {
+            if (!currentShape[dr][dc]) continue;
+            const r = anchorPos.r + dr;
+            const c = anchorPos.c + dc;
+            board[r][c] = turn;
+            placedNow.add(`${r},${c}`);
+        }
+    }
+
+    usedPieces[turn].add(selectedPieceId);
+    lastPlacedCells = placedNow;
+    consecutivePasses = 0;
+    anchorPos = null;
+
+    playTone(turn === 'cat' ? 523.25 : 659.25, 0.11, 'triangle', 0);
+
+    // 한 팀이 모든 블록(10개)을 다 놓으면 즉시 게임 종료
+    if (usedPieces[turn].size === BASE_PIECES.length) {
+        finishGame(`${turn === 'cat' ? '🐱 까만 냥이 팀' : '🐰 하얀 토끼 팀'}이 모든 블록을 다 내려놓았어요!`);
+        return;
+    }
+
+    switchTurn();
+    renderAll();
+}
+
+function switchTurn() {
+    turn = turn === 'cat' ? 'rabbit' : 'cat';
+    anchorPos = null;
+
+    // 다음 차례 팀에서 아직 안 쓴 첫 번째 블록 자동 선택
+    const nextAvailable = BASE_PIECES.find(p => !usedPieces[turn].has(p.id));
+    if (nextAvailable) {
+        selectedPieceId = nextAvailable.id;
+        currentShape = normalizeShape(nextAvailable.shape);
+    } else {
+        selectedPieceId = null;
+    }
+}
+
+function handlePassTurn() {
+    if (gameEnded) return;
+    pushHistorySnapshot();
+    consecutivePasses += 1;
+    playTone(330, 0.1, 'sine', 0);
+
+    if (consecutivePasses >= 2) {
+        finishGame('양쪽 모두 차례를 넘겨 영역 넓히기를 마쳤어요!');
+        return;
+    }
+
+    switchTurn();
+    renderAll();
+}
+
+function handleUndo() {
+    if (!historyStack.length) return;
+    const prev = historyStack.pop();
+    board = prev.board;
+    turn = prev.turn;
+    usedPieces = prev.usedPieces;
+    consecutivePasses = prev.consecutivePasses;
+    lastPlacedCells = prev.lastPlacedCells;
+    anchorPos = null;
+    gameEnded = false;
+
+    const firstUnused = BASE_PIECES.find(p => !usedPieces[turn].has(p.id));
+    if (firstUnused) {
+        selectedPieceId = firstUnused.id;
+        currentShape = normalizeShape(firstUnused.shape);
+    }
+
+    document.getElementById('gameOverModal').classList.add('hidden');
+    playTone(392, 0.08, 'sine', 0);
+    renderAll();
+}
+
+function getScores() {
+    let cat = 0;
+    let rabbit = 0;
+    for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+            if (board[r][c] === 'cat') cat++;
+            else if (board[r][c] === 'rabbit') rabbit++;
+        }
+    }
+    return { cat, rabbit };
+}
+
+function finishGame(reasonText) {
+    gameEnded = true;
+    renderAll();
+
+    const { cat, rabbit } = getScores();
+    document.getElementById('finalCatScore').textContent = cat;
+    document.getElementById('finalRabbitScore').textContent = rabbit;
+
+    const avatarEl = document.getElementById('endAvatar');
+    const titleEl = document.getElementById('endTitle');
+    const summaryEl = document.getElementById('endSummary');
+
+    if (cat > rabbit) {
+        avatarEl.textContent = '🐱👑🎉';
+        titleEl.textContent = '까만 냥이 팀 승리!';
+        summaryEl.textContent = `${reasonText} 냥이 팀이 ${cat - rabbit}칸 더 넓게 차지했어요!`;
+    } else if (rabbit > cat) {
+        avatarEl.textContent = '🐰👑🎉';
+        titleEl.textContent = '하얀 토끼 팀 승리!';
+        summaryEl.textContent = `${reasonText} 토끼 팀이 ${rabbit - cat}칸 더 넓게 차지했어요!`;
+    } else {
+        avatarEl.textContent = '🤝✨🌸';
+        titleEl.textContent = '사이좋게 무승부!';
+        summaryEl.textContent = `${reasonText} 두 팀 모두 똑같은 넓이로 영역을 나누었어요!`;
+    }
+
+    playTone(523.25, 0.15, 'triangle', 0);
+    playTone(659.25, 0.15, 'triangle', 0.12);
+    playTone(783.99, 0.22, 'triangle', 0.24);
+    spawnConfetti();
+    document.getElementById('gameOverModal').classList.remove('hidden');
+}
+
+// --- 렌더링 ---
+function renderScoresAndTurn() {
+    const { cat, rabbit } = getScores();
+    document.getElementById('catAreaScore').textContent = cat;
+    document.getElementById('rabbitAreaScore').textContent = rabbit;
+    document.getElementById('catLeftCount').textContent = BASE_PIECES.length - usedPieces.cat.size;
+    document.getElementById('rabbitLeftCount').textContent = BASE_PIECES.length - usedPieces.rabbit.size;
+
+    const isCat = turn === 'cat';
+    document.getElementById('catBadge').classList.toggle('hidden', !isCat || gameEnded);
+    document.getElementById('rabbitBadge').classList.toggle('hidden', isCat || gameEnded);
+
+    document.getElementById('catScoreCard').className = isCat && !gameEnded
+        ? 'fairy-card px-3 py-1.5 flex items-center justify-between border-2 border-indigo-600 bg-gradient-to-r from-indigo-100 to-white transition-all'
+        : 'fairy-card px-3 py-1.5 flex items-center justify-between border-indigo-200 bg-gradient-to-r from-indigo-50/70 to-white opacity-80 transition-all';
+
+    document.getElementById('rabbitScoreCard').className = !isCat && !gameEnded
+        ? 'fairy-card px-3 py-1.5 flex items-center justify-between border-2 border-pink-500 bg-gradient-to-r from-pink-100 to-white transition-all'
+        : 'fairy-card px-3 py-1.5 flex items-center justify-between border-pink-200 bg-gradient-to-r from-pink-50/70 to-white opacity-80 transition-all';
+
+    document.getElementById('undoBtn').disabled = historyStack.length === 0;
+    document.getElementById('hintBtnText').textContent = showHints ? '힌트 ON' : '힌트 OFF';
+
+    const confirmBtn = document.getElementById('confirmPlaceBtn');
+    const validNow = isPreviewValid();
+    confirmBtn.disabled = gameEnded || !validNow;
+
+    const emojiEl = document.getElementById('statusEmoji');
+    const textEl = document.getElementById('statusText');
+
+    if (gameEnded) {
+        emojiEl.textContent = '🏆';
+        textEl.textContent = '게임이 끝났어요! 다시 한 판 눌러 또 놀아보세요.';
+        return;
+    }
+
+    const teamLabel = isCat ? '🐱 까만 냥이' : '🐰 하얀 토끼';
+    if (anchorPos) {
+        if (validNow) {
+            emojiEl.textContent = '✅';
+            textEl.textContent = `${teamLabel} 블록을 놓을 수 있어요! '이 자리에 놓기'를 눌러주세요.`;
+        } else {
+            emojiEl.textContent = '⚠️';
+            textEl.textContent = '이 자리엔 놓을 수 없어요! (모서리 연결 또는 빈칸 확인)';
+        }
+    } else {
+        const isFirst = !hasAnyTeamPieceOnBoard(turn);
+        emojiEl.textContent = isCat ? '🐾' : '🥕';
+        textEl.textContent = isFirst
+            ? `${teamLabel} 차례! ${isCat ? '왼쪽 위(★)' : '오른쪽 아래(★)'} 모서리 칸을 덮어보세요.`
+            : `${teamLabel} 차례! 내 블록과 대각선 모서리가 닿는 곳에 놓아보세요.`;
+    }
+}
+
+function renderBoard() {
+    const boardEl = document.getElementById('gameBoard');
+    const previewCells = getPreviewCells();
+    const previewMap = new Map(previewCells.map(p => [`${p.r},${p.c}`, p]));
+    const validPreview = isPreviewValid();
+
+    // 힌트 계산 (미리보기 없을 때만 은은하게 표시)
+    const hintCellsSet = new Set();
+    if (!gameEnded && showHints && !anchorPos && selectedPieceId && !usedPieces[turn].has(selectedPieceId)) {
+        const anchors = computeValidAnchorCells(turn, currentShape);
+        for (const a of anchors) {
+            for (let dr = 0; dr < currentShape.length; dr++) {
+                for (let dc = 0; dc < currentShape[0].length; dc++) {
+                    if (currentShape[dr][dc] && inBounds(a.r + dr, a.c + dc)) {
+                        hintCellsSet.add(`${a.r + dr},${a.c + dc}`);
+                    }
+                }
+            }
+        }
+    }
+
+    let html = '';
+    for (let r = 0; r < BOARD_SIZE; r++) {
+        for (let c = 0; c < BOARD_SIZE; c++) {
+            const key = `${r},${c}`;
+            const owner = board[r][c];
+            const isCatStart = r === START_POS.cat.r && c === START_POS.cat.c && !owner;
+            const isRabbitStart = r === START_POS.rabbit.r && c === START_POS.rabbit.c && !owner;
+            const isLast = lastPlacedCells.has(key);
+            const inPreview = previewMap.has(key);
+            const inHint = hintCellsSet.has(key);
+
+            let cellBg = '';
+            let content = '';
+
+            if (owner === 'cat') {
+                cellBg = 'bg-indigo-900';
+                content = `<span class="w-[72%] h-[72%] rounded-full bg-indigo-400/30 border border-indigo-200/50 flex items-center justify-center text-[10px] ${isLast ? 'cell-pop' : ''}">${isLast ? '★' : ''}</span>`;
+            } else if (owner === 'rabbit') {
+                cellBg = 'bg-rose-400';
+                content = `<span class="w-[72%] h-[72%] rounded-full bg-white/45 border border-white/80 flex items-center justify-center text-[10px] text-rose-950 ${isLast ? 'cell-pop' : ''}">${isLast ? '♥' : ''}</span>`;
+            } else if (inPreview) {
+                cellBg = validPreview ? 'bg-emerald-400/75 ring-2 ring-inset ring-emerald-700' : 'bg-red-400/75 ring-2 ring-inset ring-red-700';
+                content = `<span class="text-[11px] font-black text-white drop-shadow">${validPreview ? '✓' : '✕'}</span>`;
+            } else if (inHint) {
+                cellBg = turn === 'cat' ? 'bg-indigo-200/55' : 'bg-pink-200/65';
+                content = `<span class="w-2 h-2 rounded-full ${turn === 'cat' ? 'bg-indigo-500/65' : 'bg-pink-500/65'}"></span>`;
+            } else if (isCatStart) {
+                cellBg = 'bg-indigo-100/80';
+                content = `<span class="text-xs font-black text-indigo-700">★</span>`;
+            } else if (isRabbitStart) {
+                cellBg = 'bg-pink-100/80';
+                content = `<span class="text-xs font-black text-pink-600">★</span>`;
+            }
+
+            html += `<button type="button" data-r="${r}" data-c="${c}" class="board-cell ${cellBg} focus:outline-none">${content}</button>`;
+        }
+    }
+
+    boardEl.innerHTML = html;
+}
+
+function renderPalette() {
+    const titleEl = document.getElementById('paletteTitle');
+    const paletteEl = document.getElementById('piecePalette');
+    const isCat = turn === 'cat';
+
+    titleEl.textContent = isCat ? '🐱 까만 냥이 블록 고르기' : '🐰 하얀 토끼 블록 고르기';
+    titleEl.className = `font-jua text-xs ${isCat ? 'text-indigo-950' : 'text-pink-950'}`;
+
+    const activeColorClass = isCat ? 'bg-indigo-900 border-indigo-950' : 'bg-rose-400 border-rose-600';
+    const previewColorClass = isCat ? 'bg-indigo-700' : 'bg-pink-400';
+
+    let html = '';
+    for (const p of BASE_PIECES) {
+        const used = usedPieces[turn].has(p.id);
+        const selected = selectedPieceId === p.id && !used;
+        const shapeToDraw = selected ? currentShape : normalizeShape(p.shape);
+        const rows = shapeToDraw.length;
+        const cols = shapeToDraw[0].length;
+
+        let miniGrid = `<div class="grid gap-[1.5px]" style="grid-template-columns: repeat(${cols}, 7px); grid-template-rows: repeat(${rows}, 7px);">`;
+        for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+                if (shapeToDraw[r][c]) {
+                    miniGrid += `<div class="w-[7px] h-[7px] rounded-[1.5px] ${used ? 'bg-slate-300' : previewColorClass}"></div>`;
+                } else {
+                    miniGrid += `<div class="w-[7px] h-[7px]"></div>`;
+                }
+            }
+        }
+        miniGrid += `</div>`;
+
+        html += `
+            <button type="button" data-piece-id="${p.id}" ${used || gameEnded ? 'disabled' : ''}
+                class="p-1.5 rounded-xl border-2 flex flex-col items-center justify-center gap-1 transition-all min-h-[54px] cursor-pointer
+                ${selected ? `${activeColorClass} bg-opacity-10 ring-2 ${isCat ? 'ring-indigo-500 bg-indigo-50' : 'ring-pink-400 bg-pink-50'}` : 'bg-white border-slate-200 hover:border-slate-300'}
+                ${used ? 'opacity-35 cursor-not-allowed bg-slate-100' : ''}">
+                ${miniGrid}
+                <span class="text-[9px] font-bold ${used ? 'line-through text-slate-400' : 'text-slate-700'} truncate max-w-full">${p.name}</span>
+            </button>
+        `;
+    }
+
+    paletteEl.innerHTML = html;
+}
+
+function renderAll() {
+    renderScoresAndTurn();
+    renderBoard();
+    renderPalette();
+}
+
+// --- 이벤트 리스너 ---
+document.getElementById('gameBoard').addEventListener('click', (e) => {
+    if (gameEnded) return;
+    const btn = e.target.closest('button.board-cell');
+    if (!btn) return;
+    if (!selectedPieceId || usedPieces[turn].has(selectedPieceId)) return;
+
+    const r = Number(btn.dataset.r);
+    const c = Number(btn.dataset.c);
+
+    // 이미 같은 위치에 유효한 미리보기가 떠 있는 상태에서 다시 누르면 바로 확정 착수
+    if (anchorPos && anchorPos.r === r && anchorPos.c === c && isPreviewValid()) {
+        confirmPlacement();
+        return;
+    }
+
+    anchorPos = { r, c };
+    playTone(600, 0.05, 'sine', 0);
+    renderAll();
+});
+
+document.getElementById('confirmPlaceBtn').addEventListener('click', confirmPlacement);
+
+document.getElementById('piecePalette').addEventListener('click', (e) => {
+    if (gameEnded) return;
+    const btn = e.target.closest('button[data-piece-id]');
+    if (!btn || btn.disabled) return;
+    selectPieceById(btn.dataset.pieceId);
+    playTone(540, 0.05, 'sine', 0);
+});
+
+document.getElementById('rotateBtn').addEventListener('click', () => {
+    if (gameEnded || !selectedPieceId) return;
+    currentShape = rotateShapeCW(currentShape);
+    playTone(680, 0.06, 'triangle', 0);
+    renderAll();
+});
+
+document.getElementById('flipBtn').addEventListener('click', () => {
+    if (gameEnded || !selectedPieceId) return;
+    currentShape = flipShapeHorizontal(currentShape);
+    playTone(620, 0.06, 'triangle', 0);
+    renderAll();
+});
+
+document.getElementById('hintToggleBtn').addEventListener('click', () => {
+    showHints = !showHints;
+    renderBoard();
+    renderScoresAndTurn();
+});
+
+document.getElementById('undoBtn').addEventListener('click', handleUndo);
+document.getElementById('passBtn').addEventListener('click', handlePassTurn);
+
+document.getElementById('resetBtn').addEventListener('click', initGame);
+document.getElementById('playAgainModalBtn').addEventListener('click', initGame);
+
+document.getElementById('helpBtn').addEventListener('click', () => {
+    document.getElementById('helpModal').classList.remove('hidden');
+});
+document.getElementById('closeHelpBtn').addEventListener('click', () => {
+    document.getElementById('helpModal').classList.add('hidden');
+});
+
+// 시작
+initGame();
+</script>
+</body>
+</html>
