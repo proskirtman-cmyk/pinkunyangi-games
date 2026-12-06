@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>냥이 vs 토끼 동화 오목 - 가족 함께하는 귀여운 오목</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: linear-gradient(165deg, #fef9c3 0%, #fce7f3 45%, #e0f2fe 100%);
+            min-height: 100dvh;
+            margin: 0;
+            color: #3b0764;
+            overflow-x: hidden;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        .fairy-card {
+            background: rgba(255, 255, 255, 0.94);
+            border: 3px solid #fbcfe8;
+            border-radius: 24px;
+            box-shadow: 0 10px 24px rgba(219, 39, 119, 0.12);
+        }
+        .pill-btn {
+            border-radius: 9999px;
+            border: 2px solid #f5d0fe;
+            background: #ffffff;
+            transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            cursor: pointer;
+        }
+        .pill-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+        .pill-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+        .board-frame {
+            background: linear-gradient(135deg, #fde68a 0%, #fbcfe8 50%, #bae6fd 100%);
+            padding: 9px;
+            border-radius: 26px;
+            box-shadow: 0 14px 30px rgba(168, 85, 247, 0.18), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+            border: 3px solid #ffffff;
+        }
+        .omok-surface {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            background: radial-gradient(circle at 30% 25%, #fffbeb 0%, #fef3c7 65%, #fde68a 100%);
+            border-radius: 18px;
+            border: 2px solid #f59e0b;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        @keyframes stonePop {
+            0% { transform: scale(0.4); opacity: 0.5; }
+            70% { transform: scale(1.08); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .stone-pop {
+            animation: stonePop 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes winGlow {
+            0% { transform: scale(0.96); filter: drop-shadow(0 0 4px #f59e0b); }
+            100% { transform: scale(1.12); filter: drop-shadow(0 0 12px #fbbf24); }
+        }
+        .win-stone {
+            animation: winGlow 0.65s ease-in-out infinite alternate;
+            z-index: 20;
+        }
+        @keyframes hintRingPulse {
+            0% { transform: scale(0.85); opacity: 0.9; }
+            100% { transform: scale(1.18); opacity: 0.35; }
+        }
+        .hint-ring {
+            position: absolute;
+            inset: 6%;
+            border-radius: 9999px;
+            border: 3px solid #a855f7;
+            background: rgba(192, 132, 252, 0.22);
+            animation: hintRingPulse 0.85s ease-in-out infinite alternate;
+            pointer-events: none;
+        }
+        @keyframes ghostFloat {
+            0%, 100% { transform: scale(0.92); opacity: 0.72; }
+            50% { transform: scale(1.02); opacity: 0.92; }
+        }
+        .ghost-stone {
+            animation: ghostFloat 1s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @keyframes confettiFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(160px) rotate(360deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            pointer-events: none;
+            z-index: 70;
+            animation: confettiFall 1.35s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-start p-2.5 sm:p-4">
+
+<div class="w-full max-w-md flex flex-col gap-2.5 pb-6">
+
+    <!-- 상단 헤더 -->
+    <header class="fairy-card px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+            <span class="text-2xl shrink-0">🐱🐰</span>
+            <div class="min-w-0">
+                <h1 class="font-jua text-lg sm:text-xl text-pink-900 leading-tight truncate">냥이 vs 토끼 동화 오목</h1>
+                <p id="modeSubtitle" class="text-[11px] font-bold text-purple-700 truncate">기쁨이 AI와 연습 (보통) · 15×15</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button id="openRulesBtn" type="button" class="pill-btn bg-amber-50 border-amber-300 text-amber-950 px-2.5 py-1 text-xs font-bold">
+                📖 규칙
+            </button>
+            <button id="openSettingsBtn" type="button" class="pill-btn bg-pink-100 border-pink-300 text-pink-950 px-2.5 py-1 text-xs font-bold">
+                ⚙️ 모드·설정
+            </button>
+        </div>
+    </header>
+
+    <!-- 플레이어 & 전적 카드 -->
+    <section class="grid grid-cols-2 gap-2">
+        <!-- 선공: 까만 아기 고양이 (1) -->
+        <div id="catCard" class="fairy-card px-3 py-2 flex items-center justify-between gap-1.5 border-purple-400 bg-gradient-to-r from-purple-50 to-white transition-all">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-9 h-9 shrink-0" id="catHeaderAvatar"></div>
+                <div class="min-w-0">
+                    <div id="catRoleLabel" class="font-jua text-sm text-purple-950 truncate">까만 냥이 (선공)</div>
+                    <div class="text-[11px] font-bold text-purple-700">승리 <span id="catWinsText">0</span>회</div>
+                </div>
+            </div>
+            <span id="catTurnBadge" class="font-jua text-[11px] px-2 py-0.5 rounded-full bg-purple-600 text-white shrink-0 animate-pulse">
+                차례!
+            </span>
+        </div>
+
+        <!-- 후공: 하얀 아기 토끼 (2) -->
+        <div id="rabbitCard" class="fairy-card px-3 py-2 flex items-center justify-between gap-1.5 border-pink-200 bg-gradient-to-r from-pink-50 to-white transition-all">
+            <div class="flex items-center gap-2 min-w-0">
+                <div class="w-9 h-9 shrink-0" id="rabbitHeaderAvatar"></div>
+                <div class="min-w-0">
+                    <div id="rabbitRoleLabel" class="font-jua text-sm text-pink-950 truncate">하얀 토끼 (후공)</div>
+                    <div class="text-[11px] font-bold text-pink-700">승리 <span id="rabbitWinsText">0</span>회</div>
+                </div>
+            </div>
+            <span id="rabbitTurnBadge" class="hidden font-jua text-[11px] px-2 py-0.5 rounded-full bg-pink-500 text-white shrink-0 animate-pulse">
+                차례!
+            </span>
+        </div>
+    </section>
+
+    <!-- 현재 상태 안내 & 미리보기 확정 바 -->
+    <section id="statusBanner" class="rounded-2xl bg-white/95 border-2 border-amber-300 px-3.5 py-2 flex items-center justify-between gap-2 shadow-sm min-h-[46px]">
+        <div class="flex items-center gap-2 min-w-0">
+            <span id="statusIcon" class="text-xl shrink-0">🐾</span>
+            <p id="statusMessage" class="text-xs sm:text-sm font-bold text-slate-800 leading-snug">
+                까만 냥이 차례! 놓을 자리를 터치해 보세요.
+            </p>
+        </div>
+        <button id="confirmPlaceBtn" type="button" class="hidden pill-btn bg-emerald-500 border-emerald-600 text-white font-jua text-xs sm:text-sm px-3 py-1.5 shrink-0 shadow">
+            여기에 놓기 ✨
+        </button>
+    </section>
+
+    <!-- 오목판 영역 -->
+    <section class="board-frame">
+        <div id="omokBoard" class="omok-surface">
+            <!-- JS에서 격자선과 교차점 버튼 렌더링 -->
+        </div>
+    </section>
+
+    <!-- 하단 아이 친화적 도우미 컨트롤 바 -->
+    <section class="fairy-card p-2.5 flex flex-col gap-2">
+        <div class="grid grid-cols-4 gap-1.5">
+            <button id="undoBtn" type="button" disabled class="pill-btn py-2 px-1 text-xs font-bold text-slate-800 flex flex-col items-center justify-center gap-0.5 bg-rose-50/80 border-rose-200">
+                <span class="text-base">↩️</span>
+                <span>한 수 무르기</span>
+            </button>
+            <button id="hintBtn" type="button" class="pill-btn py-2 px-1 text-xs font-bold text-purple-900 flex flex-col items-center justify-center gap-0.5 bg-purple-50/80 border-purple-200">
+                <span class="text-base">💡</span>
+                <span>힌트 보기</span>
+            </button>
+            <button id="togglePreviewBtn" type="button" class="pill-btn py-2 px-1 text-xs font-bold text-emerald-900 flex flex-col items-center justify-center gap-0.5 bg-emerald-100 border-emerald-300">
+                <span class="text-base">👆</span>
+                <span id="previewBtnLabel">미리보기 ON</span>
+            </button>
+            <button id="toggleForbiddenBtn" type="button" class="pill-btn py-2 px-1 text-xs font-bold text-amber-900 flex flex-col items-center justify-center gap-0.5 bg-amber-100 border-amber-300">
+                <span class="text-base">🚫</span>
+                <span id="forbiddenBtnLabel">3·3 금수 ON</span>
+            </button>
+        </div>
+
+        <div class="flex items-center justify-between px-1 pt-0.5 text-xs">
+            <button id="toggleSoundBtn" type="button" class="font-bold text-purple-800">
+                🔊 효과음 켜짐
+            </button>
+            <button id="newGameBtn" type="button" class="font-bold text-pink-600 underline">
+                ✨ 새 판 시작하기
+            </button>
+        </div>
+    </section>
+
+</div>
+
+<!-- 모달 1: 모드 & 난이도 & 보드 크기 설정 -->
+<div id="settingsModal" class="hidden fixed inset-0 bg-purple-950/60 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full space-y-3.5 border-pink-300">
+        <div class="flex items-center justify-between">
+            <h2 class="font-jua text-xl text-pink-950">⚙️ 오목 놀이 설정</h2>
+            <button id="closeSettingsBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold">닫기</button>
+        </div>
+
+        <!-- 플레이 방식 선택 -->
+        <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">1. 누구와 함께 둘까요?</div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-mode="ai" class="mode-option-btn pill-btn py-2.5 px-2 text-xs font-bold border-pink-400 bg-pink-100 text-pink-950">
+                    🤖 기쁨이 AI와 연습
+                </button>
+                <button type="button" data-mode="pvp" class="mode-option-btn pill-btn py-2.5 px-2 text-xs font-bold bg-white text-slate-700">
+                    👨‍👧 둘이서 함께하기
+                </button>
+            </div>
+        </div>
+
+        <!-- AI 상세 옵션 (AI 모드일 때 표시) -->
+        <div id="aiOptionsBox" class="space-y-2.5 bg-purple-50/80 border-2 border-purple-200 rounded-2xl p-3">
+            <div class="space-y-1">
+                <div class="text-xs font-bold text-purple-950">2. 기쁨이 AI 실력 고르기</div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button type="button" data-diff="easy" class="diff-option-btn pill-btn py-1.5 text-xs font-bold bg-white">🌱 쉬움</button>
+                    <button type="button" data-diff="normal" class="diff-option-btn pill-btn py-1.5 text-xs font-bold bg-purple-600 text-white border-purple-700">⭐ 보통</button>
+                    <button type="button" data-diff="hard" class="diff-option-btn pill-btn py-1.5 text-xs font-bold bg-white">🔥 어려움</button>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <div class="text-xs font-bold text-purple-950">3. 내 캐릭터 고르기</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button type="button" data-side="1" class="side-option-btn pill-btn py-1.5 text-xs font-bold bg-purple-600 text-white border-purple-700">
+                        🐱 까만 냥이 (먼저)
+                    </button>
+                    <button type="button" data-side="2" class="side-option-btn pill-btn py-1.5 text-xs font-bold bg-white">
+                        🐰 하얀 토끼 (나중)
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 바둑판 크기 선택 -->
+        <div class="space-y-1.5">
+            <div class="text-xs font-bold text-slate-700">바둑판 크기 (빠르게 둘 땐 13×13 추천!)</div>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-size="15" class="size-option-btn pill-btn py-2 text-xs font-bold bg-amber-100 border-amber-400 text-amber-950">
+                    15 × 15 (정식 크기)
+                </button>
+                <button type="button" data-size="13" class="size-option-btn pill-btn py-2 text-xs font-bold bg-white text-slate-700">
+                    13 × 13 (빠른 한 판)
+                </button>
+            </div>
+        </div>
+
+        <button id="applySettingsBtn" type="button" class="w-full py-2.5 rounded-2xl bg-pink-500 hover:bg-pink-400 text-white font-jua text-lg shadow">
+            이 설정으로 새 게임 시작 ✨
+        </button>
+    </div>
+</div>
+
+<!-- 모달 2: 오목 규칙 안내 -->
+<div id="rulesModal" class="hidden fixed inset-0 bg-purple-950/60 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full space-y-3 border-amber-300">
+        <div class="flex items-center justify-between">
+            <h2 class="font-jua text-xl text-amber-950">📖 동화 오목 쉬운 규칙</h2>
+            <button id="closeRulesBtn" type="button" class="pill-btn px-3 py-1 text-xs font-bold">닫기</button>
+        </div>
+        <div class="space-y-2.5 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+                <div class="font-jua text-base text-amber-950 mb-0.5">1. 가로·세로·대각선 5개 연결!</div>
+                <p>내 귀여운 바둑알(냥이 또는 토끼)을 빈 교차점에 번갈아 놓아서 <strong>5개를 나란히</strong> 먼저 만들면 승리해요!</p>
+            </div>
+            <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+                <div class="font-jua text-base text-emerald-950 mb-0.5">2. 터치 실수 방지 '미리보기'</div>
+                <p>교차점을 한 번 누르면 반투명 돌이 먼저 나타나요. 위치를 확인한 뒤 <strong>같은 자리를 한 번 더</strong> 누르거나 <strong>'여기에 놓기'</strong>를 누르면 착수돼요!</p>
+            </div>
+            <div class="bg-rose-50 border-2 border-rose-200 rounded-2xl p-3">
+                <div class="font-jua text-base text-rose-950 mb-0.5">3. 까만 냥이 3·3 금수 안내</div>
+                <p>먼저 두는 까만 냥이는 한 번에 열린 3목 두 개(3·3)를 동시에 만들 수 없어요. 금수 자리에는 보드 위에 <strong class="text-rose-600">✕ 표시</strong>로 미리 알려드려요!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 모달 3: 승리 / 무승부 축하 모달 -->
+<div id="winModal" class="hidden fixed inset-0 bg-purple-950/65 z-50 flex items-center justify-center p-4">
+    <div class="fairy-card bg-white p-5 max-w-sm w-full text-center space-y-3 border-amber-400">
+        <div id="winModalAvatar" class="w-20 h-20 mx-auto"></div>
+        <h2 id="winModalTitle" class="font-jua text-2xl text-pink-950">까만 냥이 5목 완성!</h2>
+        <p id="winModalDesc" class="text-sm font-bold text-slate-700 leading-relaxed">
+            가로줄로 5개를 멋지게 연결했어요! 정말 대단해요!
+        </p>
+        <div class="flex gap-2 pt-1">
+            <button id="viewBoardAfterWinBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-slate-100 border-2 border-slate-300 font-jua text-base text-slate-800">
+                오목판 보기
+            </button>
+            <button id="playAgainBtn" type="button" class="flex-1 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 border-2 border-amber-500 font-jua text-base text-amber-950 shadow">
+                다시 한 판! 🔄
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * 냥이 vs 토끼 동화 오목
+ * - player 1: 까만 아기 고양이 (선공)
+ * - player 2: 하얀 아기 토끼 (후공)
+ */
+
+function getCatSVG(isLastMove = false) {
+    return `
+        <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible drop-shadow-sm">
+            <circle cx="32" cy="35" r="25" fill="rgba(59, 7, 100, 0.16)"/>
+            <!-- 뾰족 고양이 귀 -->
+            <path d="M14 28 L12 10 L27 19 Z" fill="#2e1065" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M50 28 L52 10 L37 19 Z" fill="#2e1065" stroke="#1e1b4b" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M16 25 L15 14 L24 20 Z" fill="#f472b6"/>
+            <path d="M48 25 L49 14 L40 20 Z" fill="#f472b6"/>
+            <!-- 얼굴 -->
+            <circle cx="32" cy="34" r="22" fill="#3b0764" stroke="#1e1b4b" stroke-width="2.8"/>
+            <!-- 눈 -->
+            <circle cx="24" cy="32" r="3.4" fill="#fde047"/>
+            <circle cx="24.8" cy="31" r="1.3" fill="#1e1b4b"/>
+            <circle cx="40" cy="32" r="3.4" fill="#fde047"/>
+            <circle cx="40.8" cy="31" r="1.3" fill="#1e1b4b"/>
+            <!-- 볼터치 & 코 & 입 -->
+            <ellipse cx="18" cy="37" rx="3.5" ry="2" fill="#fb7185" opacity="0.75"/>
+            <ellipse cx="46" cy="37" rx="3.5" ry="2" fill="#fb7185" opacity="0.75"/>
+            <polygon points="30,36 34,36 32,38.5" fill="#f9a8d4"/>
+            <path d="M28 40 Q30 42.5 32 40 Q34 42.5 36 40" fill="none" stroke="#f9a8d4" stroke-width="2" stroke-linecap="round"/>
+            <!-- 수염 -->
+            <path d="M10 34 L16 35 M10 39 L16 38 M54 34 L48 35 M54 39 L48 38" stroke="#c4b5fd" stroke-width="1.6" stroke-linecap="round"/>
+            ${isLastMove ? `<circle cx="51" cy="14" r="6.5" fill="#fbbf24" stroke="#ffffff" stroke-width="2"/><text x="51" y="17.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#78350f">★</text>` : ''}
+        </svg>
+    `;
+}
+
+function getRabbitSVG(isLastMove = false) {
+    return `
+        <svg viewBox="0 0 64 64" class="w-full h-full overflow-visible drop-shadow-sm">
+            <circle cx="32" cy="37" r="24" fill="rgba(219, 39, 119, 0.14)"/>
+            <!-- 긴 토끼 귀 -->
+            <rect x="18" y="4" width="10" height="24" rx="5" fill="#ffffff" stroke="#db2777" stroke-width="2.5"/>
+            <rect x="36" y="4" width="10" height="24" rx="5" fill="#ffffff" stroke="#db2777" stroke-width="2.5"/>
+            <rect x="20.5" y="8" width="5" height="16" rx="2.5" fill="#fbcfe8"/>
+            <rect x="38.5" y="8" width="5" height="16" rx="2.5" fill="#fbcfe8"/>
+            <!-- 얼굴 -->
+            <circle cx="32" cy="36" r="21" fill="#ffffff" stroke="#db2777" stroke-width="2.8"/>
+            <!-- 눈 -->
+            <circle cx="24.5" cy="34" r="3" fill="#4c0519"/>
+            <circle cx="25.5" cy="32.8" r="1.1" fill="#ffffff"/>
+            <circle cx="39.5" cy="34" r="3" fill="#4c0519"/>
+            <circle cx="40.5" cy="32.8" r="1.1" fill="#ffffff"/>
+            <!-- 볼터치 & 코 & 입 -->
+            <ellipse cx="18.5" cy="39" rx="3.8" ry="2.2" fill="#f9a8d4" opacity="0.85"/>
+            <ellipse cx="45.5" cy="39" rx="3.8" ry="2.2" fill="#f9a8d4" opacity="0.85"/>
+            <circle cx="32" cy="38" r="2.2" fill="#f43f5e"/>
+            <path d="M29 41.5 Q32 44.5 35 41.5" fill="none" stroke="#be185d" stroke-width="2" stroke-linecap="round"/>
+            ${isLastMove ? `<circle cx="51" cy="16" r="6.5" fill="#f43f5e" stroke="#ffffff" stroke-width="2"/><text x="51" y="19.5" text-anchor="middle" font-size="9" font-weight="bold" fill="#ffffff">♥</text>` : ''}
+        </svg>
+    `;
+}
+
+// --- 사운드 & 컨페티 ---
+let soundOn = true;
+const audioCtx = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext)
+    ? new (window.AudioContext || window.webkitAudioContext)() : null;
+
+function playTone(freq, dur = 0.1, type = 'triangle', delay = 0) {
+    if (!soundOn || !audioCtx) return;
+    try {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const t = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.13, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+    } catch (e) {}
+}
+
+function playPlaceSound(player) {
+    playTone(player === 1 ? 440 : 587.33, 0.09, 'triangle', 0);
+}
+
+function playWinSound() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.18, 'triangle', i * 0.1));
+}
+
+function spawnConfetti() {
+    const items = ['🐱', '🐰', '⭐', '🌸', '🎉', '✨'];
+    for (let i = 0; i < 22; i++) {
+        const el = document.createElement('span');
+        el.className = 'confetti-piece text-2xl';
+        el.textContent = items[i % items.length];
+        el.style.left = `${8 + Math.random() * 84}%`;
+        el.style.top = `${10 + Math.random() * 28}%`;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+    }
+}
+
+// --- 게임 상태 ---
+let boardSize = 15;
+let board = []; // 0: 빈칸, 1: 까만 냥이, 2: 하얀 토끼
+let currentTurn = 1;
+let moveHistory = []; // { r, c, player }
+let previewPos = null; // { r, c }
+let hintPos = null; // { r, c }
+let winLine = []; // [{ r, c }, ...]
+let gameOver = false;
+let aiThinking = false;
+
+// 설정 상태
+let gameMode = 'ai'; // 'ai' | 'pvp'
+let aiDifficulty = 'normal'; // 'easy' | 'normal' | 'hard'
+let humanSideInAi = 1; // 1 (냥이 선공) | 2 (토끼 후공)
+let previewModeEnabled = true;
+let forbiddenRuleEnabled = true;
+let wins = { 1: 0, 2: 0 };
+
+const DIRS = [
+    [0, 1],  // 가로
+    [1, 0],  // 세로
+    [1, 1],  // 우하 대각선
+    [1, -1]  // 좌하 대각선
+];
+
+function inBounds(r, c) {
+    return r >= 0 && r < boardSize && c >= 0 && c < boardSize;
+}
+
+// --- 3·3 금수 판정 (흑돌/냥이 전용: 한 번에 열린 3이 2개 이상 생기면 금수) ---
+function isDoubleThreeForbidden(r, c) {
+    if (!forbiddenRuleEnabled) return false;
+    if (board[r][c] !== 0) return false;
+
+    board[r][c] = 1;
+    let openThreeCount = 0;
+
+    for (const [dr, dc] of DIRS) {
+        // 해당 방향 라인 추출 (-4 ~ +4 범위)
+        const line = [];
+        for (let k = -4; k <= 4; k++) {
+            const nr = r + dr * k;
+            const nc = c + dc * k;
+            if (!inBounds(nr, nc)) line.push(2); // 벽은 막힘 처리
+            else line.push(board[nr][nc]);
+        }
+        // 중심 인덱스 = 4
+        const str = line.join('');
+        // 대표적인 열린 3 패턴들 (양쪽이 0으로 열려 있고, 다음 수에 열린 4가 되는 형태)
+        const openThreePatterns = ['01110', '010110', '011010'];
+        for (const pat of openThreePatterns) {
+            let idx = str.indexOf(pat);
+            while (idx !== -1) {
+                const endIdx = idx + pat.length - 1;
+                if (idx <= 4 && 4 <= endIdx) {
+                    openThreeCount++;
+                    break;
+                }
+                idx = str.indexOf(pat, idx + 1);
+            }
+        }
+    }
+
+    board[r][c] = 0;
+    return openThreeCount >= 2;
+}
+
+// --- 승리(5목 이상) 체크 ---
+function checkFiveInARow(r, c, player) {
+    for (const [dr, dc] of DIRS) {
+        const line = [{ r, c }];
+        let nr = r + dr;
+        let nc = c + dc;
+        while (inBounds(nr, nc) && board[nr][nc] === player) {
+            line.push({ r: nr, c: nc });
+            nr += dr;
+            nc += dc;
+        }
+        nr = r - dr;
+        nc = c - dc;
+        while (inBounds(nr, nc) && board[nr][nc] === player) {
+            line.unshift({ r: nr, c: nc });
+            nr -= dr;
+            nc -= dc;
+        }
+        if (line.length >= 5) {
+            return line;
+        }
+    }
+    return null;
+}
+
+// --- AI & 힌트용 휴리스틱 평가 ---
+function evaluateCellScore(r, c, player) {
+    if (board[r][c] !== 0) return -1;
+    if (player === 1 && isDoubleThreeForbidden(r, c)) return -1;
+
+    const opponent = player === 1 ? 2 : 1;
+    const attackScore = scoreForColor(r, c, player);
+    const defendScore = scoreForColor(r, c, opponent);
+
+    // 5목 완성 최우선, 상대 5목 차단 최우선
+    if (attackScore >= 100000) return 500000;
+    if (defendScore >= 100000) return 250000;
+
+    const center = (boardSize - 1) / 2;
+    const distFromCenter = Math.abs(r - center) + Math.abs(c - center);
+    const centerBonus = Math.max(0, (boardSize - distFromCenter) * 1.5);
+
+    return attackScore * 1.15 + defendScore + centerBonus;
+}
+
+function scoreForColor(r, c, color) {
+    board[r][c] = color;
+    let total = 0;
+
+    for (const [dr, dc] of DIRS) {
+        let count = 1;
+        let openEnds = 0;
+
+        let nr = r + dr;
+        let nc = c + dc;
+        while (inBounds(nr, nc) && board[nr][nc] === color) {
+            count++;
+            nr += dr;
+            nc += dc;
+        }
+        if (inBounds(nr, nc) && board[nr][nc] === 0) openEnds++;
+
+        nr = r - dr;
+        nc = c - dc;
+        while (inBounds(nr, nc) && board[nr][nc] === color) {
+            count++;
+            nr -= dr;
+            nc -= dc;
+        }
+        if (inBounds(nr, nc) && board[nr][nc] === 0) openEnds++;
+
+        if (count >= 5) {
+            total += 100000;
+        } else if (count === 4) {
+            if (openEnds === 2) total += 25000;
+            else if (openEnds === 1) total += 4500;
+        } else if (count === 3) {
+            if (openEnds === 2) total += 3200;
+            else if (openEnds === 1) total += 400;
+        } else if (count === 2) {
+            if (openEnds === 2) total += 350;
+            else if (openEnds === 1) total += 60;
+        }
+    }
+
+    board[r][c] = 0;
+    return total;
+}
+
+function getBestMoveForPlayer(player, difficulty = 'hard') {
+    if (moveHistory.length === 0) {
+        const mid = Math.floor(boardSize / 2);
+        return { r: mid, c: mid };
+    }
+
+    const candidates = [];
+    for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+            if (board[r][c] !== 0) continue;
+            if (player === 1 && isDoubleThreeForbidden(r, c)) continue;
+            const score = evaluateCellScore(r, c, player);
+            if (score >= 0) {
+                candidates.push({ r, c, score });
+            }
+        }
+    }
+
+    if (!candidates.length) return null;
+    candidates.sort((a, b) => b.score - a.score);
+
+    // 결정적 승리나 필사적 수비 수는 난이도와 무관하게 둠
+    if (candidates[0].score >= 200000) return candidates[0];
+
+    if (difficulty === 'easy') {
+        const topK = candidates.slice(0, Math.min(6, candidates.length));
+        return topK[Math.floor(Math.random() * topK.length)];
+    } else if (difficulty === 'normal') {
+        const topK = candidates.slice(0, Math.min(3, candidates.length));
+        return topK[Math.floor(Math.random() * topK.length)];
+    }
+    return candidates[0];
+}
+
+// --- 게임 진행 로직 ---
+function initOmokGame() {
+    board = Array.from({ length: boardSize }, () => Array(boardSize).fill(0));
+    currentTurn = 1;
+    moveHistory = [];
+    previewPos = null;
+    hintPos = null;
+    winLine = [];
+    gameOver = false;
+    aiThinking = false;
+
+    document.getElementById('winModal').classList.add('hidden');
+    renderAll();
+
+    // AI 대전에서 사용자가 후공(2: 토끼)을 선택한 경우 AI(1: 냥이)가 먼저 중앙 착수
+    if (gameMode === 'ai' && humanSideInAi === 2) {
+        triggerAiMove();
+    }
+}
+
+function isAiTurn() {
+    return gameMode === 'ai' && currentTurn !== humanSideInAi;
+}
+
+function handleIntersectionTap(r, c) {
+    if (gameOver || aiThinking || isAiTurn()) return;
+    if (board[r][c] !== 0) return;
+
+    if (currentTurn === 1 && isDoubleThreeForbidden(r, c)) {
+        playTone(210, 0.16, 'sine', 0);
+        setStatus('🚫', '까만 냥이는 3·3 금수 자리에 놓을 수 없어요! 다른 칸을 골라보세요.');
+        return;
+    }
+
+    if (previewModeEnabled) {
+        // 같은 자리를 한 번 더 누르면 확정 착수
+        if (previewPos && previewPos.r === r && previewPos.c === c) {
+            placeStone(r, c);
+        } else {
+            previewPos = { r, c };
+            hintPos = null;
+            playTone(620, 0.05, 'sine', 0);
+            renderAll();
+        }
+    } else {
+        placeStone(r, c);
+    }
+}
+
+function placeStone(r, c) {
+    if (board[r][c] !== 0 || gameOver) return;
+
+    const player = currentTurn;
+    board[r][c] = player;
+    moveHistory.push({ r, c, player });
+    previewPos = null;
+    hintPos = null;
+    playPlaceSound(player);
+
+    const fiveLine = checkFiveInARow(r, c, player);
+    if (fiveLine) {
+        winLine = fiveLine;
+        gameOver = true;
+        wins[player] += 1;
+        playWinSound();
+        spawnConfetti();
+        renderAll();
+        showWinModal(player);
+        return;
+    }
+
+    if (moveHistory.length >= boardSize * boardSize) {
+        gameOver = true;
+        renderAll();
+        showDrawModal();
+        return;
+    }
+
+    currentTurn = currentTurn === 1 ? 2 : 1;
+    renderAll();
+
+    if (isAiTurn()) {
+        triggerAiMove();
+    }
+}
+
+function triggerAiMove() {
+    aiThinking = true;
+    renderStatus();
+    setTimeout(() => {
+        if (gameOver) {
+            aiThinking = false;
+            return;
+        }
+        const aiColor = currentTurn;
+        const move = getBestMoveForPlayer(aiColor, aiDifficulty);
+        aiThinking = false;
+        if (move) {
+            placeStone(move.r, move.c);
+        }
+    }, 420);
+}
+
+function showWinModal(winner) {
+    const isCat = winner === 1;
+    document.getElementById('winModalAvatar').innerHTML = isCat ? getCatSVG(true) : getRabbitSVG(true);
+    document.getElementById('winModalTitle').textContent = isCat
+        ? '🐱 까만 냥이 5목 승리!'
+        : '🐰 하얀 토끼 5목 승리!';
+
+    if (gameMode === 'ai') {
+        const userWon = winner === humanSideInAi;
+        document.getElementById('winModalDesc').textContent = userWon
+            ? '와아! 기쁨이 AI를 상대로 5목을 완성했어요! 정말 최고예요!'
+            : '기쁨이 AI가 먼저 5목을 만들었어요! 한 수 무르기나 새 판으로 다시 도전해 볼까요?';
+    } else {
+        document.getElementById('winModalDesc').textContent = isCat
+            ? '까만 냥이가 5개를 나란히 연결했어요! 멋진 승부였어요!'
+            : '하얀 토끼가 5개를 나란히 연결했어요! 멋진 승부였어요!';
+    }
+    document.getElementById('winModal').classList.remove('hidden');
+}
+
+function showDrawModal() {
+    document.getElementById('winModalAvatar').innerHTML = `<div class="text-5xl pt-2">🤝🌸</div>`;
+    document.getElementById('winModalTitle').textContent = '사이좋게 무승부!';
+    document.getElementById('winModalDesc').textContent = '바둑판이 가득 찼어요! 두 사람 모두 정말 잘 두었어요!';
+    document.getElementById('winModal').classList.remove('hidden');
+}
+
+// --- 렌더링 ---
+function setStatus(icon, msg, showConfirm = false) {
+    document.getElementById('statusIcon').textContent = icon;
+    document.getElementById('statusMessage').textContent = msg;
+    const confirmBtn = document.getElementById('confirmPlaceBtn');
+    if (showConfirm) confirmBtn.classList.remove('hidden');
+    else confirmBtn.classList.add('hidden');
+}
+
+function renderStatus() {
+    const diffNames = { easy: '쉬움', normal: '보통', hard: '어려움' };
+    document.getElementById('modeSubtitle').textContent = gameMode === 'ai'
+        ? `기쁨이 AI와 연습 (${diffNames[aiDifficulty]}) · ${boardSize}×${boardSize}`
+        : `둘이서 함께하기 · ${boardSize}×${boardSize}`;
+
+    if (gameMode === 'ai') {
+        document.getElementById('catRoleLabel').textContent = humanSideInAi === 1 ? '까만 냥이 (나)' : '까만 냥이 (AI)';
+        document.getElementById('rabbitRoleLabel').textContent = humanSideInAi === 2 ? '하얀 토끼 (나)' : '하얀 토끼 (AI)';
+    } else {
+        document.getElementById('catRoleLabel').textContent = '까만 냥이 (선공)';
+        document.getElementById('rabbitRoleLabel').textContent = '하얀 토끼 (후공)';
+    }
+
+    document.getElementById('catWinsText').textContent = wins[1];
+    document.getElementById('rabbitWinsText').textContent = wins[2];
+
+    const isCatTurn = currentTurn === 1;
+    document.getElementById('catTurnBadge').classList.toggle('hidden', !isCatTurn || gameOver);
+    document.getElementById('rabbitTurnBadge').classList.toggle('hidden', isCatTurn || gameOver);
+
+    document.getElementById('undoBtn').disabled = moveHistory.length === 0 || aiThinking;
+
+    if (gameOver) {
+        setStatus('🏆', '게임 종료! 새 판 시작하기를 눌러 또 즐길 수 있어요.', false);
+        return;
+    }
+    if (aiThinking) {
+        setStatus('🤔', '기쁨이 AI가 어디에 둘지 생각하고 있어요...', false);
+        return;
+    }
+    if (previewPos) {
+        setStatus('✨', '이 자리에 놓을까요? 한 번 더 누르거나 버튼을 눌러 확정!', true);
+        return;
+    }
+    const turnName = currentTurn === 1 ? '🐱 까만 냥이' : '🐰 하얀 토끼';
+    setStatus(currentTurn === 1 ? '🐾' : '🥕', `${turnName} 차례! 놓을 교차점을 터치해 보세요.`, false);
+}
+
+function renderBoard() {
+    const surface = document.getElementById('omokBoard');
+    const padPct = 100 / (boardSize + 1); // 테두리 여백
+    const stepPct = (100 - padPct * 2) / (boardSize - 1);
+
+    // 1) 격자선 SVG
+    let linesSvg = `<svg viewBox="0 0 100 100" class="absolute inset-0 w-full h-full pointer-events-none">`;
+    for (let i = 0; i < boardSize; i++) {
+        const pos = padPct + i * stepPct;
+        linesSvg += `<line x1="${padPct}" y1="${pos}" x2="${100 - padPct}" y2="${pos}" stroke="#b45309" stroke-width="0.35" opacity="0.65"/>`;
+        linesSvg += `<line x1="${pos}" y1="${padPct}" x2="${pos}" y2="${100 - padPct}" stroke="#b45309" stroke-width="0.35" opacity="0.65"/>`;
+    }
+
+    // 화점(별점) 표시
+    const stars = boardSize === 15
+        ? [[3,3],[3,11],[7,7],[11,3],[11,11]]
+        : [[3,3],[3,9],[6,6],[9,3],[9,9]];
+    for (const [sr, sc] of stars) {
+        const cx = padPct + sc * stepPct;
+        const cy = padPct + sr * stepPct;
+        linesSvg += `<circle cx="${cx}" cy="${cy}" r="0.85" fill="#92400e"/>`;
+    }
+    linesSvg += `</svg>`;
+
+    // 2) 교차점 터치 셀 & 돌 렌더링
+    const lastMove = moveHistory.length ? moveHistory[moveHistory.length - 1] : null;
+    const winSet = new Set(winLine.map(p => `${p.r},${p.c}`));
+    const stoneSizePct = stepPct * 0.92;
+
+    let cellsHtml = '';
+    for (let r = 0; r < boardSize; r++) {
+        for (let c = 0; c < boardSize; c++) {
+            const leftPct = padPct + c * stepPct;
+            const topPct = padPct + r * stepPct;
+            const val = board[r][c];
+            const isLast = lastMove && lastMove.r === r && lastMove.c === c;
+            const isWin = winSet.has(`${r},${c}`);
+            const isPreview = previewPos && previewPos.r === r && previewPos.c === c;
+            const isHint = hintPos && hintPos.r === r && hintPos.c === c;
+            const isForbidden = !gameOver && !aiThinking && currentTurn === 1 && val === 0 && isDoubleThreeForbidden(r, c);
+
+            let inner = '';
+            if (val === 1) {
+                inner = `<div class="w-full h-full ${isLast ? 'stone-pop' : ''} ${isWin ? 'win-stone' : ''}">${getCatSVG(isLast)}</div>`;
+            } else if (val === 2) {
+                inner = `<div class="w-full h-full ${isLast ? 'stone-pop' : ''} ${isWin ? 'win-stone' : ''}">${getRabbitSVG(isLast)}</div>`;
+            } else if (isPreview) {
+                inner = `<div class="w-full h-full ghost-stone">${currentTurn === 1 ? getCatSVG(false) : getRabbitSVG(false)}</div>`;
+            } else if (isForbidden) {
+                inner = `<span class="text-rose-500 font-black text-xs sm:text-sm opacity-75 pointer-events-none">✕</span>`;
+            }
+
+            if (isHint) {
+                inner += `<div class="hint-ring"></div>`;
+            }
+
+            cellsHtml += `
+                <button type="button" data-r="${r}" data-c="${c}"
+                    style="left:${leftPct}%; top:${topPct}%; width:${stoneSizePct}%; height:${stoneSizePct}%; transform:translate(-50%,-50%);"
+                    class="absolute flex items-center justify-center rounded-full focus:outline-none cursor-pointer">
+                    ${inner}
+                </button>
+            `;
+        }
+    }
+
+    surface.innerHTML = linesSvg + cellsHtml;
+}
+
+function renderAll() {
+    renderStatus();
+    renderBoard();
+}
+
+// --- 이벤트 연결 ---
+document.getElementById('omokBoard').addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-r][data-c]');
+    if (!btn) return;
+    handleIntersectionTap(Number(btn.dataset.r), Number(btn.dataset.c));
+});
+
+document.getElementById('confirmPlaceBtn').addEventListener('click', () => {
+    if (previewPos) {
+        placeStone(previewPos.r, previewPos.c);
+    }
+});
+
+document.getElementById('undoBtn').addEventListener('click', () => {
+    if (!moveHistory.length || aiThinking) return;
+
+    // AI 대전 모드에서 내 차례일 때 무르기를 누르면 AI 수 + 내 수 2수를 한 번에 취소
+    let stepsToUndo = 1;
+    if (gameMode === 'ai' && !gameOver && moveHistory.length >= 2) {
+        stepsToUndo = 2;
+    }
+
+    for (let i = 0; i < stepsToUndo; i++) {
+        const last = moveHistory.pop();
+        if (last) {
+            board[last.r][last.c] = 0;
+            currentTurn = last.player;
+        }
+    }
+
+    previewPos = null;
+    hintPos = null;
+    winLine = [];
+    gameOver = false;
+    playTone(350, 0.09, 'sine', 0);
+    renderAll();
+});
+
+document.getElementById('hintBtn').addEventListener('click', () => {
+    if (gameOver || aiThinking || isAiTurn()) return;
+    const best = getBestMoveForPlayer(currentTurn, 'hard');
+    if (best) {
+        hintPos = { r: best.r, c: best.c };
+        previewPos = null;
+        playTone(784, 0.1, 'triangle', 0);
+        renderAll();
+        setStatus('💡', '보라색 반짝이 링이 있는 추천 자리를 확인해 보세요!');
+    }
+});
+
+document.getElementById('togglePreviewBtn').addEventListener('click', () => {
+    previewModeEnabled = !previewModeEnabled;
+    previewPos = null;
+    document.getElementById('previewBtnLabel').textContent = previewModeEnabled ? '미리보기 ON' : '미리보기 OFF';
+    renderAll();
+});
+
+document.getElementById('toggleForbiddenBtn').addEventListener('click', () => {
+    forbiddenRuleEnabled = !forbiddenRuleEnabled;
+    document.getElementById('forbiddenBtnLabel').textContent = forbiddenRuleEnabled ? '3·3 금수 ON' : '3·3 금수 OFF';
+    renderBoard();
+});
+
+document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+    soundOn = !soundOn;
+    document.getElementById('toggleSoundBtn').textContent = soundOn ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐';
+});
+
+document.getElementById('newGameBtn').addEventListener('click', initOmokGame);
+document.getElementById('playAgainBtn').addEventListener('click', initOmokGame);
+document.getElementById('viewBoardAfterWinBtn').addEventListener('click', () => {
+    document.getElementById('winModal').classList.add('hidden');
+});
+
+// --- 설정 모달 제어 ---
+let tempMode = gameMode;
+let tempDiff = aiDifficulty;
+let tempSide = humanSideInAi;
+let tempSize = boardSize;
+
+function syncSettingsModalUI() {
+    document.querySelectorAll('.mode-option-btn').forEach(btn => {
+        const active = btn.dataset.mode === tempMode;
+        btn.className = `mode-option-btn pill-btn py-2.5 px-2 text-xs font-bold ${active ? 'border-pink-400 bg-pink-100 text-pink-950' : 'bg-white text-slate-700'}`;
+    });
+    document.getElementById('aiOptionsBox').classList.toggle('hidden', tempMode !== 'ai');
+
+    document.querySelectorAll('.diff-option-btn').forEach(btn => {
+        const active = btn.dataset.diff === tempDiff;
+        btn.className = `diff-option-btn pill-btn py-1.5 text-xs font-bold ${active ? 'bg-purple-600 text-white border-purple-700' : 'bg-white text-slate-700'}`;
+    });
+
+    document.querySelectorAll('.side-option-btn').forEach(btn => {
+        const active = Number(btn.dataset.side) === tempSide;
+        btn.className = `side-option-btn pill-btn py-1.5 text-xs font-bold ${active ? 'bg-purple-600 text-white border-purple-700' : 'bg-white text-slate-700'}`;
+    });
+
+    document.querySelectorAll('.size-option-btn').forEach(btn => {
+        const active = Number(btn.dataset.size) === tempSize;
+        btn.className = `size-option-btn pill-btn py-2 text-xs font-bold ${active ? 'bg-amber-100 border-amber-400 text-amber-950' : 'bg-white text-slate-700'}`;
+    });
+}
+
+document.getElementById('openSettingsBtn').addEventListener('click', () => {
+    tempMode = gameMode;
+    tempDiff = aiDifficulty;
+    tempSide = humanSideInAi;
+    tempSize = boardSize;
+    syncSettingsModalUI();
+    document.getElementById('settingsModal').classList.remove('hidden');
+});
+
+document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+    document.getElementById('settingsModal').classList.add('hidden');
+});
+
+document.querySelectorAll('.mode-option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        tempMode = btn.dataset.mode;
+        syncSettingsModalUI();
+    });
+});
+
+document.querySelectorAll('.diff-option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        tempDiff = btn.dataset.diff;
+        syncSettingsModalUI();
+    });
+});
+
+document.querySelectorAll('.side-option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        tempSide = Number(btn.dataset.side);
+        syncSettingsModalUI();
+    });
+});
+
+document.querySelectorAll('.size-option-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        tempSize = Number(btn.dataset.size);
+        syncSettingsModalUI();
+    });
+});
+
+document.getElementById('applySettingsBtn').addEventListener('click', () => {
+    gameMode = tempMode;
+    aiDifficulty = tempDiff;
+    humanSideInAi = tempSide;
+    boardSize = tempSize;
+    document.getElementById('settingsModal').classList.add('hidden');
+    initOmokGame();
+});
+
+// 규칙 모달
+document.getElementById('openRulesBtn').addEventListener('click', () => {
+    document.getElementById('rulesModal').classList.remove('hidden');
+});
+document.getElementById('closeRulesBtn').addEventListener('click', () => {
+    document.getElementById('rulesModal').classList.add('hidden');
+});
+
+// 초기 아바타 아이콘 세팅 및 게임 시작
+document.getElementById('catHeaderAvatar').innerHTML = getCatSVG(false);
+document.getElementById('rabbitHeaderAvatar').innerHTML = getRabbitSVG(false);
+initOmokGame();
+</script>
+</body>
+</html>
